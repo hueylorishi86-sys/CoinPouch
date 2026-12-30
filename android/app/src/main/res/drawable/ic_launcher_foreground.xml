@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft ambient elevation shadow beneath the frosted pouch (inside 66dp safe zone) -->
+    <path
+        android:fillColor="#2E0B1D47"
+        android:pathData="M32.4,49.4 C32.4,46.0 34.9,44.5 38.8,45.2 C44.8,46.3 49.0,50.0 54.0,50.0 C59.0,50.0 63.2,46.3 69.2,45.2 C73.1,44.5 75.6,46.0 75.6,49.4 C76.8,58.6 76.2,68.2 71.0,73.9 C66.7,78.3 60.9,78.8 54.0,78.8 C47.1,78.8 41.3,78.3 37.0,73.9 C31.8,68.2 31.2,58.6 32.4,49.4 Z" />
+
+    <!-- Frosted translucent back pocket collar framing the opening behind the coin -->
+    <path android:pathData="M35.6,46.8 C39.2,41.2 45.8,39.4 54.0,39.4 C62.2,39.4 68.8,41.2 72.4,46.8 L72.4,55.0 L35.6,55.0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="39.4"
+                android:endX="54"
+                android:endY="52.5">
+                <item android:color="#6EFFFFFF" android:offset="0.0" />
+                <item android:color="#3D0F172A" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Warm golden-amber minimalist coin peeking smoothly at the top opening -->
+    <path android:pathData="M54,32.0 A9.0,9.0 0 1,0 54,50.0 A9.0,9.0 0 1,0 54,32.0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="47.0"
+                android:startY="32.8"
+                android:endX="61.0"
+                android:endY="49.2">
+                <item android:color="#FFFEF08A" android:offset="0.0" />
+                <item android:color="#FFFBBF24" android:offset="0.48" />
+                <item android:color="#FFD97706" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Minimalist embossed inner coin ring (no text, pure geometric coin cue) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#66FFFBEB"
+        android:strokeWidth="0.95"
+        android:pathData="M54,34.4 A6.6,6.6 0 1,0 54,47.6 A6.6,6.6 0 1,0 54,34.4 Z" />
+
+    <!-- Crisp minimalist frosted-white rounded coin-pouch / curved pocket silhouette -->
+    <path android:pathData="M32.4,47.2 C32.4,43.8 34.9,42.3 38.8,43.0 C44.8,44.1 49.0,47.8 54.0,47.8 C59.0,47.8 63.2,44.1 69.2,43.0 C73.1,42.3 75.6,43.8 75.6,47.2 C76.8,56.4 76.2,66.0 71.0,71.7 C66.7,76.1 60.9,76.6 54.0,76.6 C47.1,76.6 41.3,76.1 37.0,71.7 C31.8,66.0 31.2,56.4 32.4,47.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="35"
+                android:startY="42.5"
+                android:endX="72"
+                android:endY="76.6">
+                <item android:color="#FFFFFFFF" android:offset="0.0" />
+                <item android:color="#F7F4FAFF" android:offset="0.54" />
+                <item android:color="#EBD8EEFE" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Silky continuous upper-left glass specular sheen across the pouch face -->
+    <path android:pathData="M32.4,47.2 C32.4,43.8 34.9,42.3 38.8,43.0 C44.8,44.1 49.0,47.8 54.0,47.8 C59.0,47.8 63.2,44.1 69.2,43.0 C73.1,42.3 75.6,43.8 75.6,47.2 C76.8,56.4 76.2,66.0 71.0,71.7 C66.7,76.1 60.9,76.6 54.0,76.6 C47.1,76.6 41.3,76.1 37.0,71.7 C31.8,66.0 31.2,56.4 32.4,47.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="38"
+                android:centerY="44"
+                android:gradientRadius="32">
+                <item android:color="#52FFFFFF" android:offset="0.0" />
+                <item android:color="#00FFFFFF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp Liquid Glass specular rim highlight along the curved pocket lip -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeWidth="1.15"
+        android:strokeLineCap="round"
+        android:pathData="M34.0,44.8 C35.2,43.2 37.0,42.9 39.2,43.3 C45.0,44.4 49.0,48.0 54.0,48.0 C59.0,48.0 63.0,44.4 68.8,43.3 C71.0,42.9 72.8,43.2 74.0,44.8" />
+</vector>

@@ -1,0 +1,90 @@
+name: leakguard
+description: "CoinPouch (小钱兜) — Offline-first personal bookkeeping, piggy bank, subscription radar & reimbursement manager."
+publish_to: 'none'
+version: 3.2.2+13
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+
+  # State management & declarative routing
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+
+  # Encrypted local database (Drift + SQLite3 native assets with SQLCipher v4)
+  drift: ^2.36.0
+  sqlcipher_flutter_libs: ^0.7.0+eol
+  sqlite3: ^3.9.4
+  flutter_secure_storage: ^11.2.0
+
+  # Core domain utilities & localization
+  uuid: ^4.7.0
+  intl: ^0.20.3
+  crypto: ^3.0.8
+  path_provider: ^2.1.7
+  path: ^1.9.1
+  charset: ^2.0.1
+
+  # On-device offline OCR & document/image capture
+  google_mlkit_text_recognition: ^1.0.3
+  image_picker: ^1.2.4
+  file_picker: ^13.6.3
+  image: ^4.3.0
+
+  # Print-ready PDF & Excel reimbursement pack export + sharing
+  pdf: ^3.12.0
+  printing: ^5.14.3
+  excel: ^4.0.6
+  share_plus: ^13.3.1
+
+  # Local renewal/deadline alerts & biometric app lock
+  # Pinned to ^22.3.3 for Android compileSdk 36 compatibility (23.x requires compileSdk 37).
+  flutter_local_notifications: ^22.3.3
+  timezone: ^0.11.2
+  local_auth: ^3.0.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
+  mockito: ^5.9.1
+
+hooks:
+  user_defines:
+    sqlite3:
+      # Bundles prebuilt SHA-256 verified SQLCipher v4 native libraries via Dart build hooks
+      # (replaces legacy sqlcipher_flutter_libs 0.6.x for sqlite3 >= 3.0).
+      source: sqlcipher4
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/fonts/NotoSansSC-Regular.ttf
+    - assets/images/splash_poster.jpg
+  shaders:
+    - shaders/liquid_glass.frag
+  fonts:
+    - family: LeakGuardNum
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    - family: LeakGuardSans
+      fonts:
+        - asset: assets/fonts/NotoSansSC-Regular.ttf
+          weight: 400

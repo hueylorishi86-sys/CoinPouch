@@ -1,0 +1,1918 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "CoinPouch",
+  "@appTitle": {
+    "description": "Application display name"
+  },
+  "appName": "CoinPouch",
+  "@appName": {
+    "description": "Application brand name"
+  },
+  "navOverview": "Overview",
+  "@navOverview": {
+    "description": "Bottom navigation tab 0: Dashboard overview"
+  },
+  "navClaims": "IOU",
+  "@navClaims": {
+    "description": "Bottom navigation tab 1: Reimbursement claims"
+  },
+  "navSubscriptions": "Subscriptions",
+  "@navSubscriptions": {
+    "description": "Bottom navigation tab 2: Recurring subscriptions radar"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Bottom navigation tab 3: App settings"
+  },
+  "badgeLocalOffline": "Local Encrypted",
+  "@badgeLocalOffline": {
+    "description": "Header pill indicating local-only encrypted storage"
+  },
+
+  "actionSave": "Save",
+  "actionCancel": "Cancel",
+  "actionDelete": "Delete",
+  "actionEdit": "Edit",
+  "actionRetry": "Retry",
+  "actionUndo": "Undo",
+  "actionClose": "Close",
+  "actionCopy": "Copy",
+  "actionConfirm": "Confirm",
+  "actionDone": "Done",
+  "actionBack": "Back",
+  "actionMore": "More options",
+  "actionSearch": "Search",
+  "actionClearFilter": "Clear filter",
+  "feedbackCopied": "Copied to clipboard",
+
+  "commonAll": "All",
+  "commonToday": "Today",
+  "commonYesterday": "Yesterday",
+  "commonLoading": "Loading...",
+  "commonOptional": "Optional",
+  "commonRequired": "Required",
+  "commonModulePlaceholderTitle": "Module ready for integration",
+  "commonModulePlaceholderSubtitle": "Shell route wired and verified.",
+  "commonItemCount": "{count} items",
+  "@commonItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonIncludesCurrencies": "Includes {breakdown}",
+  "@commonIncludesCurrencies": {
+    "placeholders": {
+      "breakdown": {
+        "type": "String"
+      }
+    }
+  },
+
+  "statusClaimDraft": "Draft",
+  "statusClaimPending": "Pending Submit",
+  "statusClaimSubmitted": "In Review",
+  "statusClaimReimbursed": "Reimbursed",
+  "badgeDeadlineDays": "Due in {days}d",
+  "@badgeDeadlineDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeOverdue": "Overdue",
+  "badgePayoutDelayed": "Unpaid {days}d",
+  "@badgePayoutDelayed": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeOcrVerified": "Verified",
+  "badgeOcrReview": "Check OCR",
+  "badgeMissingReceipt": "No Receipt",
+  "badgeDuplicate": "Possible Duplicate",
+  "statusSubActive": "Active",
+  "statusSubTrial": "Free Trial",
+  "badgeDueInDays": "In {days}d",
+  "@badgeDueInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeDueToday": "Due Today",
+  "statusSubPendingCancel": "To Cancel",
+  "statusSubCancelled": "Cancelled",
+
+  "categoryTransport": "Transport",
+  "categoryMeal": "Meal",
+  "categoryLodging": "Lodging",
+  "categoryOffice": "Office",
+  "categoryTelecom": "Telecom",
+  "categoryOther": "Other",
+
+  "subCategoryAi": "AI Tools",
+  "subCategoryStreaming": "Streaming",
+  "subCategoryCloud": "Cloud Storage",
+  "subCategoryProductivity": "Productivity",
+  "subCategoryMusic": "Music",
+  "subCategoryTelecom": "Telecom & Internet",
+  "subCategoryFitness": "Fitness",
+  "subCategoryReading": "Reading",
+  "subCategoryOther": "Other",
+
+  "billingCycleWeekly": "Weekly",
+  "billingCycleMonthly": "Monthly",
+  "billingCycleQuarterly": "Quarterly",
+  "billingCycleYearly": "Yearly",
+  "billingCycleCustomDays": "Every {days} days",
+  "@billingCycleCustomDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billingCycleCustomLabel": "Custom Days",
+
+  "billingChannelAlipay": "Alipay Auto-Debit",
+  "billingChannelWechatPay": "WeChat Pay",
+  "billingChannelGooglePlay": "Google Play",
+  "billingChannelAppleIap": "App Store",
+  "billingChannelCreditCard": "Credit Card",
+  "billingChannelBankDebit": "Bank Debit",
+  "billingChannelPaypal": "PayPal",
+  "billingChannelWebStripe": "Web / Stripe",
+  "billingChannelOther": "Other",
+
+  "dashboardKpiPendingClaims": "Pending Reimbursements",
+  "dashboardKpiPendingClaimsSub": "{count} active projects",
+  "@dashboardKpiPendingClaimsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardKpiUpcomingSubs": "Next 30d Subscriptions",
+  "dashboardKpiUpcomingSubsSub": "{count} upcoming charges",
+  "@dashboardKpiUpcomingSubsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardUrgentHeader": "Urgent Reminders",
+  "dashboardUrgentAllClear": "All clear — no renewals or deadlines in the next 7 days",
+  "dashboardQuickActions": "Quick Actions",
+  "dashboardQuickScan": "Scan Receipt",
+  "dashboardQuickImportPdf": "Import PDF",
+  "dashboardQuickAddSub": "Add Sub",
+  "dashboardActionReviewSub": "Review / Cancel Info",
+  "dashboardActionExportPack": "Export Pack",
+  "dashboardActionFollowUp": "Follow Up / Mark Paid",
+  "dashboardEmptyTitle": "Stop losing money to forgotten claims & renewals",
+  "dashboardEmptyBody": "Everything stays encrypted on your phone. Scan your first receipt or add a subscription to start.",
+  "dashboardEmptyPrimaryCta": "Scan First Receipt",
+  "dashboardEmptySecondaryCta": "Add First Subscription",
+  "dashboardLockTooltip": "Lock app",
+  "dashboardSettingsTooltip": "Open settings",
+
+  "permissionBannerTitle": "Enable exact alerts to prevent missed renewals",
+  "permissionBannerBody": "Allow notifications & exact alarms so renewal alerts fire on time.",
+  "permissionBannerAction": "Open Settings",
+  "permissionOemTipsTitle": "Background reliability tips (Xiaomi / Huawei / OPPO / vivo)",
+  "permissionOemTipsBody": "Set battery usage to Unrestricted and allow Auto-start so scheduled renewal alerts are never delayed.",
+
+  "claimsTitle": "Reimburse & IOU",
+  "claimsNewButton": "New Project",
+  "claimsSearchHint": "Search projects, merchants, or invoice no.",
+  "claimsSummaryOutOfPocket": "Unreimbursed",
+  "claimsSummaryReimbursed": "Reimbursed",
+  "claimDetailTitle": "Claim Details",
+  "claimExportCta": "Export Reimbursement Pack (PDF + Excel)",
+  "claimAddReceipt": "Add Receipt",
+  "claimUploadMissing": "Upload",
+  "claimReceiptsHeader": "Receipts ({count})",
+  "@claimReceiptsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "claimMissingCount": "{count} missing",
+  "@claimMissingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "claimDeadlineLabel": "Deadline: {date}",
+  "@claimDeadlineLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "claimBudgetUsage": "{spent} / {budget} ({percent}%)",
+  "@claimBudgetUsage": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "claimMarkPending": "Mark as Pending",
+  "claimMarkSubmitted": "Mark as Submitted",
+  "claimMarkReimbursed": "Mark as Reimbursed",
+  "claimStatusUpdated": "Project status updated",
+  "claimCreateDialogTitle": "New Reimbursement Project",
+  "claimEditDialogTitle": "Edit Project",
+  "claimProjectTitleLabel": "Project Title *",
+  "claimBaseCurrencyLabel": "Base Currency *",
+  "claimBudgetLabel": "Budget Cap (Optional)",
+  "claimDeadlineFieldLabel": "Submission Deadline",
+  "claimDeleteConfirmTitle": "Delete reimbursement project?",
+  "claimDeleteConfirmBody": "This will permanently remove this project and {count} attached expenses.",
+  "@claimDeleteConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "claimEmptyTitle": "No reimbursement projects yet",
+  "claimEmptyBody": "Create a project for a business trip or month to bundle receipts into print-ready PDF & Excel.",
+  "claimEmptyCreateCta": "Create First Project",
+  "claimNoReceiptsTitle": "Add your first receipt to this project",
+  "claimNoReceiptsScanCta": "Scan / Import Receipt",
+  "claimNoReceiptsManualCta": "Add Manual Entry",
+  "claimAttachmentPdf": "PDF attached",
+  "claimAttachmentPhoto": "Photo attached",
+  "claimAttachmentMissingFile": "Original file missing — tap to re-attach",
+
+  "receiptConfirmTitle": "Confirm Receipt",
+  "receiptEditTitle": "Edit Receipt",
+  "receiptScanningBanner": "Reading receipt offline on-device...",
+  "receiptAutoFilledBanner": "Auto-filled {count} fields · Review amber highlighted fields",
+  "@receiptAutoFilledBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptOcrFailedBanner": "Couldn't read text clearly — enter fields manually (original file saved)",
+  "receiptVerifyOcrHelper": "Verify OCR result",
+  "receiptDuplicateTitle": "Possible duplicate invoice detected",
+  "receiptDuplicateBody": "Matches '{merchant} · {amount}' in {project} on {date}",
+  "@receiptDuplicateBody": {
+    "placeholders": {
+      "merchant": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "project": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDuplicateKeep": "Keep Anyway",
+  "receiptDuplicateView": "View Existing",
+  "receiptRetake": "Retake",
+  "receiptCrop": "Crop",
+  "receiptRawOcr": "OCR Text",
+  "receiptRawOcrSheetTitle": "Recognized OCR Text",
+  "receiptAttachBanner": "Attach receipt photo or PDF (optional — can upload later)",
+  "receiptExchangeRateLabel": "Exchange Rate",
+  "receiptConvertedPreview": "≈ {amount} {currency}",
+  "@receiptConvertedPreview": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptCreateProjectOption": "Create New Project",
+  "fieldAmountLabel": "Amount *",
+  "fieldDateLabel": "Date *",
+  "fieldMerchantLabel": "Merchant",
+  "fieldCategoryLabel": "Category *",
+  "fieldProjectLabel": "Claim Project *",
+  "fieldInvoiceNoLabel": "Invoice Number",
+  "fieldNotesLabel": "Notes",
+  "receiptSaveCta": "Save Receipt",
+  "receiptSavingCta": "Saving...",
+  "receiptSavedFeedback": "Receipt saved",
+  "discardChangesTitle": "Discard unsaved changes?",
+  "discardChangesBody": "Your edits will be lost if you leave this screen.",
+  "discardChangesConfirm": "Discard",
+  "discardChangesKeep": "Keep Editing",
+
+  "subsTitle": "Subscription Radar",
+  "subsNewTitle": "Add Subscription",
+  "subsEditTitle": "Edit Subscription",
+  "subsDetailTitle": "Subscription Details",
+  "subsViewMonthly": "Monthly",
+  "subsViewAnnual": "Annual",
+  "subsMonthlySpendLabel": "Monthly Fixed Spend",
+  "subsAnnualSpendLabel": "Annualized Spend",
+  "subsActiveCount": "Active: {count}",
+  "@subsActiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subsTrialCount": "Free Trials: {count}",
+  "@subsTrialCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subsPotentialSavings": "Can save {amount}/mo",
+  "@subsPotentialSavings": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subsFilterDueSoon": "Due ≤7d",
+  "subsBucketDueToday": "Due Today / Trial Ending",
+  "subsBucketNext7Days": "Next 7 Days",
+  "subsBucketThisMonth": "This Month",
+  "subsBucketLater": "Later",
+  "subsBucketCancelled": "Cancelled",
+  "subsCancelGuideLabel": "Cancel path",
+  "subsCancelGuideHint": "e.g., Settings → Billing → Cancel Plan",
+  "subsMarkRenewed": "Renewed",
+  "subsMarkPendingCancel": "To Cancel",
+  "subsMarkCancelled": "Cancel Sub",
+  "subsFreeTrialToggle": "Free Trial",
+  "subsNextBillingLabel": "Next Billing Date *",
+  "subsTrialEndsLabel": "Trial End Date *",
+  "subsBillingCycleLabel": "Billing Cycle *",
+  "subsCustomDaysLabel": "Cycle Length (Days) *",
+  "subsPaymentChannelLabel": "Payment Channel",
+  "subsReminderOffsetsLabel": "Remind Before Renewal",
+  "subsReminderOffsetDays": "{days}d",
+  "@subsReminderOffsetDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subsReminderSameDay": "Same day",
+  "subsTemplatesHeader": "Quick Templates",
+  "subsTemplatesSearchHint": "Search templates (e.g., ChatGPT, iCloud, Bilibili)",
+  "subsTemplateCustom": "Custom",
+  "subsEmptyTitle": "No subscriptions tracked yet",
+  "subsEmptyBody": "Add memberships or free trials to get lock-screen reminders before auto-renewal.",
+  "subsEmptyPrimaryCta": "Browse Templates & Add",
+  "subsFilterEmpty": "No subscriptions match '{filter}'",
+  "@subsFilterEmpty": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "subsResyncReminders": "Re-sync Reminders",
+
+  "quickCaptureTitle": "Quick Add",
+  "quickCaptureCamera": "Scan Receipt (Camera)",
+  "quickCaptureCameraSub": "Auto-crop & offline OCR",
+  "quickCaptureGallery": "Import Photo (Gallery)",
+  "quickCaptureGallerySub": "WeChat / Didi / delivery screenshots",
+  "quickCapturePdf": "Import E-Invoice (PDF)",
+  "quickCapturePdfSub": "VAT e-invoices & flight itineraries",
+  "quickCaptureSub": "Add Subscription",
+  "quickCaptureSubSub": "Set renewal alerts & cancel memo",
+  "quickCaptureManual": "Add manual expense without receipt",
+
+  "exportSheetTitle": "Export Reimbursement Pack",
+  "exportOptionPdf": "Merged A4 PDF (Cover Summary + Receipts)",
+  "exportOptionExcel": "Standard Excel Ledger (.xlsx with SUM)",
+  "exportLayoutOneUp": "1 / A4 Page",
+  "exportLayoutTwoUp": "2 / A4 Page",
+  "exportMissingWarning": "{count} items have no receipt file attached. They will appear in the Excel/cover table marked as 'Missing Receipt'.",
+  "@exportMissingWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSelectFormatError": "Select at least one format (PDF or Excel)",
+  "exportGenerateCta": "Generate Pack",
+  "exportProgressStep": "Processing receipt {current} of {total}...",
+  "@exportProgressStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportProgressExcel": "Building Excel ledger...",
+  "exportReadyTitle": "Reimbursement pack ready",
+  "exportShareCta": "Share Pack",
+  "exportSaveDownloadsCta": "Save to Downloads",
+  "exportMarkSubmittedPrompt": "Sent to finance? Switch project to In Review to track payout.",
+  "exportMarkSubmittedCta": "Mark as In Review",
+  "exportSkipBrokenCta": "Export Skipping Broken File",
+
+  "settingsTitle": "Settings",
+  "settingsSectionGeneral": "Preferences",
+  "settingsSectionSecurity": "Privacy & Security",
+  "settingsSectionData": "Local Backup & Data",
+  "settingsSectionNotifications": "Reminder Health",
+  "settingsSectionAbout": "About",
+  "settingsThemeLabel": "Appearance",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsLanguageLabel": "Language",
+  "settingsLanguageSystem": "System Default",
+  "settingsLanguageEn": "English",
+  "settingsLanguageZh": "简体中文",
+  "settingsDefaultCurrencyLabel": "Default Base Currency",
+  "settingsExchangeRatesLabel": "Offline Exchange Rates",
+  "settingsAppLockLabel": "Biometric / Device Lock",
+  "settingsAppLockSub": "Require fingerprint, face, or PIN to open CoinPouch",
+  "settingsPinLabel": "6-Digit App PIN",
+  "settingsPinStatusEnabled": "PIN enabled",
+  "settingsPinStatusNotSet": "Not set",
+  "settingsPinActionSet": "Set PIN",
+  "settingsPinActionChange": "Change PIN",
+  "settingsPinInputLabel": "Enter 6-digit PIN",
+  "settingsPinConfirmLabel": "Confirm 6-digit PIN",
+  "settingsPinMismatchError": "Enter two matching 6-digit PINs",
+  "settingsUserGuideLabel": "View User Guide",
+  "settingsUserGuideSub": "Replay the 4-step walkthrough anytime",
+  "settingsBackupExportLabel": "Export Encrypted Backup",
+  "settingsBackupExportSub": "Save password-protected database & receipts archive",
+  "settingsBackupRestoreLabel": "Restore Encrypted Backup",
+  "settingsBackupRestoreSub": "Import a previously exported CoinPouch backup",
+  "settingsNotificationStatusLabel": "Notification & Exact Alarm Status",
+  "settingsPrivacyStatement": "100% offline-first. Your database and receipt files stay encrypted inside this device's private sandbox.",
+  "settingsVersionLabel": "Version",
+
+  "errorSummaryTitle": "Please fix the highlighted fields",
+  "errorAmountRequired": "Enter an amount greater than 0",
+  "errorProjectRequired": "Select or create a claim project",
+  "errorDateRequired": "Choose a valid expense date",
+  "errorNameRequired": "Enter a name",
+  "errorCustomDaysInvalid": "Enter a cycle between 1 and 3650 days",
+  "errorDatabaseLoad": "Could not open encrypted local database",
+  "errorStorageFull": "Not enough local storage space to complete export",
+  "errorUnexpected": "Something went wrong. Please try again.",
+  "errorNotificationSchedule": "Some renewal reminders could not be scheduled",
+
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingBack": "Previous",
+  "onboardingGetStarted": "Get Started",
+  "onboardingDoneReplay": "Back to Settings",
+  "onboardingStepProgress": "Step {current} of {total}",
+  "@onboardingStepProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingA11yPageIndicator": "Tutorial page {current} of {total}",
+  "@onboardingA11yPageIndicator": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingSlide1Badge": "Local-First Privacy",
+  "onboardingSlide1Title": "Protect Every Cent · 100% Local Encrypted",
+  "onboardingSlide1Body": "Manage reimbursements and recurring subscriptions in one private ledger with zero reliance on the cloud.",
+  "onboardingSlide1Bullet1": "Encrypted SQLCipher sandbox protects your ledger and receipt originals on-device",
+  "onboardingSlide1Bullet2": "Zero ads, zero trackers, and zero financial upsells",
+  "onboardingSlide1Bullet3": "Zero cloud upload by default — export password-protected backups anytime",
+  "onboardingSlide2Badge": "On-Device OCR",
+  "onboardingSlide2Title": "3-Second Capture · Offline EN/ZH OCR",
+  "onboardingSlide2Body": "Capture paper receipts, screenshots, or PDF e-invoices in seconds—or share files straight from WeChat and Email.",
+  "onboardingSlide2Bullet1": "Camera scan, photo gallery, PDF import & direct Share Intent from WeChat/Email",
+  "onboardingSlide2Bullet2": "Offline Chinese & English OCR fills amount, date, merchant & invoice number",
+  "onboardingSlide2Bullet3": "Amber highlight flags low-confidence fields for 1-second verification",
+  "onboardingSlide3Badge": "Finance-Ready Export",
+  "onboardingSlide3Title": "One-Tap Reimbursement Pack (PDF + Excel)",
+  "onboardingSlide3Body": "Group trips or monthly expenses into claim projects and generate print-ready packs built for finance review.",
+  "onboardingSlide3Bullet1": "Track Draft → Pending → In Review → Reimbursed status cleanly",
+  "onboardingSlide3Bullet2": "Overdue deadline and 15-day unpaid follow-up alerts",
+  "onboardingSlide3Bullet3": "Merged A4 PDF with cover summary + Excel (.xlsx) sheet with SUM formulas",
+  "onboardingSlide4Badge": "Renewal Radar",
+  "onboardingSlide4Title": "Subscription Renewal & Trial Radar",
+  "onboardingSlide4Body": "Stop silent auto-renewals and surprise trial conversions with timely lock-screen alerts and saved cancel steps.",
+  "onboardingSlide4Bullet1": "18 built-in CN & global templates (ChatGPT, iCloud, Bilibili & more)",
+  "onboardingSlide4Bullet2": "Free-trial and multi-day renewal reminders ahead of every charge",
+  "onboardingSlide4Bullet3": "Save cancel-guide notes; allow notifications & exact alarms for on-time alerts",
+
+  "a11yUrgentCount": "{count} urgent financial reminders",
+  "@a11yUrgentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yQuickAddFab": "Quick add receipt or subscription",
+
+  "navLedger": "Ledger",
+  "modeLedger": "Daily Ledger",
+  "modeClaims": "Reimburse & IOU",
+  "modeLedgerShort": "Ledger",
+  "modeClaimsShort": "IOU",
+  "modeDefaultSettingTitle": "Default Work Mode",
+  "modeDefaultSettingSubtitle": "Choose what opens first on Tab 2 (Overview always shows both)",
+  "modeLedgerFirstTitle": "Bookkeeping First",
+  "modeLedgerFirstDesc": "Best for everyday spending, budgets, and quick 3-second logging",
+  "modeClaimsFirstTitle": "Reimburse & IOU First",
+  "modeClaimsFirstDesc": "Best for frequent business travel, receipt OCR, and PDF/Excel export",
+  "modeSwitchedHint": "Switched to {mode}",
+  "@modeSwitchedHint": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yModeSwitcher": "Switch between Daily Ledger and Reimbursement Claims",
+
+  "ledgerTitle": "Daily Ledger",
+  "ledgerTypeExpense": "Expense",
+  "ledgerTypeIncome": "Income",
+  "ledgerViewTimeline": "Timeline",
+  "ledgerViewCharts": "Charts",
+  "ledgerPersonalSpend": "Personal Net Spend",
+  "ledgerTotalIncome": "Income",
+  "ledgerNetBalance": "Net Balance",
+  "ledgerReimbursableExcluded": "Reimb. Excl.",
+  "ledgerReimbursableExcludedDetail": "Excludes {amount} company advance",
+  "@ledgerReimbursableExcludedDetail": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerDayExpenseSummary": "Out {amount}",
+  "@ledgerDayExpenseSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerDayIncomeSummary": "In {amount}",
+  "@ledgerDayIncomeSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerFilterSubscription": "Subscriptions",
+  "ledgerFilterReimbursable": "Reimbursable",
+  "ledgerFilterAllAccounts": "All Accounts",
+  "ledgerQuickAddTitle": "Quick Entry",
+  "ledgerQuickAddSub": "3-second bookkeeping with built-in calculator",
+  "ledgerEditTitle": "Edit Entry",
+  "ledgerNoteHint": "Add a note...",
+  "ledgerQuickScenarios": "Quick Tags",
+  "ledgerScenarioBreakfast": "Breakfast",
+  "ledgerScenarioLunch": "Lunch",
+  "ledgerScenarioCoffee": "Coffee",
+  "ledgerScenarioTaxi": "Taxi",
+  "ledgerScenarioSubway": "Subway",
+  "ledgerScenarioDelivery": "Delivery",
+  "ledgerScenarioGrocery": "Grocery",
+  "ledgerToggleReimbursable": "Company Advance · Sync Claim",
+  "ledgerToggleMakeSub": "Set as Subscription",
+  "ledgerSaveAndNext": "Save & Next",
+  "ledgerSavedToast": "Logged {amount}",
+  "@ledgerSavedToast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerDeletedToast": "Deleted entry ({amount})",
+  "@ledgerDeletedToast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerActionPromoteClaim": "Convert to Reimbursement",
+  "ledgerActionViewClaim": "View Linked Claim",
+  "ledgerActionMakeSub": "Set as Recurring Subscription",
+  "ledgerActionViewSub": "View Linked Subscription",
+  "ledgerBadgeReimbursablePending": "Reimbursable",
+  "ledgerBadgeReimbursableLinked": "Linked to Claim",
+  "ledgerBadgeFromLedger": "From Ledger",
+  "ledgerEmptyTitle": "No transactions this month",
+  "ledgerEmptyBody": "Tap + to log an expense in 3 seconds with the built-in calculator.",
+  "ledgerEmptyCta": "Log First Entry",
+  "ledgerCalcClear": "Clear",
+  "ledgerCalcBackspace": "Backspace",
+  "ledgerCalcEvaluate": "Evaluate",
+  "ledgerCalcDone": "Done",
+  "ledgerCalcErrorPositive": "Total must be greater than 0",
+  "ledgerCalcErrorOverflow": "Amount exceeds maximum limit",
+  "ledgerCatFood": "Food",
+  "ledgerCatTransport": "Transport",
+  "ledgerCatShopping": "Shopping",
+  "ledgerCatHousing": "Housing",
+  "ledgerCatUtilities": "Utilities",
+  "ledgerCatEntertainment": "Leisure",
+  "ledgerCatHealth": "Health",
+  "ledgerCatTelecom": "Telecom",
+  "ledgerCatClothing": "Apparel",
+  "ledgerCatTravel": "Travel",
+  "ledgerCatEducation": "Education",
+  "ledgerCatSocial": "Gifts",
+  "ledgerCatSubscription": "Subscriptions",
+  "ledgerCatOtherExpense": "Other",
+  "ledgerCatSalary": "Salary",
+  "ledgerCatBonus": "Bonus",
+  "ledgerCatReimbursement": "Reimbursed",
+  "ledgerCatReimbursementIn": "Reimbursed",
+  "ledgerCatInvestment": "Investments",
+  "ledgerCatPartTime": "Side Income",
+  "ledgerCatSideIncome": "Side Income",
+  "ledgerCatOtherIncome": "Other Income",
+  "ledgerAccountWechat": "WeChat Pay",
+  "ledgerAccountAlipay": "Alipay",
+  "ledgerAccountBankCard": "Debit Card",
+  "ledgerAccountCreditCard": "Credit Card",
+  "ledgerAccountCash": "Cash",
+  "ledgerAccountOther": "Other",
+
+  "budgetSettingTitle": "Monthly Budget",
+  "budgetNotSet": "Not set",
+  "budgetSheetTitle": "Set Monthly Budget",
+  "budgetSheetSubtitle": "Track personal spending pace with a live daily safe-spend meter.",
+  "budgetAmountLabel": "Monthly Limit",
+  "budgetPresetsLabel": "Quick Presets",
+  "budgetExcludeReimbursable": "Exclude company reimbursable spend",
+  "budgetRemainingSummary": "Left {amount} ({percent}% used)",
+  "@budgetRemainingSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOverSummary": "Over budget by {amount}",
+  "@budgetOverSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDailySafeSpend": "Safe: {amount}/day",
+  "@budgetDailySafeSpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDailySafePreview": "{days} days left this month · Safe {amount}/day",
+  "@budgetDailySafePreview": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetSetupPrompt": "Set a monthly budget to unlock Daily Safe Spend",
+  "budgetClearAction": "Remove Budget",
+  "budgetSavedToast": "Monthly budget set to {amount}",
+  "@budgetSavedToast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+
+  "chartAnalyticsTitle": "Spending Analytics",
+  "chartExpenseBreakdown": "Expense Breakdown",
+  "chartIncomeBreakdown": "Income Breakdown",
+  "chartDailyTrendTitle": "Daily Spending Trend",
+  "chartSevenDayTitle": "7-Day Trend · Top Categories",
+  "chartViewAll": "View Charts",
+  "chartDailyAverage": "Avg {amount}/d",
+  "@chartDailyAverage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartDayTooltip": "{date} · {amount} ({count})",
+  "@chartDayTooltip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartFixedVsFlexibleTitle": "Fixed Subscriptions vs Daily Spend",
+  "chartFixedSubShare": "Fixed Subs {percent}% ({amount})",
+  "@chartFixedSubShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartFlexibleSpendShare": "Daily Spend {percent}% ({amount})",
+  "@chartFlexibleSpendShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartCategoryCount": "{count} entries",
+  "@chartCategoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartEmptyState": "Add entries this month to see category & daily charts.",
+  "a11yDonutSlice": "{category}, {amount}, {percent} percent",
+  "@a11yDonutSlice": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yDailyBar": "{date}: {amount} spent",
+  "@a11yDailyBar": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+
+  "subLedgerDueBannerTitle": "{count} due subscriptions ready to log",
+  "@subLedgerDueBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subLedgerDueBannerSub": "{summary} · Total {total}",
+  "@subLedgerDueBannerSub": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "subLedgerSyncAllCta": "Log All",
+  "subLedgerLogAndAdvance": "Charged · Log to Ledger",
+  "subLedgerAdvanceOnly": "Advance Cycle Only (No Entry)",
+  "subLedgerAlreadyLogged": "Logged This Cycle",
+  "subLedgerLinkedBadge": "Subscription",
+  "subLedgerLoggedToast": "Logged {amount} & updated next renewal",
+  "@subLedgerLoggedToast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subLedgerViewInLedger": "View Ledger",
+  "subLedgerHistoryTitle": "Logged Ledger History",
+  "subLedgerHistorySummary": "{count} entries · {total}",
+  "@subLedgerHistorySummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "subLedgerHistoryEmpty": "No billing entries logged yet. Tap \"Charged · Log to Ledger\" to record and track.",
+  "subLedgerSpendRatioPill": "{percent}% of monthly spend",
+  "@subLedgerSpendRatioPill": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "subLedgerCycleTag": "Cycle {date}",
+  "@subLedgerCycleTag": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+
+  "dashboardRecentActivity": "Recent Activity",
+  "dashboardViewLedger": "Open Ledger",
+  "dashboardRecentEmpty": "Your latest ledger entries and claim updates appear here.",
+  "settingsGroupWorkspace": "Workspace & Budget",
+  "settingsGroupAppearance": "Appearance & Language",
+  "settingsGroupSecurity": "Security & Local Backup",
+  "settingsGroupSystem": "Reminders & Help",
+  "a11yQuickEntryLedger": "Quick add bookkeeping entry",
+
+  "billImportTitle": "Import Bills",
+  "billImportSubtitle": "WeChat Pay, Alipay & Bank statements",
+  "billImportEntryAction": "Import Bills",
+  "billImportQuickCaptureTitle": "Import WeChat / Alipay / Bank Bills",
+  "billImportQuickCaptureSub": "Auto-parse CSV, XLSX & PDF offline with dedup",
+  "billImportSettingsTitle": "Bill Import & Batch History",
+  "billImportSettingsSub": "{count} import batches saved locally",
+  "@billImportSettingsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportPickFileCta": "Select Bill File (.csv / .xlsx / .pdf)",
+  "billImportPickAnotherCta": "Choose Another File",
+  "billImportOfflineBadge": "100% offline parsing · Files never leave your device",
+  "billImportGuideTitle": "How to export WeChat, Alipay & Bank bills",
+  "billImportGuideWechatTitle": "WeChat Pay",
+  "billImportGuideWechatSteps": "Me -> Services -> Wallet -> Bills -> FAQ -> Download Bill -> Personal Reconciliation -> Unzip emailed archive with password from WeChat Pay.",
+  "billImportGuideAlipayTitle": "Alipay",
+  "billImportGuideAlipaySteps": "Me -> Bills -> ... -> Issue Transaction Statement -> Personal Reconciliation -> Unzip emailed archive with password from Alipay messages.",
+  "billImportGuideBankTitle": "Bank & Credit Card Statements",
+  "billImportGuideBankSteps": "Export CSV, XLSX, or PDF statements from CMB, ICBC, CCB, ABC, BOC, BoCom, Bank of Chengdu, or any bank app. Multi-page PDFs and GBK/UTF-8 files are parsed 100% offline.",
+  "billImportGuideZipTip": "Tip: Unzip emailed .zip archives with the password from WeChat/Alipay first, then pick the .csv or .xlsx file.",
+  "billImportSourceWechat": "WeChat Pay",
+  "billImportSourceAlipay": "Alipay",
+  "billImportSourceCmb": "China Merchants Bank",
+  "billImportSourceIcbc": "ICBC",
+  "billImportSourceCcb": "CCB",
+  "billImportSourceAbc": "ABC",
+  "billImportSourceBoc": "Bank of China",
+  "billImportSourceBocom": "Bank of Communications",
+  "billImportSourceBankGeneric": "Bank Statement",
+  "billImportTabReady": "Ready ({count})",
+  "@billImportTabReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportTabDuplicate": "Duplicates ({count})",
+  "@billImportTabDuplicate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportTabSkipped": "Skipped ({count})",
+  "@billImportTabSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportSelectAll": "Select All",
+  "billImportDeselectAll": "Deselect All",
+  "billImportFilterNeedsReview": "Needs Review",
+  "billImportEmptyTab": "No entries in this tab",
+  "billImportCommitCta": "Import {count} Entries",
+  "@billImportCommitCta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportSelectedSummary": "{count} selected · Expense {expense}",
+  "@billImportSelectedSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "billImportPreviewExpense": "Expense to Import",
+  "billImportPreviewIncome": "Income to Import",
+  "billImportDateRange": "{start} – {end}",
+  "@billImportDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "billImportRowMeta": "{date} · {account}",
+  "@billImportRowMeta": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "billImportEditCategoryTitle": "Change Category",
+  "billImportParsing": "Parsing bill offline...",
+  "billImportParsingPdfProgress": "Reading PDF page {current} of {total}...",
+  "@billImportParsingPdfProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportParsingPdfPage": "Reading PDF page {current}...",
+  "@billImportParsingPdfPage": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportImporting": "Importing entries...",
+  "billImportSkipNeutral": "Neutral transfer",
+  "billImportSkipInternal": "Internal transfer / card repayment",
+  "billImportSkipRefundedClosed": "Full refund or closed order",
+  "billImportSkipRefundRow": "Refund entry",
+  "billImportSkipInvalid": "Invalid date or zero amount",
+  "billImportDupExactId": "Already imported (exact order ID)",
+  "billImportDupFingerprint": "Already imported (exact match)",
+  "billImportDupInFile": "Duplicate row inside file",
+  "billImportDupCrossSource": "Likely duplicate of {source} bill",
+  "@billImportDupCrossSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "billImportDupManualMatch": "Likely duplicate of manual entry",
+  "billImportWarnPartialRefund": "Net after partial refund",
+  "billImportWarnFallbackCurrency": "Default currency applied",
+  "billImportWarnCreditCardSign": "Credit card sign rule applied",
+  "billImportSummaryTitle": "Import Complete",
+  "billImportSummaryStats": "Imported {imported} · Skipped {skipped} · Duplicates {duplicates}",
+  "@billImportSummaryStats": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportViewLedgerCta": "View in Ledger",
+  "billImportUndoBatchCta": "Undo This Import",
+  "billImportUndoConfirmTitle": "Undo Import Batch?",
+  "billImportUndoConfirmBody": "This will remove all {count} transactions imported from \"{filename}\". Linked claims and subscriptions will remain intact.",
+  "@billImportUndoConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "billImportUndoSuccessToast": "Removed {count} imported transactions",
+  "@billImportUndoSuccessToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportLatentSubTitle": "Found {count} Possible Auto-Renewals",
+  "@billImportLatentSubTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportLatentSubSub": "Recurring monthly charges detected in your bills",
+  "billImportLatentSubMeta": "{months} charges · Day {day} · {amount}",
+  "@billImportLatentSubMeta": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billImportLatentSubAddCta": "Add to Radar",
+  "billImportLatentSubAdded": "Added",
+  "billImportHistoryTitle": "Import Batch History",
+  "billImportHistoryTooltip": "Batch History",
+  "billImportRecentBatches": "Recent Import Batches",
+  "billImportHistoryEmpty": "No bill imports yet. Import WeChat, Alipay, or bank CSV/XLSX/PDF statements in one tap.",
+  "billImportHistoryUndoAction": "Undo Batch",
+  "billImportHistoryBatchStats": "{imported} imported · {skipped} skipped · {duplicates} dup",
+  "@billImportHistoryBatchStats": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      }
+    }
+  },
+  "billImportManualMapTitle": "Map Columns Manually",
+  "billImportManualMapSub": "Unrecognized bank template. Select which columns contain the date and amount.",
+  "billImportManualMapHeaderRow": "Header Row",
+  "billImportManualMapDateCol": "Date Column",
+  "billImportManualMapAmountModeSingle": "Single Amount Column",
+  "billImportManualMapAmountModeSplit": "Split Debit / Credit",
+  "billImportManualMapAmountCol": "Amount Column",
+  "billImportManualMapDebitCol": "Expense / Debit Column",
+  "billImportManualMapCreditCol": "Income / Credit Column",
+  "billImportManualMapMerchantCol": "Merchant / Summary Column",
+  "billImportManualMapNotesCol": "Notes Column (Optional)",
+  "billImportManualMapCurrencyCol": "Currency Column (Optional)",
+  "billImportManualMapPreviewSample": "Sample Rows Preview",
+  "billImportManualMapNone": "None",
+  "billImportManualMapCreditCardSign": "Positive numbers are expenses (Credit Card)",
+  "billImportManualMapApplyCta": "Apply & Parse",
+  "billImportErrZipArchive": "Please extract the .zip archive first (using the password from WeChat/Alipay), then select the .csv or .xlsx file.",
+  "billImportErrLegacyXls": "Legacy .xls or password-protected spreadsheets are unsupported. Please re-save as unencrypted .xlsx or .csv.",
+  "billImportErrCorrupted": "Could not read this file. Please verify it is a valid CSV, XLSX, or unencrypted PDF statement.",
+  "billImportErrEmpty": "This file contains no readable transactions.",
+  "billImportErrTooLarge": "File exceeds the 20 MB / 50,000-row local import limit. Please export a shorter date range.",
+  "billImportErrUnsupported": "Unsupported file format. Please select a .csv, .xlsx, or .pdf statement.",
+  "billImportErrUnrecognizedHeaders": "Could not detect columns automatically. Please map columns manually.",
+  "billImportErrBatchNotFound": "Import batch not found or already undone.",
+
+  "radarCalendarTabLabel": "Calendar",
+  "radarCalendarLegendNoSpend": "No spend",
+  "radarCalendarLegendSafeDay": "Safe day",
+  "radarCalendarLegendOverPace": "Over pace",
+  "radarCalendarLegendSubDue": "Sub due",
+  "radarCalendarLegendClaim": "Claim",
+  "radarCalendarWeekdayMon": "Mon",
+  "radarCalendarWeekdayTue": "Tue",
+  "radarCalendarWeekdayWed": "Wed",
+  "radarCalendarWeekdayThu": "Thu",
+  "radarCalendarWeekdayFri": "Fri",
+  "radarCalendarWeekdaySat": "Sat",
+  "radarCalendarWeekdaySun": "Sun",
+  "radarCalendarSafeDaysPill": "{count} safe days",
+  "@radarCalendarSafeDaysPill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radarCalendarNoSpendDaysPill": "{count} no-spend",
+  "@radarCalendarNoSpendDaysPill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radarCalendarStreakPill": "{days}-day streak",
+  "@radarCalendarStreakPill": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "radarCalendarDailyPaceHint": "Daily cap {amount}",
+  "@radarCalendarDailyPaceHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "radarCalendarTodayBadge": "Today",
+  "radarCalendarDaySheetTitle": "{date} Summary",
+  "@radarCalendarDaySheetTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "radarCalendarDayExpenseLabel": "Expense",
+  "radarCalendarDayIncomeLabel": "Income",
+  "radarCalendarDayNetLabel": "Personal Net",
+  "radarCalendarDayEmptyTitle": "No entries on this day",
+  "radarCalendarDayEmptySub": "Tap below to backfill a transaction for this date.",
+  "radarCalendarBackfillCta": "Backfill This Day",
+  "radarCalendarMarkerSubLabel": "Sub due",
+  "radarCalendarMarkerClaimLabel": "Claim",
+  "radarCalendarSubEventsHeader": "Subscriptions on This Day",
+  "radarCalendarClaimEventsHeader": "Claim Milestones",
+  "radarCalendarTransactionsHeader": "Ledger Entries ({count})",
+  "@radarCalendarTransactionsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "radarCalendarClaimEventDeadline": "Submission Deadline",
+  "radarCalendarClaimEventReimbursed": "Reimbursed",
+  "radarCalendarSubEventLogged": "Logged",
+  "radarCalendarSubEventScheduled": "Scheduled",
+  "radarCalendarSubEventTrial": "Trial Ends",
+  "a11yRadarCalendarCell": "{date}, spent {expense}, income {income}",
+  "@a11yRadarCalendarCell": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
+
+  "shieldTitle": "CoinPouch Shield",
+  "shieldSubtitle": "Total Value Rescued",
+  "shieldHeroCaption": "100% derived offline from recovered claims, cancelled renewals & budget",
+  "shieldBreakdownClaims": "Claims Recovered",
+  "shieldBreakdownSubs": "Cancelled Subs Saved",
+  "shieldBreakdownBudget": "Budget Remaining",
+  "shieldEntryCta": "Shield & Receipt",
+  "shieldMonthlyReceiptCta": "Monthly Receipt",
+  "shieldEmptyHint": "Log expenses, cancel an unwanted renewal, or mark a claim reimbursed to grow your Shield.",
+  "shieldBadgesSectionTitle": "Guard Badges ({unlocked}/{total})",
+  "@shieldBadgesSectionTitle": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shieldBadgeUnlocked": "Unlocked",
+  "shieldBadgeLocked": "Locked",
+  "shieldBadgeProgress": "{current}/{target}",
+  "@shieldBadgeProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "shieldBadgeTrialSlayerTitle": "Trial Slayer",
+  "shieldBadgeTrialSlayerDesc": "Cancel at least 1 free trial before renewal",
+  "shieldBadgeGhostHunterTitle": "Ghost Sub Hunter",
+  "shieldBadgeGhostHunterDesc": "Cancel at least 1 recurring subscription",
+  "shieldBadgeOnTimeClaimerTitle": "Zero-Leak Claimer",
+  "shieldBadgeOnTimeClaimerDesc": "Complete at least 1 reimbursed claim project",
+  "shieldBadgeSevenDayGuardianTitle": "7-Day Guardian",
+  "shieldBadgeSevenDayGuardianDesc": "Keep 7 consecutive budget-safe days",
+  "shieldBadgeBillDetectiveTitle": "Bill Detective",
+  "shieldBadgeBillDetectiveDesc": "Import at least 1 WeChat, Alipay, or bank statement",
+  "shieldBadgeLedgerStarterTitle": "Ledger Pioneer",
+  "shieldBadgeLedgerStarterDesc": "Record at least 10 ledger transactions",
+  "shieldGradeMaster": "S · Vault Guardian",
+  "shieldGradeSteady": "A · Steady Saver",
+  "shieldGradeAlert": "B · Watchful",
+  "shieldGradeStarter": "C · Getting Started",
+
+  "receiptCardTitle": "Monthly Guard Receipt",
+  "receiptCardStoreHeader": "LEAKGUARD · LOCAL ENCRYPTED RECEIPT",
+  "receiptCardPeriodLabel": "PERIOD {period}",
+  "@receiptCardPeriodLabel": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptCardMaskToggle": "Mask Amounts",
+  "receiptCardMaskedValue": "••••",
+  "receiptCardRowPersonalNet": "Personal Net Spend",
+  "receiptCardRowTotalIncome": "Total Income",
+  "receiptCardRowClaimsRecovered": "Claims Recovered",
+  "receiptCardRowSubsSaved": "Subs Intercepted",
+  "receiptCardRowSafeDays": "Budget-Safe Days",
+  "receiptCardSafeDaysValue": "{safe}/{total} days",
+  "@receiptCardSafeDaysValue": {
+    "placeholders": {
+      "safe": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptCardRowTopCategory": "Top Spend Category",
+  "receiptCardTopCategoryNone": "None yet",
+  "receiptCardRowGrade": "Guard Rating",
+  "receiptCardTotalRescuedLabel": "TOTAL RESCUED",
+  "receiptCardFooterMotto": "100% on-device encrypted · Guard every cent",
+  "receiptCardShareCta": "Share Receipt Image",
+  "receiptCardSharingCta": "Rendering receipt...",
+  "receiptCardShareSubject": "CoinPouch Monthly Receipt ({period})",
+  "@receiptCardShareSubject": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptCardShareError": "Could not export receipt image. Please try again.",
+  "receiptCardEmptyNote": "Add entries this month to populate your receipt summary.",
+
+  "claimReimbursedCelebration": "Recovered {amount}!",
+  "@claimReimbursedCelebration": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "claimReimbursedCelebrationSub": "Added to your CoinPouch Shield",
+  "settingsShieldEntryTitle": "Guard Shield & Monthly Receipt",
+  "settingsShieldEntrySub": "View total value rescued, badges & shareable receipt",
+  "settingsVersionValue": "v{version} (Build {build})",
+  "@settingsVersionValue": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardShieldBannerAction": "View",
+  "ledgerSavedChip": "Saved",
+
+  "piggyTitle": "Piggy Bank",
+  "piggySubtitle": "Watch every little saving grow",
+  "piggyTotalSaved": "Total Saved in Jars",
+  "piggyJarCount": "{count} jars",
+  "@piggyJarCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "piggyNewJar": "New Jar",
+  "piggyEditJar": "Edit Jar",
+  "piggyJarNameLabel": "Jar Name",
+  "piggyJarNameHint": "e.g. Travel Fund, Emergency",
+  "piggyJarTargetLabel": "Goal Amount (Optional)",
+  "piggyDepositAction": "Deposit",
+  "piggySpendAction": "Spend",
+  "piggyWithdrawAction": "Withdraw",
+  "piggyAlsoLogExpense": "Also record as daily expense",
+  "piggyBalanceLabel": "Balance",
+  "piggyGoalReached": "Goal reached!",
+  "piggyGoalProgress": "{percent}% of goal",
+  "@piggyGoalProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "piggyNoGoalSet": "Flexible saving",
+  "piggyHistoryTitle": "Jar Activity",
+  "piggyEmptyTitle": "No savings jars yet",
+  "piggyEmptyDesc": "Create a jar or import Alipay/bank statements to auto-detect savings",
+  "piggyDepositTitle": "Deposit to Jar",
+  "piggySpendTitle": "Spend from Jar",
+  "piggyWithdrawTitle": "Withdraw from Jar",
+  "piggyAmountLabel": "Amount",
+  "piggyNoteLabel": "Note (Optional)",
+  "piggyCategoryLabel": "Expense Category",
+  "piggyDepositSuccess": "Deposited {amount} to {jar}",
+  "@piggyDepositSuccess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "jar": {
+        "type": "String"
+      }
+    }
+  },
+  "piggySpendSuccess": "Spent {amount} from {jar}",
+  "@piggySpendSuccess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "jar": {
+        "type": "String"
+      }
+    }
+  },
+  "piggyWithdrawSuccess": "Withdrew {amount} from {jar}",
+  "@piggyWithdrawSuccess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "jar": {
+        "type": "String"
+      }
+    }
+  },
+  "piggyInsufficientBalance": "Insufficient jar balance",
+  "piggyDeleteJar": "Delete Jar",
+  "piggyDeleteJarConfirm": "Delete \"{jar}\" and its jar history?",
+  "@piggyDeleteJarConfirm": {
+    "placeholders": {
+      "jar": {
+        "type": "String"
+      }
+    }
+  },
+  "piggyKindDeposit": "Deposit",
+  "piggyKindSpend": "Spend",
+  "piggyKindWithdraw": "Withdraw",
+  "piggyDefaultJarName": "Main Jar",
+  "piggyBillDetectedBanner": "Auto-detected {count} piggy-bank items ({deposits} deposits · {outflows} out)",
+  "@piggyBillDetectedBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "deposits": {
+        "type": "int"
+      },
+      "outflows": {
+        "type": "int"
+      }
+    }
+  },
+  "piggyBadgeTag": "Piggy Bank",
+  "piggyQuickEntryTitle": "Piggy Bank",
+  "piggyQuickEntrySub": "Manage savings jars & goals",
+
+  "freeRecordTitle": "Quick Note",
+  "freeRecordSubtitle": "Type amount or \"Lunch 25\" to log",
+  "freeRecordInputHint": "e.g. Coffee 18.5 or just 18.5",
+  "freeRecordSubmit": "Log",
+  "freeRecordOpenCalculator": "Keypad",
+  "freeRecordQuickRecorded": "Logged: {merchant} {amount}",
+  "@freeRecordQuickRecorded": {
+    "placeholders": {
+      "merchant": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "freeRecordInvalidInput": "Enter a valid amount, e.g. \"Lunch 25\"",
+  "freeRecordEntrySub": "Log expenses or income in one tap",
+
+  "flowCalendarTab": "Calendar",
+  "flowCalendarTitle": "Cashflow Calendar",
+  "flowCalendarExpenseLegend": "Expense light→deep",
+  "flowCalendarIncomeLegend": "Income light→deep",
+  "flowCalendarDayNet": "Day Net",
+  "flowCalendarJumpAction": "Calendar",
+
+  "chartTapToExpandHint": "Tap a category to expand items",
+  "chartItemCount": "{count} items",
+  "@chartItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chartNoCategoryItems": "No transactions in this category",
+
+  "ledgerExpandMoreTransactions": "Show {count} more transactions",
+  "@ledgerExpandMoreTransactions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledgerCollapseTransactions": "Collapse transactions",
+
+  "ledgerCatTransfer": "Transfer",
+  "ledgerCatDaily": "Daily Goods",
+  "ledgerCatService": "Services",
+  "ledgerCatConsumption": "General",
+  "ledgerCatRedPacket": "Red Packet",
+  "ledgerCatInvestExpense": "Investment",
+  "ledgerCatRepayment": "Repayment",
+  "ledgerCatBeauty": "Beauty",
+  "ledgerCatParenting": "Parenting",
+  "ledgerCatPets": "Pets",
+
+  "freeRecordAccountLabel": "Account",
+  "freeRecordVoiceAction": "Voice",
+  "freeRecordVoiceListening": "Listening…",
+  "freeRecordVoiceUnavailable": "System voice input is unavailable on this device",
+  "freeRecordAutoClassifyPreview": "Auto: {category}",
+  "@freeRecordAutoClassifyPreview": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "freeRecordNoteFallback": "Note: {note}",
+  "@freeRecordNoteFallback": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+
+  "calcAddSubCategory": "Add",
+  "calcAddSubCategoryTitle": "Add Sub-category",
+  "calcAddSubCategoryHint": "Sub-category name",
+  "calcNoteHint": "Add a note",
+  "calcSaveAndNext": "Save & Next",
+  "calcSave": "Save",
+  "calcSelectSubCategory": "Sub-category",
+  "navCenterAddCalculator": "Quick Calculator",
+
+  "settlementFilterAll": "All",
+  "settlementFilterReimburse": "Reimburse",
+  "settlementFilterLend": "Lent",
+  "settlementFilterBorrow": "Owed",
+  "settlementFilterSettled": "Settled",
+  "settlementNewAction": "Add Record",
+  "settlementNewTitle": "New Reimburse / IOU",
+  "settlementEditTitle": "Edit Record",
+  "settlementKindReimburse": "Reimburse",
+  "settlementKindLend": "Lent Out",
+  "settlementKindBorrow": "Borrowed",
+  "settlementTitleLabel": "Purpose",
+  "settlementTitleHint": "e.g. Business taxi, Lent to friend",
+  "settlementCounterpartyLabel": "Person or Company (optional)",
+  "settlementCounterpartyHint": "e.g. Alex, Finance",
+  "settlementAmountLabel": "Amount",
+  "settlementDateLabel": "Date",
+  "settlementNotesLabel": "Notes (optional)",
+  "settlementMarkSettled": "Mark Settled",
+  "settlementMarkReopen": "Reopen",
+  "settlementSettledToast": "Marked as settled",
+  "settlementSavedToast": "Saved: {title} {amount}",
+  "@settlementSavedToast": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settlementEmptyTitle": "No reimbursement or IOU records",
+  "settlementEmptyBody": "Track advances, loans, and repayments separately from daily spending",
+  "settlementPendingReimburse": "Pending Claims",
+  "settlementPendingLend": "Receivable",
+  "settlementPendingBorrow": "Payable",
+  "settlementInvoicePacksAction": "Invoice Packs",
+  "settlementSectionTitle": "Reimburse & IOU",
+  "settlementSectionEmpty": "No pending claims or IOUs",
+  "settlementExcludedHint": "Excluded from daily budget",
+
+  "quickCaptureSettlementTitle": "Log Reimburse / IOU",
+  "quickCaptureSettlementSub": "Track claims, loans & debts outside daily budget",
+
+  "splashTagline": "Catch every moment of life",
+
+  "voiceListeningSheetTitle": "Listening…",
+  "@voiceListeningSheetTitle": {
+    "description": "Title shown in the voice listening bottom sheet"
+  },
+  "voiceListeningSheetHint": "Try: \"Coffee 18.5\" or \"Taxi 25\"",
+  "@voiceListeningSheetHint": {
+    "description": "Example phrase hint shown in the voice listening sheet"
+  },
+  "voiceListeningCancel": "Cancel",
+  "@voiceListeningCancel": {
+    "description": "Cancel button in the voice listening sheet"
+  },
+  "voiceListeningDone": "Done",
+  "@voiceListeningDone": {
+    "description": "Done button to finish voice capture and submit recognized text"
+  },
+  "voiceListeningRerecord": "Re-record",
+  "@voiceListeningRerecord": {
+    "description": "Button to clear recognized speech and restart listening"
+  },
+  "voiceListeningLoadingModel": "Preparing offline voice engine…",
+  "@voiceListeningLoadingModel": {
+    "description": "Status message shown while the offline speech model initializes"
+  },
+  "voiceListeningLiveCaption": "Recognized",
+  "@voiceListeningLiveCaption": {
+    "description": "Label above the live recognized speech transcript"
+  },
+  "voiceListeningNoSpeechYet": "Start speaking…",
+  "@voiceListeningNoSpeechYet": {
+    "description": "Placeholder text shown before any speech is recognized"
+  },
+  "voiceGuideTitle": "Voice Input Guide",
+  "@voiceGuideTitle": {
+    "description": "Title of the voice input setup guide sheet or screen"
+  },
+  "voiceGuideSubtitle": "Enable mic & system speech, or use keyboard dictation",
+  "@voiceGuideSubtitle": {
+    "description": "Subtitle explaining voice input options"
+  },
+  "voiceGuideSubtitleOffline": "Built-in 100% offline speech recognition — allow mic permission to log by voice",
+  "@voiceGuideSubtitleOffline": {
+    "description": "Subtitle shown when built-in offline speech recognition engine is active"
+  },
+  "voiceGuideStatusReady": "Ready",
+  "@voiceGuideStatusReady": {
+    "description": "Status chip when microphone and speech recognition are ready"
+  },
+  "voiceGuideStatusNeedPermission": "Mic Needed",
+  "@voiceGuideStatusNeedPermission": {
+    "description": "Status chip when microphone permission is missing"
+  },
+  "voiceGuideStatusKeyboardFallback": "Keyboard Dictation",
+  "@voiceGuideStatusKeyboardFallback": {
+    "description": "Status chip when falling back to keyboard dictation"
+  },
+  "voiceGuideStep1Title": "1. Allow Microphone Permission",
+  "@voiceGuideStep1Title": {
+    "description": "Step 1 heading in the voice input setup guide"
+  },
+  "voiceGuideStep1Body": "Tap \"Open System Settings\" below and allow Microphone access for CoinPouch.",
+  "@voiceGuideStep1Body": {
+    "description": "Step 1 instructions for granting microphone permission"
+  },
+  "voiceGuideStep2Title": "2. Enable System Speech Service",
+  "@voiceGuideStep2Title": {
+    "description": "Step 2 heading for enabling OEM system speech service"
+  },
+  "voiceGuideStep2Body": "Enable system speech recognition under Phone Settings → Language & Input → Voice Input.",
+  "@voiceGuideStep2Body": {
+    "description": "Step 2 instructions for enabling system speech recognition"
+  },
+  "voiceGuideStep3Title": "3. Tip: Keyboard Voice Key",
+  "@voiceGuideStep3Title": {
+    "description": "Step 3 heading for using keyboard dictation as fallback"
+  },
+  "voiceGuideStep3Body": "If your phone restricts direct speech services, tap the Quick Note box and press your keyboard's mic key for instant auto-categorization!",
+  "@voiceGuideStep3Body": {
+    "description": "Step 3 instructions for keyboard voice input fallback"
+  },
+  "voiceGuideOpenSettingsAction": "Open System Settings",
+  "@voiceGuideOpenSettingsAction": {
+    "description": "Primary CTA to open system app settings"
+  },
+  "voiceGuideUseKeyboardAction": "Focus Input for Keyboard Mic",
+  "@voiceGuideUseKeyboardAction": {
+    "description": "Secondary CTA to focus the quick note text field for keyboard dictation"
+  },
+  "voicePermissionDeniedToast": "Microphone permission denied. Follow the guide to enable.",
+  "@voicePermissionDeniedToast": {
+    "description": "Toast shown when microphone permission is denied"
+  },
+  "voiceAutoSavedToast": "Voice logged: {merchant} {amount}",
+  "@voiceAutoSavedToast": {
+    "description": "Toast shown when voice input automatically logs an entry",
+    "placeholders": {
+      "merchant": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceFilledNeedsAmountToast": "Voice text filled — add an amount to save",
+  "@voiceFilledNeedsAmountToast": {
+    "description": "Toast shown when recognized voice text has no parseable amount and is placed into the input field"
+  },
+
+  "settingsGroupQuickVoice": "Quick Entry & Voice",
+  "@settingsGroupQuickVoice": {
+    "description": "Settings section header for quick entry and voice options"
+  },
+  "settingsGroupAssets": "Savings & IOU",
+  "@settingsGroupAssets": {
+    "description": "Settings section header for piggy bank and reimbursements/IOUs"
+  },
+  "settingsDefaultAccountTitle": "Default Payment Account",
+  "@settingsDefaultAccountTitle": {
+    "description": "Settings tile title for selecting the default payment account"
+  },
+  "settingsDefaultAccountSub": "Default account preselected in Quick Note & Calculator",
+  "@settingsDefaultAccountSub": {
+    "description": "Settings tile subtitle for default payment account"
+  },
+  "settingsVoiceGuideTileTitle": "Voice Input Setup Guide",
+  "@settingsVoiceGuideTileTitle": {
+    "description": "Settings tile title for opening the voice input setup guide"
+  },
+  "settingsVoiceGuideTileSub": "Check mic permission & OEM voice setup steps",
+  "@settingsVoiceGuideTileSub": {
+    "description": "Settings tile subtitle for voice input setup guide"
+  },
+  "settingsSettlementsTileTitle": "Reimburse & IOU",
+  "@settingsSettlementsTileTitle": {
+    "description": "Settings tile title for managing reimbursements and IOUs"
+  },
+  "settingsSettlementsTileSub": "Track claims, loans & debts outside daily spending",
+  "@settingsSettlementsTileSub": {
+    "description": "Settings tile subtitle for managing reimbursements and IOUs"
+  },
+  "settingsBackupDescV5": "Includes ledger, sub-categories, piggy bank, claims/IOUs, subscriptions & receipts",
+  "@settingsBackupDescV5": {
+    "description": "Backup description listing all v5 schema data included in encrypted backup"
+  },
+
+  "settlementHeroNetReceivable": "Net Receivable",
+  "@settlementHeroNetReceivable": {
+    "description": "Hero card label for net receivable balance across reimbursements, loans and borrowings"
+  },
+  "settlementHeroReceivableTotal": "Total Receivable",
+  "@settlementHeroReceivableTotal": {
+    "description": "Hero card metric label for total receivable amount (reimbursements + loans)"
+  },
+  "settlementQuickReimburse": "Reimburse",
+  "@settlementQuickReimburse": {
+    "description": "Quick action button label to log a reimbursable advance"
+  },
+  "settlementQuickLend": "Lend",
+  "@settlementQuickLend": {
+    "description": "Quick action button label to log money lent out"
+  },
+  "settlementQuickBorrow": "Borrow",
+  "@settlementQuickBorrow": {
+    "description": "Quick action button label to log money owed / borrowed"
+  },
+  "claimsQuickCaptureAction": "Quick Add",
+  "@claimsQuickCaptureAction": {
+    "description": "Quick capture action label on the claims / settlements hub"
+  },
+  "settlementCardCount": "{count} items",
+  "@settlementCardCount": {
+    "description": "Compact item count badge shown on settlement summary cards",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settlementRecordRepayment": "Record Repayment",
+  "@settlementRecordRepayment": {
+    "description": "Action label to record a repayment made for a borrowed item"
+  },
+  "settlementRecordCollection": "Record Receipt",
+  "@settlementRecordCollection": {
+    "description": "Action label to record a collection received for a loan or reimbursement"
+  },
+  "settlementPartialAction": "Partial Pay",
+  "@settlementPartialAction": {
+    "description": "Button label to open the partial payment / settlement sheet"
+  },
+  "settlementPartiallySettledBadge": "Partial",
+  "@settlementPartiallySettledBadge": {
+    "description": "Status badge for items that have been partially settled"
+  },
+  "settlementSettledProgressLabel": "Paid {settled} of {total} · {remaining} left",
+  "@settlementSettledProgressLabel": {
+    "description": "Progress label summarizing settled, total, and remaining amounts",
+    "placeholders": {
+      "settled": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "settlementPaidAmountLabel": "Settled Amount",
+  "@settlementPaidAmountLabel": {
+    "description": "Label for the amount already paid or collected"
+  },
+  "settlementRemainingLabel": "Remaining",
+  "@settlementRemainingLabel": {
+    "description": "Label for the remaining unsettled balance"
+  },
+  "settlementThisPaymentLabel": "This Payment",
+  "@settlementThisPaymentLabel": {
+    "description": "Field label for the amount of the current partial payment"
+  },
+  "settlementTabPartialRecord": "Add Payment",
+  "@settlementTabPartialRecord": {
+    "description": "Tab title for logging a partial repayment or collection"
+  },
+  "settlementTabAdjustAmount": "Adjust Amounts",
+  "@settlementTabAdjustAmount": {
+    "description": "Tab title for directly editing total and settled amounts"
+  },
+  "settlementPreviewRemaining": "Remaining after: {amount}",
+  "@settlementPreviewRemaining": {
+    "description": "Live preview text showing remaining balance after applying the entered payment",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settlementPreviewAutoSettle": "Will auto-settle",
+  "@settlementPreviewAutoSettle": {
+    "description": "Live preview badge indicating the entered amount will fully settle the item"
+  },
+  "settlementAdjustTotalLabel": "Total Amount",
+  "@settlementAdjustTotalLabel": {
+    "description": "Field label for adjusting the total settlement amount"
+  },
+  "settlementAdjustSettledLabel": "Paid/Received Amount",
+  "@settlementAdjustSettledLabel": {
+    "description": "Field label for adjusting the settled amount directly"
+  },
+  "settlementPaymentsHistoryTitle": "Payment History",
+  "@settlementPaymentsHistoryTitle": {
+    "description": "Section title listing individual partial repayment or collection records"
+  },
+  "settlementPaymentsEmpty": "No payments yet. Log partial amounts anytime.",
+  "@settlementPaymentsEmpty": {
+    "description": "Empty state copy shown when an item has no partial payment history"
+  },
+  "settlementErrorExceedsRemaining": "Amount exceeds remaining balance",
+  "@settlementErrorExceedsRemaining": {
+    "description": "Validation error when a partial payment exceeds the remaining balance"
+  },
+  "settlementErrorSettledExceedsTotal": "Settled amount cannot exceed total",
+  "@settlementErrorSettledExceedsTotal": {
+    "description": "Validation error when adjusted settled amount exceeds the total amount"
+  },
+  "settlementPaymentSavedToast": "Recorded {amount}",
+  "@settlementPaymentSavedToast": {
+    "description": "Toast confirmation after saving a partial payment or collection",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settlementPaymentDeletedToast": "Payment removed",
+  "@settlementPaymentDeletedToast": {
+    "description": "Toast confirmation after removing a partial payment record"
+  },
+  "settlementAdjustedToast": "Amounts updated",
+  "@settlementAdjustedToast": {
+    "description": "Toast confirmation after updating total or settled amounts directly"
+  },
+  "settlementQuickPayAll": "Full Balance",
+  "@settlementQuickPayAll": {
+    "description": "Quick-fill chip for paying the entire remaining balance"
+  },
+  "settlementQuickPayHalf": "50%",
+  "@settlementQuickPayHalf": {
+    "description": "Quick-fill chip for paying 50% of the remaining balance"
+  },
+  "settlementQuickPayQuarter": "25%",
+  "@settlementQuickPayQuarter": {
+    "description": "Quick-fill chip for paying 25% of the remaining balance"
+  },
+  "settlementSettleActionShort": "Settle",
+  "@settlementSettleActionShort": {
+    "description": "Short button label to mark a settlement item as settled"
+  }
+}
