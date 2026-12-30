@@ -53,10 +53,9 @@
 请前往 GitHub Releases 下载最新 Android 安装包（`arm64-v8a`）：
 
 - **安装包文件**：`CoinPouch-v3.2.2-arm64-v8a.apk`
-- **发布页面**：[`https://github.com/<你的GitHub用户名>/<仓库名>/releases/latest`](https://github.com/<你的GitHub用户名>/<仓库名>/releases/latest)
+- **发布页面**：[`https://github.com/hueylorishi86-sys/CoinPouch`](https://github.com/hueylorishi86-sys/CoinPouch)
 - **SHA-256 校验**：每个 Release 均附带 `SHA256SUMS.txt`，建议安装前核对校验值。
 
-> ⚠️ 请将上方链接中的 `<你的GitHub用户名>/<仓库名>` 替换为你实际的 GitHub 仓库地址。
 >
 > 已安装旧版本的用户可通过 `adb install -r` 覆盖升级（包名保持 `com.leakguard.app` 不变，本地加密数据库完整保留，请勿卸载重装）。
 
@@ -91,11 +90,6 @@ flutter build apk --release --split-per-abi --target-platform android-arm64 --no
 
 ---
 
-## 界面截图 / Screenshots
-
-> 目前尚未附带应用截图。你可以在真机截图（建议先脱敏真实金额与隐私信息）后放入 [`docs/screenshots/`](docs/screenshots/) 目录，并在下方补充图片引用。
-
----
 
 ## 开源致谢 / Third-Party Attributions
 
