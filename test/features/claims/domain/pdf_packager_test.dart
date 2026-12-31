@@ -30,11 +30,15 @@ Uint8List _createSampleJpegBytes({int width = 32, int height = 24}) {
   return Uint8List.fromList(img.encodeJpg(image, quality: 80));
 }
 
-/// Locates a real TrueType font installed on Windows (preferring CJK TTFs for
+/// Locates a real TrueType font, preferring the repo's bundled TTF assets so
+/// tests run identically on Linux, macOS, and Windows (preferring CJK TTFs for
 /// `PDF-05` Unicode verification).
 PdfFontBundle _loadSystemFontBundle({required bool requireCjk}) {
   final candidates = requireCjk
       ? <String>[
+          p.join('assets', 'fonts', 'NotoSansSC-Regular.ttf'),
+          '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+          '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
           r'C:\Windows\Fonts\Deng.ttf',
           r'C:\Windows\Fonts\simhei.ttf',
           r'C:\Windows\Fonts\STXIHEI.TTF',
@@ -42,17 +46,25 @@ PdfFontBundle _loadSystemFontBundle({required bool requireCjk}) {
           r'C:\Windows\Fonts\simfang.ttf',
         ]
       : <String>[
+          p.join('assets', 'fonts', 'Inter-Regular.ttf'),
+          p.join('assets', 'fonts', 'NotoSansSC-Regular.ttf'),
+          '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
           r'C:\Windows\Fonts\arial.ttf',
           r'C:\Windows\Fonts\simhei.ttf',
           r'C:\Windows\Fonts\Deng.ttf',
         ];
   final boldCandidates = requireCjk
       ? <String>[
+          p.join('assets', 'fonts', 'NotoSansSC-Regular.ttf'),
           r'C:\Windows\Fonts\Dengb.ttf',
           r'C:\Windows\Fonts\simhei.ttf',
           r'C:\Windows\Fonts\Deng.ttf',
         ]
       : <String>[
+          p.join('assets', 'fonts', 'Inter-Bold.ttf'),
+          p.join('assets', 'fonts', 'Inter-Regular.ttf'),
+          p.join('assets', 'fonts', 'NotoSansSC-Regular.ttf'),
+          '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
           r'C:\Windows\Fonts\arialbd.ttf',
           r'C:\Windows\Fonts\arial.ttf',
           r'C:\Windows\Fonts\simhei.ttf',
