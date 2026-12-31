@@ -1,4 +1,4 @@
-package com.leakguard.leakguard
+package com.hueylorishi.coinpouch
 
 import android.Manifest
 import android.content.Intent
@@ -22,25 +22,25 @@ import java.io.FileOutputStream
 import java.util.UUID
 
 /**
- * Main Flutter activity for LeakGuard (`com.leakguard.app`).
+ * Main Flutter activity for CoinPouch (`com.hueylorishi.coinpouch`).
  *
  * - Extends [FlutterFragmentActivity] as required by `local_auth` biometric prompts.
- * - Exposes a lightweight Android Share Intent bridge (`com.leakguard.app/share_intent` and
- *   `com.leakguard.app/share_intent_events`) for `ACTION_SEND` and `ACTION_SEND_MULTIPLE`
+ * - Exposes a lightweight Android Share Intent bridge (`com.hueylorishi.coinpouch/share_intent` and
+ *   `com.hueylorishi.coinpouch/share_intent_events`) for `ACTION_SEND` and `ACTION_SEND_MULTIPLE`
  *   incoming image MIME types, PDF e-invoices (`application/pdf`), and CSV/XLSX bill
  *   statements (plus `.xls` / `.zip` so Flutter can surface friendly guidance), avoiding
  *   third-party share-intent plugin incompatibilities on Flutter 3.50 / AGP 9.
- * - Exposes an offline streaming Mandarin ASR bridge (`com.leakguard.app/speech_input` and
- *   `com.leakguard.app/speech_input_events`) backed by [OfflineVoiceRecognizer] (sherpa-onnx)
+ * - Exposes an offline streaming Mandarin ASR bridge (`com.hueylorishi.coinpouch/speech_input` and
+ *   `com.hueylorishi.coinpouch/speech_input_events`) backed by [OfflineVoiceRecognizer] (sherpa-onnx)
  *   for 100% on-device voice bookkeeping without OEM RecognitionService dependencies.
  */
 class MainActivity : FlutterFragmentActivity() {
     companion object {
-        private const val VOICE_LOG_TAG = "LeakGuardVoice"
-        private const val SHARE_METHOD_CHANNEL = "com.leakguard.app/share_intent"
-        private const val SHARE_EVENT_CHANNEL = "com.leakguard.app/share_intent_events"
-        private const val SPEECH_METHOD_CHANNEL = "com.leakguard.app/speech_input"
-        private const val SPEECH_EVENT_CHANNEL = "com.leakguard.app/speech_input_events"
+        private const val VOICE_LOG_TAG = "CoinPouchVoice"
+        private const val SHARE_METHOD_CHANNEL = "com.hueylorishi.coinpouch/share_intent"
+        private const val SHARE_EVENT_CHANNEL = "com.hueylorishi.coinpouch/share_intent_events"
+        private const val SPEECH_METHOD_CHANNEL = "com.hueylorishi.coinpouch/speech_input"
+        private const val SPEECH_EVENT_CHANNEL = "com.hueylorishi.coinpouch/speech_input_events"
         private const val SPEECH_PERMISSION_REQUEST_CODE = 9302
         private const val SHARED_INBOX_DIR = "shared_inbox"
 

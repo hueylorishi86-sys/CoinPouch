@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/platform/speech_input_channel.dart';
 import '../../../app/router/app_router.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/exchange_rate_repository.dart';
 import '../../../core/money/money.dart';
@@ -153,7 +153,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
     final speechChannel = ref.read(speechInputChannelProvider);
 
     setState(() => _listeningVoice = true);
-    unawaited(LeakGuardHaptics.lightTap());
+    unawaited(CoinPouchHaptics.lightTap());
 
     try {
       final result = await ref
@@ -176,7 +176,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
           return;
         case VoiceDialogOutcome.permissionDenied:
         case VoiceDialogOutcome.unavailable:
-          unawaited(LeakGuardHaptics.error());
+          unawaited(CoinPouchHaptics.error());
           setState(() => _listeningVoice = false);
           final availability = await speechChannel.checkAvailability();
           if (!mounted) {
@@ -240,11 +240,11 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
               _freeRecordController.clear();
               setState(() => _freeRecordDraftText = '');
               _freeRecordFocusNode.unfocus();
-              unawaited(LeakGuardHaptics.confirm());
+              unawaited(CoinPouchHaptics.confirm());
               final merchantLabel = parsed.merchant.isNotEmpty
                   ? parsed.merchant
                   : ledgerCategoryLabel(l10n, parsed.category);
-              showLeakGuardSnackBar(
+              showCoinPouchSnackBar(
                 context,
                 message: l10n.voiceAutoSavedToast(
                   merchantLabel,
@@ -253,8 +253,8 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
               );
             } catch (_) {
               if (mounted) {
-                unawaited(LeakGuardHaptics.error());
-                showLeakGuardSnackBar(context, message: l10n.errorUnexpected);
+                unawaited(CoinPouchHaptics.error());
+                showCoinPouchSnackBar(context, message: l10n.errorUnexpected);
               }
             } finally {
               if (mounted) {
@@ -263,8 +263,8 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             }
           } else {
             _freeRecordFocusNode.requestFocus();
-            unawaited(LeakGuardHaptics.selection());
-            showLeakGuardSnackBar(
+            unawaited(CoinPouchHaptics.selection());
+            showCoinPouchSnackBar(
               context,
               message: l10n.voiceFilledNeedsAmountToast,
             );
@@ -272,8 +272,8 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       }
     } catch (_) {
       if (mounted) {
-        unawaited(LeakGuardHaptics.error());
-        showLeakGuardSnackBar(
+        unawaited(CoinPouchHaptics.error());
+        showCoinPouchSnackBar(
           context,
           message: l10n.freeRecordVoiceUnavailable,
         );
@@ -331,7 +331,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
     );
     if (saved != null && mounted && editing == null) {
       final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
-      showLeakGuardSnackBar(
+      showCoinPouchSnackBar(
         context,
         message: context.l10n.ledgerSavedToast(
           saved.amount.format(locale: locale),
@@ -354,8 +354,8 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       defaultCurrency: displayCurrency,
     );
     if (parsed == null) {
-      unawaited(LeakGuardHaptics.error());
-      showLeakGuardSnackBar(
+      unawaited(CoinPouchHaptics.error());
+      showCoinPouchSnackBar(
         context,
         message: l10n.freeRecordInvalidInput,
       );
@@ -390,12 +390,12 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       _freeRecordController.clear();
       _freeRecordDraftText = '';
       _freeRecordFocusNode.unfocus();
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
       final merchantLabel = parsed.merchant.isNotEmpty
           ? parsed.merchant
           : ledgerCategoryLabel(l10n, parsed.category);
-      showLeakGuardSnackBar(
+      showCoinPouchSnackBar(
         context,
         message: l10n.freeRecordQuickRecorded(
           merchantLabel,
@@ -404,8 +404,8 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       );
     } catch (_) {
       if (mounted) {
-        unawaited(LeakGuardHaptics.error());
-        showLeakGuardSnackBar(context, message: l10n.errorUnexpected);
+        unawaited(CoinPouchHaptics.error());
+        showCoinPouchSnackBar(context, message: l10n.errorUnexpected);
       }
     } finally {
       if (mounted) {
@@ -435,7 +435,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
     );
     if (saved != null && mounted) {
       final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
-      showLeakGuardSnackBar(
+      showCoinPouchSnackBar(
         context,
         message: context.l10n.budgetSavedToast(
           saved.budget.format(locale: locale),
@@ -459,7 +459,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
           );
       if (mounted) {
         final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
-        showLeakGuardSnackBar(
+        showCoinPouchSnackBar(
           context,
           message: context.l10n.subLedgerLoggedToast(
             result.totalConvertedLogged.format(locale: locale),
@@ -468,7 +468,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       }
     } catch (_) {
       if (mounted) {
-        showLeakGuardSnackBar(context, message: context.l10n.errorUnexpected);
+        showCoinPouchSnackBar(context, message: context.l10n.errorUnexpected);
       }
     } finally {
       if (mounted) {
@@ -486,7 +486,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       constraints: const BoxConstraints(
-        maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+        maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
       ),
       builder: (sheetContext) => LedgerRowActionSheet(
         transaction: tx,
@@ -546,7 +546,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       context: context,
       useSafeArea: true,
       constraints: const BoxConstraints(
-        maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+        maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
       ),
       builder: (pickerContext) {
         return Consumer(
@@ -560,10 +560,10 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             return SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  LeakGuardSpacing.lg,
+                  CoinPouchSpacing.lg,
                   0,
-                  LeakGuardSpacing.lg,
-                  LeakGuardSpacing.lg,
+                  CoinPouchSpacing.lg,
+                  CoinPouchSpacing.lg,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -584,18 +584,18 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     if (projectsAsync.isLoading && projects.isEmpty)
                       const Padding(
                         padding: EdgeInsets.symmetric(
-                          vertical: LeakGuardSpacing.lg,
+                          vertical: CoinPouchSpacing.lg,
                         ),
                         child: Center(child: CircularProgressIndicator()),
                       )
                     else if (projects.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          vertical: LeakGuardSpacing.md,
+                          vertical: CoinPouchSpacing.md,
                         ),
                         child: Text(
                           l10n.claimEmptyTitle,
@@ -653,7 +653,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             projectId: selectedProject.id,
           );
       if (mounted) {
-        showLeakGuardSnackBar(
+        showCoinPouchSnackBar(
           context,
           message:
               '${context.l10n.ledgerBadgeReimbursableLinked} · ${selectedProject.title}',
@@ -661,7 +661,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       }
     } catch (_) {
       if (mounted) {
-        showLeakGuardSnackBar(context, message: context.l10n.errorUnexpected);
+        showCoinPouchSnackBar(context, message: context.l10n.errorUnexpected);
       }
     }
   }
@@ -676,7 +676,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       return;
     }
     final l10n = context.l10n;
-    showLeakGuardSnackBar(
+    showCoinPouchSnackBar(
       context,
       message: deletedMessage,
       action: SnackBarAction(
@@ -901,7 +901,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
     if (summaryAsync.hasError) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(LeakGuardSpacing.lg),
+          padding: const EdgeInsets.all(CoinPouchSpacing.lg),
           child: EmptyStateCard(
             icon: Icons.error_outline_rounded,
             title: l10n.errorDatabaseLoad,
@@ -940,7 +940,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       rates: rates,
     );
 
-    final modeSwitchDuration = LeakGuardMotion.resolveDuration(
+    final modeSwitchDuration = CoinPouchMotion.resolveDuration(
       context,
       _kFluidMotionDuration,
     );
@@ -971,7 +971,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
           key: const ValueKey('ledger_mode_content_calendar'),
           child: calendarAsync.when(
             loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: LeakGuardSpacing.xxl),
+              padding: EdgeInsets.symmetric(vertical: CoinPouchSpacing.xxl),
               child: Center(child: CircularProgressIndicator()),
             ),
             error: (_, _) => EmptyStateCard(
@@ -1017,7 +1017,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
         children: <Widget>[
           // Filter Chip Strip
           Padding(
-            padding: const EdgeInsets.only(bottom: LeakGuardSpacing.sm),
+            padding: const EdgeInsets.only(bottom: CoinPouchSpacing.sm),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -1031,7 +1031,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                       _timelineExpanded = false;
                     }),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   _filterChip(
                     key: const ValueKey('ledger_filter_expense'),
                     label: l10n.ledgerTypeExpense,
@@ -1041,7 +1041,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                       _timelineExpanded = false;
                     }),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   _filterChip(
                     key: const ValueKey('ledger_filter_income'),
                     label: l10n.ledgerTypeIncome,
@@ -1051,7 +1051,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                       _timelineExpanded = false;
                     }),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   _filterChip(
                     key: const ValueKey('ledger_filter_subscription'),
                     label: l10n.ledgerFilterSubscription,
@@ -1061,7 +1061,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                       _timelineExpanded = false;
                     }),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   _filterChip(
                     key: const ValueKey('ledger_filter_reimbursable'),
                     label: l10n.ledgerFilterReimbursable,
@@ -1071,7 +1071,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                       _timelineExpanded = false;
                     }),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   ActionChip(
                     key: const ValueKey('ledger_filter_account'),
                     avatar: Icon(
@@ -1093,7 +1093,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
           ),
           if (dayGroups.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: LeakGuardSpacing.xs),
+              padding: const EdgeInsets.only(top: CoinPouchSpacing.xs),
               child: _hasActiveFilters
                   ? EmptyStateCard(
                       icon: Icons.filter_list_off_rounded,
@@ -1114,11 +1114,11 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             )
           else ...<Widget>[
             AnimatedSize(
-              duration: LeakGuardMotion.resolveDuration(
+              duration: CoinPouchMotion.resolveDuration(
                 context,
                 _kFluidMotionDuration,
               ),
-              curve: LeakGuardMotion.fluidSpring,
+              curve: CoinPouchMotion.fluidSpring,
               alignment: Alignment.topCenter,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1130,7 +1130,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                       ),
                       padding: EdgeInsets.only(
                         bottom: index < visibleDayGroups.length - 1
-                            ? LeakGuardSpacing.md
+                            ? CoinPouchSpacing.md
                             : 0,
                       ),
                       child: _DayTransactionGroupCard(
@@ -1147,17 +1147,17 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
               ),
             ),
             if (canCollapseTimeline) ...<Widget>[
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               ElevatedSurfaceCard(
                 key: const ValueKey('ledger_timeline_expand_toggle'),
                 enableRefraction: false,
                 onTap: () {
-                  LeakGuardHaptics.selection();
+                  CoinPouchHaptics.selection();
                   setState(() => _timelineExpanded = !_timelineExpanded);
                 },
                 padding: const EdgeInsets.symmetric(
-                  horizontal: LeakGuardSpacing.md,
-                  vertical: LeakGuardSpacing.sm,
+                  horizontal: CoinPouchSpacing.md,
+                  vertical: CoinPouchSpacing.sm,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1178,11 +1178,11 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                     ExcludeSemantics(
                       child: AnimatedRotation(
                         turns: _timelineExpanded ? 0.5 : 0.0,
-                        duration: LeakGuardMotion.resolveDuration(
+                        duration: CoinPouchMotion.resolveDuration(
                           context,
                           _kFluidMotionDuration,
                         ),
-                        curve: LeakGuardMotion.fluidSpring,
+                        curve: CoinPouchMotion.fluidSpring,
                         child: Icon(
                           Icons.keyboard_arrow_down_rounded,
                           size: 20,
@@ -1203,7 +1203,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+          maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
         ),
         child: CustomScrollView(
           key: const ValueKey('ledger_scroll_view'),
@@ -1211,10 +1211,10 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             // 1. Primary Focus — Indigo / Sapphire Liquid Glass 「随心记」 Hero Card
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.sm,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.sm,
               ),
               sliver: SliverToBoxAdapter(
                 child: _FreeRecordQuickDock(
@@ -1230,7 +1230,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                           defaultCurrency: displayCurrency,
                         ),
                   onSelectAccount: (acc) {
-                    LeakGuardHaptics.selection();
+                    CoinPouchHaptics.selection();
                     ref
                         .read(lastUsedPaymentAccountProvider.notifier)
                         .setAccount(acc);
@@ -1250,10 +1250,10 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             // 2. Secondary Focus — Compact Translucent 「存钱罐」 Mini Glass Strip
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
+                CoinPouchSpacing.md,
                 0,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.sm,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.sm,
               ),
               sliver: SliverToBoxAdapter(
                 child: _LedgerPiggyBankStrip(
@@ -1261,7 +1261,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                   displayCurrency: displayCurrency,
                   rates: rates,
                   onTap: () {
-                    LeakGuardHaptics.lightTap();
+                    CoinPouchHaptics.lightTap();
                     _navigate(AppRoutePaths.piggyBank, push: true);
                   },
                 ),
@@ -1272,10 +1272,10 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             if (pendingSubs.isNotEmpty)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
-                  LeakGuardSpacing.md,
+                  CoinPouchSpacing.md,
                   0,
-                  LeakGuardSpacing.md,
-                  LeakGuardSpacing.sm,
+                  CoinPouchSpacing.md,
+                  CoinPouchSpacing.sm,
                 ),
                 sliver: SliverToBoxAdapter(
                   child: _DueSubscriptionsSyncBanner(
@@ -1291,10 +1291,10 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             // 3. Monthly Overview Hero Card (directly attached to active tab content)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
+                CoinPouchSpacing.md,
                 0,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.sm,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.sm,
               ),
               sliver: SliverToBoxAdapter(
                 child: _LedgerHeroSummaryCard(
@@ -1303,7 +1303,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                   summary: summary,
                   viewMode: _viewMode,
                   onPreviousMonth: () {
-                    LeakGuardHaptics.selection();
+                    CoinPouchHaptics.selection();
                     setState(() {
                       _monthSlideDirection = -1;
                       _timelineExpanded = false;
@@ -1313,7 +1313,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                         .previousMonth();
                   },
                   onNextMonth: () {
-                    LeakGuardHaptics.selection();
+                    CoinPouchHaptics.selection();
                     setState(() {
                       _monthSlideDirection = 1;
                       _timelineExpanded = false;
@@ -1344,16 +1344,16 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             // 4. Directly Connected Mode Content Switcher: Timeline | Calendar | Charts
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.xxs,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.bottomNavClearance + 24,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.xxs,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.bottomNavClearance + 24,
               ),
               sliver: SliverToBoxAdapter(
                 child: AnimatedSwitcher(
                   duration: modeSwitchDuration,
-                  switchInCurve: LeakGuardMotion.fluidSpring,
-                  switchOutCurve: LeakGuardMotion.exitCurve,
+                  switchInCurve: CoinPouchMotion.fluidSpring,
+                  switchOutCurve: CoinPouchMotion.exitCurve,
                   layoutBuilder: (currentChild, previousChildren) => Stack(
                     alignment: Alignment.topCenter,
                     children: <Widget>[
@@ -1449,7 +1449,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
         color: colorScheme.surfaceContainerHighest.withValues(
           alpha: isDark ? 0.44 : 0.56,
         ),
-        borderRadius: const BorderRadius.all(Radius.circular(LeakGuardRadius.sm)),
+        borderRadius: const BorderRadius.all(Radius.circular(CoinPouchRadius.sm)),
         border: Border.all(
           color: colorScheme.outlineVariant.withValues(
             alpha: isDark ? 0.36 : 0.50,
@@ -1474,7 +1474,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
             key: amountKey,
             forcePlusSign: forcePlusSign,
             animateOnMount: animateOnMount,
-            curve: LeakGuardMotion.fluidSpring,
+            curve: CoinPouchMotion.fluidSpring,
             style: textTheme.titleMedium?.tabular.copyWith(
               color: amountColor ?? colorScheme.onSurface,
               fontWeight: FontWeight.w700,
@@ -1554,7 +1554,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
       selectedMonth.year,
       selectedMonth.month,
     );
-    final monthSwitchDuration = LeakGuardMotion.resolveDuration(
+    final monthSwitchDuration = CoinPouchMotion.resolveDuration(
       context,
       _kFluidMotionDuration,
     );
@@ -1598,10 +1598,10 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
     return ElevatedSurfaceCard(
       key: const ValueKey('ledger_hero_summary_card'),
       enableRefraction: true,
-      borderRadius: LeakGuardRadius.lg,
+      borderRadius: CoinPouchRadius.lg,
       padding: const EdgeInsets.symmetric(
-        horizontal: LeakGuardSpacing.sm,
-        vertical: LeakGuardSpacing.sm,
+        horizontal: CoinPouchSpacing.sm,
+        vertical: CoinPouchSpacing.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1610,7 +1610,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.xs,
             runSpacing: 2,
             children: <Widget>[
               Row(
@@ -1635,8 +1635,8 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
                     child: ClipRect(
                       child: AnimatedSwitcher(
                         duration: monthSwitchDuration,
-                        switchInCurve: LeakGuardMotion.fluidSpring,
-                        switchOutCurve: LeakGuardMotion.exitCurve,
+                        switchInCurve: CoinPouchMotion.fluidSpring,
+                        switchOutCurve: CoinPouchMotion.exitCurve,
                         transitionBuilder: (child, animation) {
                           if (MediaQuery.disableAnimationsOf(context)) {
                             return child;
@@ -1698,7 +1698,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: const BorderRadius.all(
-                      Radius.circular(LeakGuardRadius.pill),
+                      Radius.circular(CoinPouchRadius.pill),
                     ),
                     side: BorderSide(
                       color: colorScheme.primary.withValues(alpha: 0.28),
@@ -1708,7 +1708,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
                     key: const ValueKey('ledger_import_bills_button'),
                     onTap: onImportBills,
                     borderRadius: const BorderRadius.all(
-                      Radius.circular(LeakGuardRadius.pill),
+                      Radius.circular(CoinPouchRadius.pill),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -1770,7 +1770,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: const BorderRadius.all(
-                  Radius.circular(LeakGuardRadius.sm),
+                  Radius.circular(CoinPouchRadius.sm),
                 ),
                 side: BorderSide(
                   color: semantic.infoBorder.withValues(alpha: 0.30),
@@ -1780,7 +1780,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
                 key: const ValueKey('ledger_reimbursable_pill'),
                 onTap: onTapReimbursablePill,
                 borderRadius: const BorderRadius.all(
-                  Radius.circular(LeakGuardRadius.sm),
+                  Radius.circular(CoinPouchRadius.sm),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -1829,7 +1829,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
             color: subtleSurfaceBg,
             shape: RoundedRectangleBorder(
               borderRadius: const BorderRadius.all(
-                Radius.circular(LeakGuardRadius.sm),
+                Radius.circular(CoinPouchRadius.sm),
               ),
               side: BorderSide(color: subtleSurfaceBorder),
             ),
@@ -1837,7 +1837,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
               key: const ValueKey('ledger_budget_section'),
               onTap: onTapBudget,
               borderRadius: const BorderRadius.all(
-                Radius.circular(LeakGuardRadius.sm),
+                Radius.circular(CoinPouchRadius.sm),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -1881,7 +1881,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
                           Wrap(
                             alignment: WrapAlignment.spaceBetween,
                             crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: LeakGuardSpacing.xs,
+                            spacing: CoinPouchSpacing.xs,
                             runSpacing: 2,
                             children: <Widget>[
                               Row(
@@ -1979,7 +1979,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
             children: <Widget>[
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
-                spacing: LeakGuardSpacing.xs,
+                spacing: CoinPouchSpacing.xs,
                 runSpacing: 2,
                 children: <Widget>[
                   Text(
@@ -2162,7 +2162,7 @@ class _DueSubscriptionsSyncBanner extends StatelessWidget {
       backgroundColor: semantic.warningContainer.withValues(alpha: 0.48),
       borderColor: semantic.warningBorder,
       borderWidth: 1.5,
-      padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+      padding: const EdgeInsets.all(CoinPouchSpacing.sm),
       child: textScale >= 1.4
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2174,7 +2174,7 @@ class _DueSubscriptionsSyncBanner extends StatelessWidget {
                       iconOverride: Icons.sync_rounded,
                       size: CategorySquircleSize.standard,
                     ),
-                    const SizedBox(width: LeakGuardSpacing.sm),
+                    const SizedBox(width: CoinPouchSpacing.sm),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2200,7 +2200,7 @@ class _DueSubscriptionsSyncBanner extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 actionButton,
               ],
             )
@@ -2211,7 +2211,7 @@ class _DueSubscriptionsSyncBanner extends StatelessWidget {
                   iconOverride: Icons.sync_rounded,
                   size: CategorySquircleSize.standard,
                 ),
-                const SizedBox(width: LeakGuardSpacing.sm),
+                const SizedBox(width: CoinPouchSpacing.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2237,7 +2237,7 @@ class _DueSubscriptionsSyncBanner extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 actionButton,
               ],
             ),
@@ -2390,22 +2390,22 @@ class _LedgerChartsSection extends ConsumerWidget {
       children: <Widget>[
         // Card 1: Category Donut Chart
         ElevatedSurfaceCard(
-          padding: const EdgeInsets.all(LeakGuardSpacing.md),
+          padding: const EdgeInsets.all(CoinPouchSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: LeakGuardSpacing.xs,
-                runSpacing: LeakGuardSpacing.xs,
+                spacing: CoinPouchSpacing.xs,
+                runSpacing: CoinPouchSpacing.xs,
                 children: <Widget>[
                   Text(
                     l10n.chartAnalyticsTitle,
                     style: textTheme.titleMedium,
                   ),
                   Wrap(
-                    spacing: LeakGuardSpacing.xs,
+                    spacing: CoinPouchSpacing.xs,
                     children: <Widget>[
                       ChoiceChip(
                         key: const ValueKey('charts_flow_expense'),
@@ -2426,7 +2426,7 @@ class _LedgerChartsSection extends ConsumerWidget {
                 ],
               ),
               if (donutSlices.isNotEmpty) ...<Widget>[
-                const SizedBox(height: LeakGuardSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.xs),
                 Row(
                   children: <Widget>[
                     ExcludeSemantics(
@@ -2449,7 +2449,7 @@ class _LedgerChartsSection extends ConsumerWidget {
                   ],
                 ),
               ],
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               CategoryDonutChart(
                 slices: donutSlices,
                 totalAmount: donutTotal,
@@ -2497,11 +2497,11 @@ class _LedgerChartsSection extends ConsumerWidget {
           ),
         ),
 
-        const SizedBox(height: LeakGuardSpacing.md),
+        const SizedBox(height: CoinPouchSpacing.md),
 
         // Card 2: Daily Spending Bar Chart
         ElevatedSurfaceCard(
-          padding: const EdgeInsets.all(LeakGuardSpacing.md),
+          padding: const EdgeInsets.all(CoinPouchSpacing.md),
           child: DailySpendingBarChart(
             bars: dailyBars,
             dailyAverage: summary.dailyAverage,
@@ -2522,12 +2522,12 @@ class _LedgerChartsSection extends ConsumerWidget {
           ),
         ),
 
-        const SizedBox(height: LeakGuardSpacing.md),
+        const SizedBox(height: CoinPouchSpacing.md),
 
         // Card 3: Fixed Subscription vs Discretionary Breakdown
         ElevatedSurfaceCard(
           key: const ValueKey('charts_fixed_vs_flexible_card'),
-          padding: const EdgeInsets.all(LeakGuardSpacing.md),
+          padding: const EdgeInsets.all(CoinPouchSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -2535,7 +2535,7 @@ class _LedgerChartsSection extends ConsumerWidget {
                 l10n.chartFixedVsFlexibleTitle,
                 style: textTheme.titleSmall,
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               ClipRRect(
                 borderRadius: const BorderRadius.all(Radius.circular(8)),
                 child: SizedBox(
@@ -2565,7 +2565,7 @@ class _LedgerChartsSection extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               _BreakdownLegendTile(
                 color: catColors.subscription.chart,
                 icon: Icons.autorenew_rounded,
@@ -2574,7 +2574,7 @@ class _LedgerChartsSection extends ConsumerWidget {
                   summary.fixedSubscriptionExpense.format(locale: locale),
                 ),
               ),
-              const SizedBox(height: LeakGuardSpacing.xs),
+              const SizedBox(height: CoinPouchSpacing.xs),
               _BreakdownLegendTile(
                 color: colorScheme.primary,
                 icon: Icons.shopping_bag_rounded,
@@ -2618,7 +2618,7 @@ class _BreakdownLegendTile extends StatelessWidget {
             child: Icon(icon, size: 14, color: color),
           ),
         ),
-        const SizedBox(width: LeakGuardSpacing.xs),
+        const SizedBox(width: CoinPouchSpacing.xs),
         Expanded(
           child: Text(
             label,
@@ -2783,19 +2783,19 @@ class _DayTransactionGroupCard extends StatelessWidget {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            LeakGuardSpacing.xxs,
-            LeakGuardSpacing.xxs,
-            LeakGuardSpacing.xxs,
-            LeakGuardSpacing.xs,
+            CoinPouchSpacing.xxs,
+            CoinPouchSpacing.xxs,
+            CoinPouchSpacing.xxs,
+            CoinPouchSpacing.xs,
           ),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.xs,
             runSpacing: 4,
             children: <Widget>[
               Wrap(
-                spacing: LeakGuardSpacing.xs,
+                spacing: CoinPouchSpacing.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
                   Text(
@@ -2812,7 +2812,7 @@ class _DayTransactionGroupCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: colorScheme.primaryContainer,
-                        borderRadius: LeakGuardRadius.badgeBorderRadius,
+                        borderRadius: CoinPouchRadius.badgeBorderRadius,
                       ),
                       child: Text(
                         relativeTag,
@@ -2825,7 +2825,7 @@ class _DayTransactionGroupCard extends StatelessWidget {
                 ],
               ),
               Wrap(
-                spacing: LeakGuardSpacing.xs,
+                spacing: CoinPouchSpacing.xs,
                 children: <Widget>[
                   if (group.expenseTotal.isPositive)
                     Text(
@@ -2920,8 +2920,8 @@ class _LedgerTransactionTile extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 68),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: LeakGuardSpacing.md,
-              vertical: LeakGuardSpacing.sm,
+              horizontal: CoinPouchSpacing.md,
+              vertical: CoinPouchSpacing.sm,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -2930,7 +2930,7 @@ class _LedgerTransactionTile extends StatelessWidget {
                   categoryKey: transaction.category.dbValue,
                   size: CategorySquircleSize.standard,
                 ),
-                const SizedBox(width: LeakGuardSpacing.sm),
+                const SizedBox(width: CoinPouchSpacing.sm),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -2980,7 +2980,7 @@ class _LedgerTransactionTile extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: catColors.subscription.background,
                                   borderRadius:
-                                      LeakGuardRadius.badgeBorderRadius,
+                                      CoinPouchRadius.badgeBorderRadius,
                                   border: Border.all(
                                     color: catColors.subscription.foreground
                                         .withValues(alpha: 0.35),
@@ -3027,7 +3027,7 @@ class _LedgerTransactionTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: LeakGuardSpacing.sm),
+                const SizedBox(width: CoinPouchSpacing.sm),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 120),
                   child: Column(
@@ -3086,7 +3086,7 @@ class _SubCategoryMicroChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: categoryToken.background,
-        borderRadius: LeakGuardRadius.badgeBorderRadius,
+        borderRadius: CoinPouchRadius.badgeBorderRadius,
         border: Border.all(
           color: categoryToken.foreground.withValues(alpha: 0.24),
         ),
@@ -3118,7 +3118,7 @@ class _AccountMicroChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: LeakGuardRadius.badgeBorderRadius,
+        borderRadius: CoinPouchRadius.badgeBorderRadius,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -3186,10 +3186,10 @@ class LedgerRowActionSheet extends StatelessWidget {
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-          LeakGuardSpacing.lg,
+          CoinPouchSpacing.lg,
           0,
-          LeakGuardSpacing.lg,
-          LeakGuardSpacing.lg,
+          CoinPouchSpacing.lg,
+          CoinPouchSpacing.lg,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -3201,7 +3201,7 @@ class LedgerRowActionSheet extends StatelessWidget {
                   categoryKey: transaction.category.dbValue,
                   size: CategorySquircleSize.standard,
                 ),
-                const SizedBox(width: LeakGuardSpacing.sm),
+                const SizedBox(width: CoinPouchSpacing.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -3219,7 +3219,7 @@ class LedgerRowActionSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 MoneyText(
                   transaction.amount,
                   prefix: isExpense ? '-' : '+',
@@ -3229,7 +3229,7 @@ class LedgerRowActionSheet extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
             const Divider(height: 1),
             if (isExpense) ...<Widget>[
               if (transaction.isLinkedToClaim)
@@ -3385,7 +3385,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
               : Colors.white.withValues(alpha: 0.22),
           shape: RoundedRectangleBorder(
             borderRadius: const BorderRadius.all(
-              Radius.circular(LeakGuardRadius.pill),
+              Radius.circular(CoinPouchRadius.pill),
             ),
             side: BorderSide(
               color: isSelected
@@ -3398,7 +3398,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
             key: ValueKey('free_record_account_${acc.dbValue}'),
             onTap: () => onSelectAccount(acc),
             borderRadius: const BorderRadius.all(
-              Radius.circular(LeakGuardRadius.pill),
+              Radius.circular(CoinPouchRadius.pill),
             ),
             splashColor: Colors.white.withValues(alpha: 0.18),
             child: ConstrainedBox(
@@ -3472,7 +3472,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
               : Colors.white.withValues(alpha: 0.22),
           shape: RoundedRectangleBorder(
             borderRadius: const BorderRadius.all(
-              Radius.circular(LeakGuardRadius.pill),
+              Radius.circular(CoinPouchRadius.pill),
             ),
             side: BorderSide(
               color: listeningVoice
@@ -3484,7 +3484,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
             key: const ValueKey('free_record_voice_button'),
             onTap: submitting ? null : onTriggerVoice,
             borderRadius: const BorderRadius.all(
-              Radius.circular(LeakGuardRadius.pill),
+              Radius.circular(CoinPouchRadius.pill),
             ),
             splashColor: heroTokens.onHeroPrimary.withValues(alpha: 0.16),
             child: Padding(
@@ -3547,7 +3547,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: LeakGuardSpacing.sm),
+        const SizedBox(width: CoinPouchSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -3600,15 +3600,15 @@ class _FreeRecordQuickDock extends StatelessWidget {
         filled: true,
         fillColor: Colors.black.withValues(alpha: isDark ? 0.34 : 0.24),
         border: OutlineInputBorder(
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
           borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
           borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
           borderSide: BorderSide(
             color: heroTokens.onHeroPrimary.withValues(alpha: 0.92),
             width: 1.5,
@@ -3627,11 +3627,11 @@ class _FreeRecordQuickDock extends StatelessWidget {
         disabledForegroundColor: _selectedCobaltFg,
         minimumSize: const Size(82, 52),
         padding: const EdgeInsets.symmetric(
-          horizontal: LeakGuardSpacing.md,
+          horizontal: CoinPouchSpacing.md,
           vertical: 12,
         ),
         shape: const RoundedRectangleBorder(
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
         ),
         textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
       ),
@@ -3661,7 +3661,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
           // 1. Header: bolt badge + title/subtitle + Voice Input pill
           if (stackInput) ...<Widget>[
             headerTitleRow,
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: voiceButton,
@@ -3671,12 +3671,12 @@ class _FreeRecordQuickDock extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 Expanded(child: headerTitleRow),
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 voiceButton,
               ],
             ),
 
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
 
           // 2. 6 Payment Accounts 2x3 Grid ABOVE the input box (all 6 visible)
           Column(
@@ -3689,7 +3689,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
 
           // 3. Prominent Input Row (minHeight: 52dp) + 1-tap submit
           if (stackInput) ...<Widget>[
@@ -3697,7 +3697,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 52),
               child: textField,
             ),
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             submitButton,
           ] else
             ConstrainedBox(
@@ -3706,7 +3706,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   Expanded(child: textField),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   submitButton,
                 ],
               ),
@@ -3714,7 +3714,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
 
           // 4. Live Auto-Classification Preview Chip when text parses
           if (parsedPreview != null) ...<Widget>[
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             Container(
               key: const ValueKey('free_record_auto_preview'),
               padding: const EdgeInsets.symmetric(
@@ -3724,7 +3724,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.18),
                 borderRadius: const BorderRadius.all(
-                  Radius.circular(LeakGuardRadius.pill),
+                  Radius.circular(CoinPouchRadius.pill),
                 ),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.38),
@@ -3808,7 +3808,7 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
         color: semantic.successContainer.withValues(
           alpha: isDark ? 0.55 : 0.78,
         ),
-        borderRadius: LeakGuardRadius.badgeBorderRadius,
+        borderRadius: CoinPouchRadius.badgeBorderRadius,
         border: Border.all(
           color: semantic.successBorder.withValues(alpha: 0.28),
         ),
@@ -3840,7 +3840,7 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
       totalSaved,
       key: const ValueKey('ledger_piggy_strip_amount'),
       prefix: hasForeign ? '≈ ' : '',
-      curve: LeakGuardMotion.fluidSpring,
+      curve: CoinPouchMotion.fluidSpring,
       style: textTheme.titleMedium?.tabular.copyWith(
         color: semantic.success,
         fontWeight: FontWeight.w700,
@@ -3852,10 +3852,10 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
       key: const ValueKey('ledger_piggy_bank_strip'),
       enableRefraction: true,
       onTap: onTap,
-      borderRadius: LeakGuardRadius.lg,
+      borderRadius: CoinPouchRadius.lg,
       padding: const EdgeInsets.symmetric(
-        horizontal: LeakGuardSpacing.md,
-        vertical: LeakGuardSpacing.sm,
+        horizontal: CoinPouchSpacing.md,
+        vertical: CoinPouchSpacing.sm,
       ),
       child: textScale >= 1.5
           ? Column(
@@ -3864,7 +3864,7 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
                 Row(
                   children: <Widget>[
                     iconBadge,
-                    const SizedBox(width: LeakGuardSpacing.xs),
+                    const SizedBox(width: CoinPouchSpacing.xs),
                     Expanded(
                       child: Text(
                         l10n.piggyTitle,
@@ -3883,9 +3883,9 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: LeakGuardSpacing.xxs),
+                const SizedBox(height: CoinPouchSpacing.xxs),
                 Wrap(
-                  spacing: LeakGuardSpacing.xs,
+                  spacing: CoinPouchSpacing.xs,
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
@@ -3898,7 +3898,7 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
           : Row(
               children: <Widget>[
                 iconBadge,
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 Expanded(
                   child: Wrap(
                     spacing: 6,
@@ -3916,7 +3916,7 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 120),
                   child: amountWidget,
@@ -3968,7 +3968,7 @@ class _CategoryChartDrillDownList extends StatelessWidget {
 
     if (transactions.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: LeakGuardSpacing.xs),
+        padding: const EdgeInsets.symmetric(vertical: CoinPouchSpacing.xs),
         child: Text(
           l10n.chartNoCategoryItems,
           style: textTheme.bodySmall?.copyWith(
@@ -3979,11 +3979,11 @@ class _CategoryChartDrillDownList extends StatelessWidget {
     }
 
     return AnimatedSize(
-      duration: LeakGuardMotion.resolveDuration(
+      duration: CoinPouchMotion.resolveDuration(
         context,
         _kFluidMotionDuration,
       ),
-      curve: LeakGuardMotion.fluidSpring,
+      curve: CoinPouchMotion.fluidSpring,
       alignment: Alignment.topCenter,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -4019,16 +4019,16 @@ class _CategoryChartDrillDownList extends StatelessWidget {
                 child: InkWell(
                   key: ValueKey('chart_drill_tx_${tx.id}'),
                   borderRadius: const BorderRadius.all(
-                    Radius.circular(LeakGuardRadius.sm),
+                    Radius.circular(CoinPouchRadius.sm),
                   ),
                   onTap: () {
-                    LeakGuardHaptics.lightTap();
+                    CoinPouchHaptics.lightTap();
                     onTapTransaction(tx);
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: LeakGuardSpacing.xs,
-                      vertical: LeakGuardSpacing.xs,
+                      horizontal: CoinPouchSpacing.xs,
+                      vertical: CoinPouchSpacing.xs,
                     ),
                     child: textScale >= 1.5
                         ? Column(
@@ -4082,7 +4082,7 @@ class _CategoryChartDrillDownList extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: LeakGuardSpacing.xs),
+                              const SizedBox(width: CoinPouchSpacing.xs),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -4101,7 +4101,7 @@ class _CategoryChartDrillDownList extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: LeakGuardSpacing.xs),
+                              const SizedBox(width: CoinPouchSpacing.xs),
                               ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 108),
                                 child: moneyWidget,

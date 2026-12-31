@@ -1,17 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:coinpouch/app/l10n/l10n_extensions.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/security/attachment_vault.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/data/claims_providers.dart';
+import 'package:coinpouch/features/claims/data/export_providers.dart';
+import 'package:coinpouch/features/claims/domain/claims_repository.dart';
+import 'package:coinpouch/features/claims/domain/excel_exporter.dart';
+import 'package:coinpouch/features/claims/domain/pdf_packager.dart';
+import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:leakguard/app/l10n/l10n_extensions.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/data/claims_providers.dart';
-import 'package:leakguard/features/claims/data/export_providers.dart';
-import 'package:leakguard/features/claims/domain/claims_repository.dart';
-import 'package:leakguard/features/claims/domain/excel_exporter.dart';
-import 'package:leakguard/features/claims/domain/pdf_packager.dart';
-import 'package:leakguard/features/settings/presentation/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -78,7 +79,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
         .trim()
         .replaceAll(RegExp(r'[\\/:*?"<>|\s]+'), '_')
         .replaceAll(RegExp(r'_+'), '_');
-    return cleaned.isEmpty ? 'LeakGuard_Claim' : cleaned;
+    return cleaned.isEmpty ? 'CoinPouch_Claim' : cleaned;
   }
 
   Future<void> _generatePack({
@@ -119,7 +120,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
           '${nowUtc.month.toString().padLeft(2, '0')}'
           '${nowUtc.day.toString().padLeft(2, '0')}';
       final safeBase = '${_sanitizeFilename(widget.detail.project.title)}_$dateStamp';
-      final outputDir = Directory(p.join(baseDir.path, 'leakguard_exports'));
+      final outputDir = Directory(p.join(baseDir.path, 'coinpouch_exports'));
       if (!outputDir.existsSync()) {
         outputDir.createSync(recursive: true);
       }
@@ -137,94 +138,116 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
 
       final vault = tryReadOptionalProvider(ref, attachmentVaultProvider);
       final resolvedPaths = <String, String>{};
-      if (vault != null) {
-        for (final entry in widget.detail.expenses) {
-          for (final att in entry.attachments) {
-            try {
-              resolvedPaths[att.id] = await vault.resolveAbsolutePath(att.localRelPath);
-            } catch (_) {
-              // Handled gracefully by PdfPackager's missingFilePolicy.
+      Directory? decTempDir;
+      try {
+        if (vault is AttachmentVaultImpl && _includePdf) {
+          decTempDir = await Directory.systemTemp.createTemp('coinpouch_export_dec_');
+        }
+        if (vault != null) {
+          for (final entry in widget.detail.expenses) {
+            for (final att in entry.attachments) {
+              try {
+                if (vault is AttachmentVaultImpl && decTempDir != null) {
+                  final tempFile = await vault.materializeDecryptedTempFile(
+                    att.localRelPath,
+                    tempDir: decTempDir,
+                  );
+                  resolvedPaths[att.id] = tempFile.path;
+                } else {
+                  resolvedPaths[att.id] = await vault.resolveAbsolutePath(att.localRelPath);
+                }
+              } catch (_) {
+                // Handled gracefully by PdfPackager's missingFilePolicy.
+              }
             }
           }
         }
-      }
 
-      PdfExportResult? pdfResult;
-      if (_includePdf) {
-        final fontLoader = ref.read(exportFontLoaderProvider);
-        final fontBundle = await fontLoader.loadFonts();
+        PdfExportResult? pdfResult;
+        if (_includePdf) {
+          final fontLoader = ref.read(exportFontLoaderProvider);
+          final fontBundle = await fontLoader.loadFonts();
+          if (_cancelled || !mounted) return;
+
+          final pdfPackager = ref.read(pdfPackagerProvider);
+          final pdfPath = p.join(outputDir.path, '$safeBase.pdf');
+
+          pdfResult = await pdfPackager.package(
+            PdfExportRequest(
+              project: widget.detail.project,
+              items: items,
+              attachmentsByExpenseId: attachmentsByExpenseId,
+              resolvedPathsByAttachmentId: resolvedPaths,
+              outputFilePath: pdfPath,
+              exportedAtUtc: nowUtc,
+              fontBundle: fontBundle,
+              config: PdfExportConfig(
+                layout: _pdfLayout,
+                missingFilePolicy: missingFilePolicy,
+                locale: localeTag,
+              ),
+            ),
+            onProgress: (progress) {
+              if (!mounted || _cancelled) return;
+              final ratio = progress.totalUnits > 0
+                  ? (progress.completedUnits / progress.totalUnits).clamp(0.0, 1.0)
+                  : 0.0;
+              final totalFactor = _includeExcel ? 0.85 : 1.0;
+              setState(() {
+                _progressValue = ratio * totalFactor;
+                _progressMessage = progress.currentExpenseIndex != null
+                    ? l10n.exportProgressStep(
+                        progress.currentExpenseIndex!,
+                        widget.detail.expenseCount > 0 ? widget.detail.expenseCount : 1,
+                      )
+                    : l10n.commonLoading;
+              });
+            },
+          );
+        }
+
         if (_cancelled || !mounted) return;
 
-        final pdfPackager = ref.read(pdfPackagerProvider);
-        final pdfPath = p.join(outputDir.path, '$safeBase.pdf');
+        ExcelExportResult? excelResult;
+        if (_includeExcel) {
+          setState(() {
+            _progressValue = _includePdf ? 0.90 : 0.40;
+            _progressMessage = l10n.exportProgressExcel;
+          });
 
-        pdfResult = await pdfPackager.package(
-          PdfExportRequest(
-            project: widget.detail.project,
-            items: items,
-            attachmentsByExpenseId: attachmentsByExpenseId,
-            resolvedPathsByAttachmentId: resolvedPaths,
-            outputFilePath: pdfPath,
-            exportedAtUtc: nowUtc,
-            fontBundle: fontBundle,
-            config: PdfExportConfig(
-              layout: _pdfLayout,
-              missingFilePolicy: missingFilePolicy,
-              locale: localeTag,
+          final excelExporter = ref.read(excelExporterProvider);
+          final xlsxPath = p.join(outputDir.path, '$safeBase.xlsx');
+          excelResult = await excelExporter.export(
+            ExcelExportRequest(
+              project: widget.detail.project,
+              items: items,
+              attachmentCountsByExpenseId: attachmentCountsByExpenseId,
+              outputFilePath: xlsxPath,
+              exportedAtUtc: nowUtc,
+              config: ExcelExportConfig(locale: localeTag),
             ),
-          ),
-          onProgress: (progress) {
-            if (!mounted || _cancelled) return;
-            final ratio = progress.totalUnits > 0
-                ? (progress.completedUnits / progress.totalUnits).clamp(0.0, 1.0)
-                : 0.0;
-            final totalFactor = _includeExcel ? 0.85 : 1.0;
-            setState(() {
-              _progressValue = ratio * totalFactor;
-              _progressMessage = progress.currentExpenseIndex != null
-                  ? l10n.exportProgressStep(
-                      progress.currentExpenseIndex!,
-                      widget.detail.expenseCount > 0 ? widget.detail.expenseCount : 1,
-                    )
-                  : l10n.commonLoading;
-            });
-          },
-        );
-      }
+          );
+        }
 
-      if (_cancelled || !mounted) return;
+        if (_cancelled || !mounted) return;
 
-      ExcelExportResult? excelResult;
-      if (_includeExcel) {
+        unawaited(CoinPouchHaptics.confirm());
         setState(() {
-          _progressValue = _includePdf ? 0.90 : 0.40;
-          _progressMessage = l10n.exportProgressExcel;
+          _pdfResult = pdfResult;
+          _excelResult = excelResult;
+          _warnings = pdfResult?.warnings ?? const <String>[];
+          _progressValue = 1.0;
+          _phase = _ExportSheetPhase.ready;
         });
-
-        final excelExporter = ref.read(excelExporterProvider);
-        final xlsxPath = p.join(outputDir.path, '$safeBase.xlsx');
-        excelResult = await excelExporter.export(
-          ExcelExportRequest(
-            project: widget.detail.project,
-            items: items,
-            attachmentCountsByExpenseId: attachmentCountsByExpenseId,
-            outputFilePath: xlsxPath,
-            exportedAtUtc: nowUtc,
-            config: ExcelExportConfig(locale: localeTag),
-          ),
-        );
+      } finally {
+        if (decTempDir != null && decTempDir.existsSync()) {
+          try {
+            await decTempDir.delete(recursive: true);
+          } on FileSystemException {
+            // Best-effort temp cleanup.
+          }
+        }
       }
-
-      if (_cancelled || !mounted) return;
-
-      unawaited(LeakGuardHaptics.confirm());
-      setState(() {
-        _pdfResult = pdfResult;
-        _excelResult = excelResult;
-        _warnings = pdfResult?.warnings ?? const <String>[];
-        _progressValue = 1.0;
-        _phase = _ExportSheetPhase.ready;
-      });
     } on PdfExportException catch (error) {
       if (!mounted) return;
       final isStorage = error.code == PdfExportErrorCode.diskWriteFailed;
@@ -266,7 +289,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
           );
     } catch (_) {
       if (mounted) {
-        showLeakGuardSnackBar(context, message: l10n.errorUnexpected);
+        showCoinPouchSnackBar(context, message: l10n.errorUnexpected);
       }
     }
   }
@@ -282,11 +305,11 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
           );
       if (mounted) {
         setState(() => _markedSubmitted = true);
-        showLeakGuardSnackBar(context, message: l10n.claimStatusUpdated);
+        showCoinPouchSnackBar(context, message: l10n.claimStatusUpdated);
       }
     } catch (_) {
       if (mounted) {
-        showLeakGuardSnackBar(context, message: l10n.errorUnexpected);
+        showCoinPouchSnackBar(context, message: l10n.errorUnexpected);
       }
     }
   }
@@ -302,15 +325,15 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
       canPop: _phase != _ExportSheetPhase.generating,
       child: GlassSurface(
         variant: GlassSurfaceVariant.sheet,
-        borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+        borderRadius: CoinPouchRadius.sheetTopBorderRadius,
         child: SafeArea(
           top: false,
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              LeakGuardSpacing.lg,
-              LeakGuardSpacing.sm,
-              LeakGuardSpacing.lg,
-              LeakGuardSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+              CoinPouchSpacing.lg,
+              CoinPouchSpacing.sm,
+              CoinPouchSpacing.lg,
+              CoinPouchSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -321,10 +344,10 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                     child: Container(
                       width: 36,
                       height: 4,
-                      margin: const EdgeInsets.only(bottom: LeakGuardSpacing.sm),
+                      margin: const EdgeInsets.only(bottom: CoinPouchSpacing.sm),
                       decoration: BoxDecoration(
                         color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                        borderRadius: LeakGuardRadius.pillBorderRadius,
+                        borderRadius: CoinPouchRadius.pillBorderRadius,
                       ),
                     ),
                   ),
@@ -345,14 +368,14 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                     ),
                   ],
                 ),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
 
                 // Pack summary header well
                 Container(
-                  padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                  padding: const EdgeInsets.all(CoinPouchSpacing.md),
                   decoration: BoxDecoration(
                     color: colorScheme.surfaceContainerLow,
-                    borderRadius: LeakGuardRadius.cardBorderRadius,
+                    borderRadius: CoinPouchRadius.cardBorderRadius,
                     border: Border.all(color: colorScheme.outlineVariant),
                   ),
                   child: Column(
@@ -368,20 +391,20 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: LeakGuardSpacing.sm),
+                          const SizedBox(width: CoinPouchSpacing.sm),
                           Text(
                             detail.totalConverted.format(showCode: true),
-                            style: LeakGuardTypography.ledgerMoney(
+                            style: CoinPouchTypography.ledgerMoney(
                               context,
                               color: colorScheme.primary,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: LeakGuardSpacing.xs),
+                      const SizedBox(height: CoinPouchSpacing.xs),
                       Wrap(
-                        spacing: LeakGuardSpacing.xs,
-                        runSpacing: LeakGuardSpacing.xs,
+                        spacing: CoinPouchSpacing.xs,
+                        runSpacing: CoinPouchSpacing.xs,
                         children: [
                           ClaimsStatusBadge(
                             tone: projectStatusTone(detail.project.status),
@@ -407,12 +430,12 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
 
                 if (detail.missingReceiptCount > 0 &&
                     _phase == _ExportSheetPhase.configure) ...[
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
                   Container(
-                    padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+                    padding: const EdgeInsets.all(CoinPouchSpacing.sm),
                     decoration: BoxDecoration(
                       color: semantic.warningContainer,
-                      borderRadius: LeakGuardRadius.cardBorderRadius,
+                      borderRadius: CoinPouchRadius.cardBorderRadius,
                       border: Border.all(color: semantic.warningBorder),
                     ),
                     child: Row(
@@ -420,10 +443,10 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                       children: [
                         Icon(
                           Icons.warning_amber_rounded,
-                          size: LeakGuardIconSize.sm,
+                          size: CoinPouchIconSize.sm,
                           color: semantic.onWarningContainer,
                         ),
-                        const SizedBox(width: LeakGuardSpacing.xs),
+                        const SizedBox(width: CoinPouchSpacing.xs),
                         Expanded(
                           child: Text(
                             l10n.exportMissingWarning(detail.missingReceiptCount),
@@ -437,7 +460,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                   ),
                 ],
 
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
 
                 switch (_phase) {
                   _ExportSheetPhase.configure => _buildConfigureSection(context),
@@ -476,7 +499,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
         ),
         if (_includePdf) ...[
           Padding(
-            padding: const EdgeInsets.only(bottom: LeakGuardSpacing.sm),
+            padding: const EdgeInsets.only(bottom: CoinPouchSpacing.sm),
             child: SegmentedButton<PdfImageLayout>(
               key: const ValueKey('export_pdf_layout_selector'),
               segments: [
@@ -493,7 +516,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
               ],
               selected: <PdfImageLayout>{_pdfLayout},
               onSelectionChanged: (selection) {
-                LeakGuardHaptics.selection();
+                CoinPouchHaptics.selection();
                 setState(() => _pdfLayout = selection.first);
               },
             ),
@@ -513,7 +536,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
           },
         ),
         if (_formatValidationError != null) ...[
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           Text(
             _formatValidationError!,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -521,7 +544,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
             ),
           ),
         ],
-        const SizedBox(height: LeakGuardSpacing.md),
+        const SizedBox(height: CoinPouchSpacing.md),
         SizedBox(
           height: 52,
           child: FilledButton.icon(
@@ -544,14 +567,14 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
           key: const ValueKey('export_progress_indicator'),
           value: _progressValue,
           minHeight: 8,
-          borderRadius: const BorderRadius.all(Radius.circular(LeakGuardRadius.xs)),
+          borderRadius: const BorderRadius.all(Radius.circular(CoinPouchRadius.xs)),
         ),
-        const SizedBox(height: LeakGuardSpacing.sm),
+        const SizedBox(height: CoinPouchSpacing.sm),
         Text(
           _progressMessage ?? l10n.commonLoading,
           style: Theme.of(context).textTheme.bodyMedium?.tabular,
         ),
-        const SizedBox(height: LeakGuardSpacing.md),
+        const SizedBox(height: CoinPouchSpacing.md),
         OutlinedButton(
           onPressed: () {
             setState(() {
@@ -577,10 +600,10 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.all(LeakGuardSpacing.md),
+          padding: const EdgeInsets.all(CoinPouchSpacing.md),
           decoration: BoxDecoration(
             color: semantic.successContainer,
-            borderRadius: LeakGuardRadius.cardBorderRadius,
+            borderRadius: CoinPouchRadius.cardBorderRadius,
             border: Border.all(color: semantic.successBorder),
           ),
           child: Column(
@@ -592,7 +615,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                     Icons.check_circle_rounded,
                     color: semantic.onSuccessContainer,
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Expanded(
                     child: Text(
                       l10n.exportReadyTitle,
@@ -603,10 +626,10 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               Wrap(
-                spacing: LeakGuardSpacing.xs,
-                runSpacing: LeakGuardSpacing.xs,
+                spacing: CoinPouchSpacing.xs,
+                runSpacing: CoinPouchSpacing.xs,
                 children: [
                   if (_pdfResult != null)
                     Chip(
@@ -632,12 +655,12 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
           ),
         ),
         if (_warnings.isNotEmpty) ...[
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Container(
-            padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+            padding: const EdgeInsets.all(CoinPouchSpacing.sm),
             decoration: BoxDecoration(
               color: semantic.warningContainer,
-              borderRadius: LeakGuardRadius.cardBorderRadius,
+              borderRadius: CoinPouchRadius.cardBorderRadius,
               border: Border.all(color: semantic.warningBorder),
             ),
             child: Row(
@@ -645,10 +668,10 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
               children: [
                 Icon(
                   Icons.warning_amber_rounded,
-                  size: LeakGuardIconSize.sm,
+                  size: CoinPouchIconSize.sm,
                   color: semantic.onWarningContainer,
                 ),
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 Expanded(
                   child: Text(
                     l10n.exportMissingWarning(_warnings.length),
@@ -661,7 +684,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
             ),
           ),
         ],
-        const SizedBox(height: LeakGuardSpacing.md),
+        const SizedBox(height: CoinPouchSpacing.md),
         SizedBox(
           height: 52,
           child: FilledButton.icon(
@@ -672,12 +695,12 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
           ),
         ),
         if (canSuggestSubmit) ...[
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           Container(
-            padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+            padding: const EdgeInsets.all(CoinPouchSpacing.sm),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainerLow,
-              borderRadius: LeakGuardRadius.cardBorderRadius,
+              borderRadius: CoinPouchRadius.cardBorderRadius,
               border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
             ),
             child: Column(
@@ -687,7 +710,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                   l10n.exportMarkSubmittedPrompt,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                const SizedBox(height: LeakGuardSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.xs),
                 OutlinedButton.icon(
                   key: const ValueKey('export_mark_submitted_button'),
                   onPressed: _markAsSubmitted,
@@ -710,10 +733,10 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.all(LeakGuardSpacing.md),
+          padding: const EdgeInsets.all(CoinPouchSpacing.md),
           decoration: BoxDecoration(
             color: semantic.dangerContainer,
-            borderRadius: LeakGuardRadius.cardBorderRadius,
+            borderRadius: CoinPouchRadius.cardBorderRadius,
             border: Border.all(color: semantic.dangerBorder),
           ),
           child: Row(
@@ -723,7 +746,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                 Icons.error_outline_rounded,
                 color: semantic.onDangerContainer,
               ),
-              const SizedBox(width: LeakGuardSpacing.xs),
+              const SizedBox(width: CoinPouchSpacing.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -735,7 +758,7 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
                       ),
                     ),
                     if (_errorMessage != null && _errorMessage!.isNotEmpty) ...[
-                      const SizedBox(height: LeakGuardSpacing.xxs),
+                      const SizedBox(height: CoinPouchSpacing.xxs),
                       Text(
                         _errorMessage!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -749,10 +772,10 @@ class _ExportPackSheetState extends ConsumerState<ExportPackSheet> {
             ],
           ),
         ),
-        const SizedBox(height: LeakGuardSpacing.md),
+        const SizedBox(height: CoinPouchSpacing.md),
         Wrap(
-          spacing: LeakGuardSpacing.xs,
-          runSpacing: LeakGuardSpacing.xs,
+          spacing: CoinPouchSpacing.xs,
+          runSpacing: CoinPouchSpacing.xs,
           children: [
             FilledButton.icon(
               key: const ValueKey('export_retry_button'),

@@ -1,23 +1,23 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:coinpouch/app/l10n/l10n_extensions.dart';
+import 'package:coinpouch/app/platform/speech_input_channel.dart';
+import 'package:coinpouch/app/router/app_router.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/bill_import/bill_import.dart';
+import 'package:coinpouch/features/claims/presentation/claims_ui_helpers.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/data/v3_insights_providers.dart';
+import 'package:coinpouch/features/ledger/presentation/ledger_ui_helpers.dart';
+import 'package:coinpouch/features/ledger/presentation/monthly_budget_sheet.dart';
+import 'package:coinpouch/features/ledger/presentation/voice_guide_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:leakguard/app/l10n/l10n_extensions.dart';
-import 'package:leakguard/app/platform/speech_input_channel.dart';
-import 'package:leakguard/app/router/app_router.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/bill_import/bill_import.dart';
-import 'package:leakguard/features/claims/presentation/claims_ui_helpers.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/ledger/data/v3_insights_providers.dart';
-import 'package:leakguard/features/ledger/presentation/ledger_ui_helpers.dart';
-import 'package:leakguard/features/ledger/presentation/monthly_budget_sheet.dart';
-import 'package:leakguard/features/ledger/presentation/voice_guide_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -94,7 +94,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _openVoiceGuide() async {
-    unawaited(LeakGuardHaptics.selection());
+    unawaited(CoinPouchHaptics.selection());
     final availability = _voiceAvailability;
     await showVoiceGuideSheet(
       context,
@@ -131,7 +131,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: LeakGuardSpacing.lg,
+                  horizontal: CoinPouchSpacing.lg,
                 ),
                 child: Row(
                   children: [
@@ -143,7 +143,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             l10n.settingsDefaultAccountTitle,
                             style: sheetTheme.textTheme.headlineSmall,
                           ),
-                          const SizedBox(height: LeakGuardSpacing.xxs),
+                          const SizedBox(height: CoinPouchSpacing.xxs),
                           Text(
                             l10n.settingsDefaultAccountSub,
                             style: sheetTheme.textTheme.bodySmall?.copyWith(
@@ -161,7 +161,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: LeakGuardSpacing.xs),
+              const SizedBox(height: CoinPouchSpacing.xs),
               const Divider(height: 1),
               Flexible(
                 child: ListView(
@@ -191,7 +191,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
             ],
           ),
         );
@@ -199,13 +199,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
 
     if (selected != null && mounted) {
-      unawaited(LeakGuardHaptics.selection());
+      unawaited(CoinPouchHaptics.selection());
       ref.read(lastUsedPaymentAccountProvider.notifier).setAccount(selected);
     }
   }
 
   CategoryStyleToken _paymentAccountToken(
-    LeakGuardCategoryColors categoryColors,
+    CoinPouchCategoryColors categoryColors,
     PaymentAccount account,
   ) {
     final base = switch (account) {
@@ -251,7 +251,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final scheduler = tryReadOptionalProvider(ref, notificationSchedulerProvider);
     if (scheduler == null) {
       if (mounted) {
-        showLeakGuardSnackBar(
+        showCoinPouchSnackBar(
           context,
           message: l10n.errorNotificationSchedule,
         );
@@ -263,7 +263,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await _refreshNotificationHealth();
     } catch (_) {
       if (mounted) {
-        showLeakGuardSnackBar(
+        showCoinPouchSnackBar(
           context,
           message: l10n.errorNotificationSchedule,
         );
@@ -282,7 +282,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final scheduler = tryReadOptionalProvider(ref, notificationSchedulerProvider);
     if (scheduler == null) {
       if (mounted) {
-        showLeakGuardSnackBar(
+        showCoinPouchSnackBar(
           context,
           message: l10n.errorNotificationSchedule,
         );
@@ -302,11 +302,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         todayUtc: toUtcCalendarDate(nowLocalDt.toUtc()),
       );
       if (mounted) {
-        showLeakGuardSnackBar(context, message: l10n.actionDone);
+        showCoinPouchSnackBar(context, message: l10n.actionDone);
       }
     } catch (_) {
       if (mounted) {
-        showLeakGuardSnackBar(
+        showCoinPouchSnackBar(
           context,
           message: l10n.errorNotificationSchedule,
         );
@@ -335,7 +335,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: LeakGuardSpacing.lg,
+                  horizontal: CoinPouchSpacing.lg,
                 ),
                 child: Row(
                   children: [
@@ -382,13 +382,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
 
     if (selected != null && mounted) {
-      unawaited(LeakGuardHaptics.selection());
+      unawaited(CoinPouchHaptics.selection());
       ref.read(appPreferencesProvider.notifier).setBaseCurrency(selected);
     }
   }
 
   Future<void> _toggleAppLock(bool enable, AppLockState lockState) async {
-    unawaited(LeakGuardHaptics.selection());
+    unawaited(CoinPouchHaptics.selection());
     if (enable && !lockState.hasPin && !lockState.isBiometricAvailable) {
       final pinSet = await _showSetPinDialog(hasExistingPin: lockState.hasPin);
       if (pinSet != true || !mounted) {
@@ -433,9 +433,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       referenceTodayUtc: ref.read(ledgerClockProvider)().toUtc(),
     );
     if (saved != null && mounted) {
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
-      showLeakGuardSnackBar(
+      showCoinPouchSnackBar(
         context,
         message: context.l10n.budgetSavedToast(
           saved.budget.format(locale: locale),
@@ -445,7 +445,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _openShield() {
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     if (widget.onNavigate != null) {
       widget.onNavigate!(AppRoutePaths.shield);
       return;
@@ -458,7 +458,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _openPiggyBank() {
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     if (widget.onNavigate != null) {
       widget.onNavigate!(AppRoutePaths.piggyBank);
       return;
@@ -471,7 +471,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _openSettlements() {
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     if (widget.onNavigate != null) {
       widget.onNavigate!(AppRoutePaths.claims);
       return;
@@ -512,7 +512,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final categoryColors = theme.categoryColors;
     final currentCurrencyInfo = CurrencyRegistry.of(prefs.defaultBaseCurrency);
 
-    LeakGuardShieldSummary? shieldSummary;
+    CoinPouchShieldSummary? shieldSummary;
     try {
       shieldSummary = ref.watch(currentMonthShieldSummaryProvider).value;
     } catch (_) {
@@ -539,13 +539,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final glassTokens = theme.glassTokens;
     final highContrast = MediaQuery.highContrastOf(context);
-    final fluidDuration = LeakGuardMotion.resolveDuration(
+    final fluidDuration = CoinPouchMotion.resolveDuration(
       context,
       _kFluidMotionDuration,
     );
     final segmentedButtonStyle = ButtonStyle(
       padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-        EdgeInsets.symmetric(horizontal: LeakGuardSpacing.xs),
+        EdgeInsets.symmetric(horizontal: CoinPouchSpacing.xs),
       ),
       backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
         if (states.contains(WidgetState.selected)) {
@@ -603,14 +603,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+              maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
             ),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.sm,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.xl,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.sm,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.xl,
               ),
               children: [
                 // Group 1: Quick Entry & Voice
@@ -624,7 +624,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: LeakGuardSpacing.md,
+                            horizontal: CoinPouchSpacing.md,
                             vertical: 10,
                           ),
                           child: Column(
@@ -638,7 +638,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     ),
                                     size: CategorySquircleSize.compact,
                                   ),
-                                  const SizedBox(width: LeakGuardSpacing.sm),
+                                  const SizedBox(width: CoinPouchSpacing.sm),
                                   Expanded(
                                     child: Text(
                                       l10n.modeDefaultSettingTitle,
@@ -649,7 +649,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: LeakGuardSpacing.xs),
+                              const SizedBox(height: CoinPouchSpacing.xs),
                               SegmentedButton<WorkMode>(
                                 key: const ValueKey(
                                   'settings_work_mode_selector',
@@ -672,7 +672,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ],
                                 selected: <WorkMode>{workMode},
                                 onSelectionChanged: (selection) {
-                                  LeakGuardHaptics.selection();
+                                  CoinPouchHaptics.selection();
                                   // ignore: discarded_futures
                                   ref
                                       .read(workModeProvider.notifier)
@@ -738,11 +738,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(height: LeakGuardSpacing.xxs),
+                              const SizedBox(height: CoinPouchSpacing.xxs),
                               AnimatedSwitcher(
                                 duration: fluidDuration,
-                                switchInCurve: LeakGuardMotion.fluidSpring,
-                                switchOutCurve: LeakGuardMotion.exitCurve,
+                                switchInCurve: CoinPouchMotion.fluidSpring,
+                                switchOutCurve: CoinPouchMotion.exitCurve,
                                 child: KeyedSubtree(
                                   key: ValueKey(
                                     'settings_voice_status_$voiceBadgeLabel',
@@ -775,8 +775,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           title: Text(l10n.budgetSettingTitle),
                           subtitle: AnimatedSwitcher(
                             duration: fluidDuration,
-                            switchInCurve: LeakGuardMotion.fluidSpring,
-                            switchOutCurve: LeakGuardMotion.exitCurve,
+                            switchInCurve: CoinPouchMotion.fluidSpring,
+                            switchOutCurve: CoinPouchMotion.exitCurve,
                             child: Align(
                               key: ValueKey<String>(
                                 currentTotalBudget != null
@@ -837,7 +837,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
 
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
 
                 // Group 2: Assets & Settlements
                 _SectionTitle(title: l10n.settingsGroupAssets),
@@ -894,7 +894,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
 
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
 
                 // Group 3: Appearance & Language
                 _SectionTitle(title: l10n.settingsGroupAppearance),
@@ -907,7 +907,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: LeakGuardSpacing.md,
+                          horizontal: CoinPouchSpacing.md,
                           vertical: 10,
                         ),
                         child: Column(
@@ -921,7 +921,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   ),
                                   size: CategorySquircleSize.compact,
                                 ),
-                                const SizedBox(width: LeakGuardSpacing.sm),
+                                const SizedBox(width: CoinPouchSpacing.sm),
                                 Expanded(
                                   child: Text(
                                     l10n.settingsLanguageLabel,
@@ -930,7 +930,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: LeakGuardSpacing.xs),
+                            const SizedBox(height: CoinPouchSpacing.xs),
                             SegmentedButton<String>(
                               key: const ValueKey('settings_language_selector'),
                               showSelectedIcon: false,
@@ -957,7 +957,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ],
                               selected: <String>{languageSelection},
                               onSelectionChanged: (selection) {
-                                LeakGuardHaptics.selection();
+                                CoinPouchHaptics.selection();
                                 final value = selection.first;
                                 final nextLocale = switch (value) {
                                   'en' => const Locale('en'),
@@ -975,7 +975,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       const Divider(indent: 16, endIndent: 16),
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: LeakGuardSpacing.md,
+                          horizontal: CoinPouchSpacing.md,
                           vertical: 10,
                         ),
                         child: Column(
@@ -989,7 +989,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   ),
                                   size: CategorySquircleSize.compact,
                                 ),
-                                const SizedBox(width: LeakGuardSpacing.sm),
+                                const SizedBox(width: CoinPouchSpacing.sm),
                                 Expanded(
                                   child: Text(
                                     l10n.settingsThemeLabel,
@@ -998,7 +998,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: LeakGuardSpacing.xs),
+                            const SizedBox(height: CoinPouchSpacing.xs),
                             SegmentedButton<ThemeMode>(
                               key: const ValueKey('settings_theme_selector'),
                               showSelectedIcon: false,
@@ -1025,7 +1025,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ],
                               selected: <ThemeMode>{prefs.themeMode},
                               onSelectionChanged: (selection) {
-                                LeakGuardHaptics.selection();
+                                CoinPouchHaptics.selection();
                                 ref
                                     .read(appPreferencesProvider.notifier)
                                     .setThemeMode(selection.first);
@@ -1039,7 +1039,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 ),
 
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
 
                 // Group 4: Security & Local Backup
                 _SectionTitle(title: l10n.settingsGroupSecurity),
@@ -1077,7 +1077,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 alignment: Alignment.centerLeft,
                                 child: Padding(
                                   padding: const EdgeInsets.only(
-                                    top: LeakGuardSpacing.xxs,
+                                    top: CoinPouchSpacing.xxs,
                                   ),
                                   child: StatusBadge(
                                     tone: StatusBadgeTone.success,
@@ -1149,7 +1149,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 ),
 
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
 
                 // Group 5: Reminders & About
                 _SectionTitle(title: l10n.settingsGroupSystem),
@@ -1161,7 +1161,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                       Padding(
-                        padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                        padding: const EdgeInsets.all(CoinPouchSpacing.md),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -1177,7 +1177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                         ),
                                   size: CategorySquircleSize.standard,
                                 ),
-                                const SizedBox(width: LeakGuardSpacing.sm),
+                                const SizedBox(width: CoinPouchSpacing.sm),
                                 Expanded(
                                   child: Text(
                                     l10n.settingsNotificationStatusLabel,
@@ -1186,8 +1186,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                                 AnimatedSwitcher(
                                   duration: fluidDuration,
-                                  switchInCurve: LeakGuardMotion.fluidSpring,
-                                  switchOutCurve: LeakGuardMotion.exitCurve,
+                                  switchInCurve: CoinPouchMotion.fluidSpring,
+                                  switchOutCurve: CoinPouchMotion.exitCurve,
                                   child: _checkingNotifications
                                       ? const SizedBox(
                                           key: ValueKey(
@@ -1218,15 +1218,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: LeakGuardSpacing.xs),
+                            const SizedBox(height: CoinPouchSpacing.xs),
                             Text(
                               l10n.permissionBannerBody,
                               style: theme.textTheme.bodySmall,
                             ),
-                            const SizedBox(height: LeakGuardSpacing.sm),
+                            const SizedBox(height: CoinPouchSpacing.sm),
                             Wrap(
-                              spacing: LeakGuardSpacing.xs,
-                              runSpacing: LeakGuardSpacing.xs,
+                              spacing: CoinPouchSpacing.xs,
+                              runSpacing: CoinPouchSpacing.xs,
                               children: [
                                 FilledButton.tonalIcon(
                                   key: const ValueKey('settings_request_notif_button'),
@@ -1248,16 +1248,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: LeakGuardSpacing.sm),
+                            const SizedBox(height: CoinPouchSpacing.sm),
                             Container(
-                              padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+                              padding: const EdgeInsets.all(CoinPouchSpacing.sm),
                               decoration: BoxDecoration(
                                 color: highContrast
                                     ? colorScheme.surfaceContainerLow
                                     : glassTokens.cardGlassFill.withValues(
                                         alpha: isDark ? 0.36 : 0.45,
                                       ),
-                                borderRadius: LeakGuardRadius.cardBorderRadius,
+                                borderRadius: CoinPouchRadius.cardBorderRadius,
                                 border: Border.all(
                                   color: highContrast
                                       ? colorScheme.outlineVariant
@@ -1274,7 +1274,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     l10n.permissionOemTipsTitle,
                                     style: theme.textTheme.labelLarge,
                                   ),
-                                  const SizedBox(height: LeakGuardSpacing.xxs),
+                                  const SizedBox(height: CoinPouchSpacing.xxs),
                                   Text(
                                     l10n.permissionOemTipsBody,
                                     style: theme.textTheme.bodySmall,
@@ -1287,7 +1287,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       const Divider(indent: 64),
                       Padding(
-                        padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                        padding: const EdgeInsets.all(CoinPouchSpacing.md),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1299,18 +1299,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   ),
                                   size: CategorySquircleSize.compact,
                                 ),
-                                const SizedBox(width: LeakGuardSpacing.xs),
+                                const SizedBox(width: CoinPouchSpacing.xs),
                                 StatusBadge.localOffline(l10n),
                               ],
                             ),
-                            const SizedBox(height: LeakGuardSpacing.sm),
+                            const SizedBox(height: CoinPouchSpacing.sm),
                             Text(
                               l10n.settingsPrivacyStatement,
                               style: theme.textTheme.bodyMedium,
                             ),
-                            const SizedBox(height: LeakGuardSpacing.sm),
+                            const SizedBox(height: CoinPouchSpacing.sm),
                             const Divider(),
-                            const SizedBox(height: LeakGuardSpacing.xs),
+                            const SizedBox(height: CoinPouchSpacing.xs),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -1319,7 +1319,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   style: theme.textTheme.bodyMedium,
                                 ),
                                 Text(
-                                  l10n.settingsVersionValue('3.2.2', '13'),
+                                  l10n.settingsVersionValue('1.0.0', '1'),
                                   key: const ValueKey('settings_version_value'),
                                   style: theme.textTheme.bodyMedium?.tabular,
                                 ),
@@ -1327,7 +1327,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             if (currentTotalBudget != null &&
                                 currentTotalBudget.excludeReimbursable) ...[
-                              const SizedBox(height: LeakGuardSpacing.xxs),
+                              const SizedBox(height: CoinPouchSpacing.xxs),
                               Text(
                                 '${l10n.budgetSettingTitle}: ${currentTotalBudget.budget.format(locale: localeStr)} · ${l10n.budgetExcludeReimbursable}',
                                 style: theme.textTheme.bodySmall?.tabular.copyWith(
@@ -1378,8 +1378,8 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(
-        left: LeakGuardSpacing.xxs,
-        bottom: LeakGuardSpacing.xs,
+        left: CoinPouchSpacing.xxs,
+        bottom: CoinPouchSpacing.xs,
       ),
       child: Text(
         title,
@@ -1464,7 +1464,7 @@ class _SetPinDialogState extends ConsumerState<_SetPinDialog> {
             l10n.settingsAppLockSub,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           TextField(
             key: const ValueKey('pin_input_field'),
             controller: _pinController,
@@ -1478,7 +1478,7 @@ class _SetPinDialogState extends ConsumerState<_SetPinDialog> {
               counterText: '',
             ),
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           TextField(
             key: const ValueKey('pin_confirm_field'),
             controller: _confirmController,
@@ -1564,12 +1564,12 @@ class _BackupExportDialogState extends ConsumerState<_BackupExportDialog> {
     try {
       final dirProvider = ref.read(backupExportDirectoryProvider);
       final baseDir = await dirProvider();
-      final backupDir = Directory(p.join(baseDir.path, 'leakguard_backups'));
+      final backupDir = Directory(p.join(baseDir.path, 'coinpouch_backups'));
       if (!backupDir.existsSync()) {
         backupDir.createSync(recursive: true);
       }
       final stamp = DateTime.now().toUtc().millisecondsSinceEpoch;
-      final outPath = p.join(backupDir.path, 'leakguard_backup_$stamp.lgbk');
+      final outPath = p.join(backupDir.path, 'coinpouch_backup_$stamp.lgbk');
 
       final res = await backupPort.exportEncryptedBackup(passphrase, outPath);
       if (mounted) {
@@ -1601,7 +1601,7 @@ class _BackupExportDialogState extends ConsumerState<_BackupExportDialog> {
             l10n.settingsBackupDescV5,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           if (_result != null) ...[
             StatusBadge(
               tone: StatusBadgeTone.success,
@@ -1627,7 +1627,7 @@ class _BackupExportDialogState extends ConsumerState<_BackupExportDialog> {
                 ),
               ),
             ),
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             TextField(
               key: const ValueKey('backup_export_confirm_field'),
               controller: _confirmController,
@@ -1728,7 +1728,7 @@ class _BackupRestoreDialogState extends ConsumerState<_BackupRestoreDialog> {
       if (mounted) {
         final messenger = ScaffoldMessenger.maybeOf(context);
         Navigator.of(context).pop();
-        showLeakGuardSnackBarWithMessenger(messenger, message: l10n.actionDone);
+        showCoinPouchSnackBarWithMessenger(messenger, message: l10n.actionDone);
       }
     } catch (error) {
       if (mounted) {
@@ -1753,7 +1753,7 @@ class _BackupRestoreDialogState extends ConsumerState<_BackupRestoreDialog> {
             l10n.settingsBackupRestoreSub,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           OutlinedButton.icon(
             key: const ValueKey('backup_restore_pick_file_button'),
             onPressed: _restoring ? null : _pickBackupFile,
@@ -1765,7 +1765,7 @@ class _BackupRestoreDialogState extends ConsumerState<_BackupRestoreDialog> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           TextField(
             key: const ValueKey('backup_restore_passphrase_field'),
             controller: _passphraseController,

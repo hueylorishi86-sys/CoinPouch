@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_tokens.dart';
-import '../../app/theme/leakguard_glass_tokens.dart';
-import '../../app/theme/leakguard_hero_tokens.dart';
+import '../../app/theme/coinpouch_glass_tokens.dart';
+import '../../app/theme/coinpouch_hero_tokens.dart';
 import 'liquid_glass_shader.dart';
 import 'motion_primitives.dart';
 
@@ -29,7 +29,7 @@ class ElevatedSurfaceCard extends StatelessWidget {
     this.margin = EdgeInsets.zero,
     this.onTap,
     this.onLongPress,
-    this.borderRadius = LeakGuardRadius.card,
+    this.borderRadius = CoinPouchRadius.card,
     this.backgroundColor,
     this.borderColor,
     this.borderWidth = 1,
@@ -147,7 +147,7 @@ class ElevatedSurfaceCard extends StatelessWidget {
     if (interactive) {
       content = ConstrainedBox(
         constraints: const BoxConstraints(
-          minHeight: LeakGuardSpacing.minTouchTarget,
+          minHeight: CoinPouchSpacing.minTouchTarget,
         ),
         child: content,
       );

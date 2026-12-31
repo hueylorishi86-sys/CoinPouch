@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -24,13 +24,13 @@ Future<SettlementRecord?> showQuickSettlementSheet(
   SettlementRecord? editing,
   SettlementKind initialKind = SettlementKind.reimburse,
 }) {
-  final enterDuration = LeakGuardMotion.resolveDuration(
+  final enterDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetEnter,
+    CoinPouchMotion.sheetEnter,
   );
-  final exitDuration = LeakGuardMotion.resolveDuration(
+  final exitDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetExit,
+    CoinPouchMotion.sheetExit,
   );
   return showModalBottomSheet<SettlementRecord>(
     context: context,
@@ -42,7 +42,7 @@ Future<SettlementRecord?> showQuickSettlementSheet(
     sheetAnimationStyle: AnimationStyle(
       duration: enterDuration,
       reverseDuration: exitDuration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
     ),
     builder: (sheetContext) {
       return QuickSettlementSheet(
@@ -138,7 +138,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
       lastDate: DateTime(2100),
     );
     if (picked != null && mounted) {
-      unawaited(LeakGuardHaptics.selection());
+      unawaited(CoinPouchHaptics.selection());
       setState(() {
         _occurredAtUtc = toUtcCalendarDate(
           DateTime.utc(picked.year, picked.month, picked.day),
@@ -170,7 +170,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
     }
 
     if (amountErr != null || titleErr != null) {
-      unawaited(LeakGuardHaptics.error());
+      unawaited(CoinPouchHaptics.error());
       setState(() {
         _amountError = amountErr;
         _titleError = titleErr;
@@ -215,7 +215,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
         );
       }
 
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       if (!mounted) {
         return;
       }
@@ -225,7 +225,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
         return;
       }
       setState(() => _saving = false);
-      showLeakGuardSnackBar(context, message: l10n.errorUnexpected);
+      showCoinPouchSnackBar(context, message: l10n.errorUnexpected);
     }
   }
 
@@ -261,14 +261,14 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
           currencyInfo.minorUnits > 0 ? RegExp(r'[\d.,]') : RegExp(r'[\d,]'),
         ),
       ],
-      style: LeakGuardTypography.ledgerMoney(
+      style: CoinPouchTypography.ledgerMoney(
         context,
         color: colorScheme.onSurface,
       ).copyWith(fontSize: 22),
       decoration: InputDecoration(
         labelText: l10n.settlementAmountLabel,
         prefixText: '${currencyInfo.symbol} ',
-        prefixStyle: LeakGuardTypography.ledgerMoney(
+        prefixStyle: CoinPouchTypography.ledgerMoney(
           context,
           color: accentColor,
         ).copyWith(fontSize: 20),
@@ -286,7 +286,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
       tooltip: l10n.claimBaseCurrencyLabel,
       initialValue: _currency,
       onSelected: (selectedCode) {
-        LeakGuardHaptics.selection();
+        CoinPouchHaptics.selection();
         setState(() {
           _currency = selectedCode;
           _amountError = null;
@@ -304,16 +304,16 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
       ],
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          minHeight: LeakGuardSpacing.minTouchTarget,
+          minHeight: CoinPouchSpacing.minTouchTarget,
         ),
         child: Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: LeakGuardSpacing.sm,
-            vertical: LeakGuardSpacing.xs,
+            horizontal: CoinPouchSpacing.sm,
+            vertical: CoinPouchSpacing.xs,
           ),
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerLow,
-            borderRadius: LeakGuardRadius.cardBorderRadius,
+            borderRadius: CoinPouchRadius.cardBorderRadius,
             border: Border.all(
               color: accentColor.withValues(alpha: 0.4),
             ),
@@ -343,20 +343,20 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
     return GlassSurface(
       key: const ValueKey('quick_settlement_glass_sheet'),
       variant: GlassSurfaceVariant.sheet,
-      borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+      borderRadius: CoinPouchRadius.sheetTopBorderRadius,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.xs,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.xs,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
           ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+                maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -366,12 +366,12 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                     child: Container(
                       width: 36,
                       height: 4,
-                      margin: const EdgeInsets.only(bottom: LeakGuardSpacing.xs),
+                      margin: const EdgeInsets.only(bottom: CoinPouchSpacing.xs),
                       decoration: BoxDecoration(
                         color: colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.35,
                         ),
-                        borderRadius: LeakGuardRadius.pillBorderRadius,
+                        borderRadius: CoinPouchRadius.pillBorderRadius,
                       ),
                     ),
                   ),
@@ -396,7 +396,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   AnimatedPillToggle<SettlementKind>(
                     key: const ValueKey('settlement_kind_toggle'),
                     selected: _kind,
@@ -424,10 +424,10 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                     ],
                     onChanged: (next) => setState(() => _kind = next),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
                   if (isLargeText) ...[
                     amountField,
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: currencySelector,
@@ -437,14 +437,14 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: amountField),
-                        const SizedBox(width: LeakGuardSpacing.xs),
+                        const SizedBox(width: CoinPouchSpacing.xs),
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: currencySelector,
                         ),
                       ],
                     ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
                   TextField(
                     key: const ValueKey('settlement_title_field'),
                     controller: _titleController,
@@ -463,7 +463,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                       }
                     },
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
                   TextField(
                     key: const ValueKey('settlement_counterparty_field'),
                     controller: _counterpartyController,
@@ -477,10 +477,10 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                       prefixIcon: const Icon(Icons.person_outline_rounded),
                     ),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
                   Wrap(
-                    spacing: LeakGuardSpacing.xs,
-                    runSpacing: LeakGuardSpacing.xs,
+                    spacing: CoinPouchSpacing.xs,
+                    runSpacing: CoinPouchSpacing.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       ActionChip(
@@ -505,7 +505,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
                   TextField(
                     key: const ValueKey('settlement_notes_field'),
                     controller: _notesController,
@@ -519,7 +519,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                     ),
                   ),
                   if (_isEditing) ...[
-                    const SizedBox(height: LeakGuardSpacing.md),
+                    const SizedBox(height: CoinPouchSpacing.md),
                     OutlinedButton.icon(
                       key: const ValueKey(
                         'settlement_open_payment_sheet_button',
@@ -553,7 +553,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
                   FilledButton.icon(
                     key: const ValueKey('settlement_save_button'),
                     onPressed: _saving ? null : _save,

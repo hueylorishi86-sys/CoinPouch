@@ -1,8 +1,8 @@
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _wrapTestApp({
@@ -17,7 +17,7 @@ Widget _wrapTestApp({
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    theme: theme ?? LeakGuardTheme.light,
+    theme: theme ?? CoinPouchTheme.light,
     home: MediaQuery(
       data: MediaQueryData(
         size: Size(width, height),
@@ -38,8 +38,8 @@ Widget _wrapTestApp({
 
 void main() {
   group('Theme v2 extensions & bilingual l10n', () {
-    test('registers LeakGuardHeroTokens and all 29 LeakGuardCategoryColors in Light & Dark', () {
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+    test('registers CoinPouchHeroTokens and all 29 CoinPouchCategoryColors in Light & Dark', () {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         final isDark = theme.brightness == Brightness.dark;
         expect(
           theme.colorScheme.surface,
@@ -50,19 +50,19 @@ void main() {
           isDark ? const Color(0xFF141E33) : const Color(0xFFE6ECF5),
         );
 
-        final hero = theme.extension<LeakGuardHeroTokens>();
+        final hero = theme.extension<CoinPouchHeroTokens>();
         expect(hero, isNotNull);
         expect(hero!.cashflowGradientColors.length, 3);
         expect(hero.subscriptionGradientColors.length, 3);
         expect(hero.cardShadows, isNotEmpty);
         expect(hero.heroShadows, isNotEmpty);
 
-        final categories = theme.extension<LeakGuardCategoryColors>();
+        final categories = theme.extension<CoinPouchCategoryColors>();
         expect(categories, isNotNull);
-        expect(LeakGuardCategoryColors.allCategoryKeys.length, 29);
+        expect(CoinPouchCategoryColors.allCategoryKeys.length, 29);
         expect(categories!.asCanonicalMap.length, 29);
 
-        for (final key in LeakGuardCategoryColors.allCategoryKeys) {
+        for (final key in CoinPouchCategoryColors.allCategoryKeys) {
           final token = categories.forDbValue(key);
           expect(token.background, isNot(equals(token.foreground)));
           expect(token.icon, isA<IconData>());
@@ -98,14 +98,14 @@ void main() {
         ]) {
           final token = categories.forDbValue(alias);
           expect(token.icon, isA<IconData>());
-          expect(LeakGuardCategoryColors.iconForDbValue(alias), isA<IconData>());
+          expect(CoinPouchCategoryColors.iconForDbValue(alias), isA<IconData>());
         }
       }
 
       // Verify ThemeExtension lerp transitions smoothly between Light & Dark.
-      final midHero = LeakGuardHeroTokens.light.lerp(LeakGuardHeroTokens.dark, 0.5);
+      final midHero = CoinPouchHeroTokens.light.lerp(CoinPouchHeroTokens.dark, 0.5);
       expect(midHero.cashflowGradientColors.length, 3);
-      final midCats = LeakGuardCategoryColors.light.lerp(LeakGuardCategoryColors.dark, 0.5);
+      final midCats = CoinPouchCategoryColors.light.lerp(CoinPouchCategoryColors.dark, 0.5);
       expect(midCats.food.icon, Icons.restaurant_rounded);
     });
 
@@ -155,7 +155,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       var cardTapped = false;
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         cardTapped = false;
         await tester.pumpWidget(
           _wrapTestApp(
@@ -205,7 +205,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       var pillTapped = false;
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         await tester.pumpWidget(
           _wrapTestApp(
             theme: theme,
@@ -279,7 +279,7 @@ void main() {
     testWidgets('renders CategorySquircle across sizes, selection states, and keys', (
       tester,
     ) async {
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         await tester.pumpWidget(
           _wrapTestApp(
             theme: theme,
@@ -354,7 +354,7 @@ void main() {
       expect(formatBasisPointsPercent(10000), '100.0%');
       expect(formatBasisPointsPercent(335), '3.4%');
 
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         final catColors = theme.categoryColors;
         String? lastSelected;
         final slices = <DonutSliceData>[
@@ -480,7 +480,7 @@ void main() {
         );
       });
 
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         int? selectedIdx;
         await tester.pumpWidget(
           _wrapTestApp(
@@ -541,7 +541,7 @@ void main() {
         ),
       ];
 
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         await tester.pumpWidget(
           _wrapTestApp(
             theme: theme,
@@ -598,7 +598,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final catColors = LeakGuardTheme.dark.categoryColors;
+      final catColors = CoinPouchTheme.dark.categoryColors;
       final slices = <DonutSliceData>[
         DonutSliceData(
           key: 'food',
@@ -631,7 +631,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: LeakGuardTheme.dark,
+          theme: CoinPouchTheme.dark,
           home: MediaQuery(
             data: const MediaQueryData(
               size: Size(360, 1000),

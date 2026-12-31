@@ -1,11 +1,11 @@
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/ledger/domain/radar_calendar_service.dart';
+import 'package:coinpouch/features/ledger/presentation/radar_calendar_view.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/ledger/domain/radar_calendar_service.dart';
-import 'package:leakguard/features/ledger/presentation/radar_calendar_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 RadarCalendarMonth _buildSampleMonth() {
@@ -189,7 +189,7 @@ Widget _wrapCalendarApp({
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    theme: theme ?? LeakGuardTheme.light,
+    theme: theme ?? CoinPouchTheme.light,
     builder: (context, home) {
       final base = MediaQuery.of(context);
       return MediaQuery(
@@ -347,7 +347,7 @@ void main() {
       (tester) async {
         final month = _buildSampleMonth();
 
-        for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+        for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
           tester.view.physicalSize = const Size(360, 800);
           tester.view.devicePixelRatio = 1.0;
           addTearDown(tester.view.reset);

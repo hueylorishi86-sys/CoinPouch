@@ -1,11 +1,21 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+
 android {
-    namespace = "com.leakguard.leakguard"
+    namespace = "com.hueylorishi.coinpouch"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -16,12 +26,23 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.leakguard.app"
+        applicationId = "com.hueylorishi.coinpouch"
         minSdk = 24
         targetSdk = 35
         multiDexEnabled = true
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     androidResources {
@@ -30,8 +51,18 @@ android {
 
     buildTypes {
         release {
-            // Signing with the debug keys for Phase 1 local testing; replace with release keystore before store distribution.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else if (project.hasProperty("requireReleaseSigning")) {
+                throw GradleException(
+                    "Release signing requested (-PrequireReleaseSigning) but android/key.properties was not found.",
+                )
+            } else {
+                logger.warn(
+                    "WARNING: android/key.properties not found; falling back to debug signing for release build.",
+                )
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

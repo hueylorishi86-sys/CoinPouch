@@ -1,12 +1,12 @@
+import 'package:coinpouch/app/l10n/l10n_extensions.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/security/app_lock_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:leakguard/app/l10n/l10n_extensions.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/security/app_lock_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'settings_providers.dart';
 
-/// Root privacy gate wrapping the app shell (`LeakGuardApp`) when biometric /
+/// Root privacy gate wrapping the app shell (`CoinPouchApp`) when biometric /
 /// 6-digit PIN App Lock is enabled.
 ///
 /// Keeps [child] permanently mounted inside a [Stack] so locking and unlocking
@@ -39,6 +39,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   String _enteredPin = '';
   bool _authenticating = false;
   bool _pinError = false;
+  Duration? _lockoutRemaining;
   bool _autoBiometricAttempted = false;
   DateTime? _pausedAt;
   int _pausedSuppressionEpoch = 0;
@@ -97,6 +98,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
             setState(() {
               _enteredPin = '';
               _pinError = false;
+              _lockoutRemaining = null;
               _autoBiometricAttempted = false;
             });
           }
@@ -126,7 +128,10 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     if (!mounted) return;
     setState(() {
       _authenticating = false;
-      if (result.status == AppLockAuthStatus.failed) {
+      if (result.isAuthenticated) {
+        _pinError = false;
+        _lockoutRemaining = null;
+      } else if (result.status == AppLockAuthStatus.failed) {
         _pinError = true;
       }
     });
@@ -138,6 +143,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     setState(() {
       _enteredPin = nextPin;
       _pinError = false;
+      _lockoutRemaining = null;
     });
 
     if (nextPin.length == 6) {
@@ -163,12 +169,18 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     if (!mounted) return;
     setState(() {
       _authenticating = false;
-      if (!result.isAuthenticated) {
+      if (result.status == AppLockAuthStatus.lockedOut) {
         _enteredPin = '';
         _pinError = true;
+        _lockoutRemaining = result.lockoutRemaining ?? const Duration(seconds: 30);
+      } else if (!result.isAuthenticated) {
+        _enteredPin = '';
+        _pinError = true;
+        _lockoutRemaining = null;
       } else {
         _enteredPin = '';
         _pinError = false;
+        _lockoutRemaining = null;
       }
     });
   }
@@ -225,7 +237,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(LeakGuardSpacing.xl),
+              padding: const EdgeInsets.all(CoinPouchSpacing.xl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -235,28 +247,28 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                     decoration: BoxDecoration(
                       color: colorScheme.primaryContainer,
                       borderRadius: const BorderRadius.all(
-                        Radius.circular(LeakGuardRadius.lg),
+                        Radius.circular(CoinPouchRadius.lg),
                       ),
                     ),
                     child: Icon(
                       Icons.lock_outline_rounded,
-                      size: LeakGuardIconSize.lg,
+                      size: CoinPouchIconSize.lg,
                       color: colorScheme.onPrimaryContainer,
                     ),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
                   Text(
                     l10n.appTitle,
                     style: textTheme.headlineSmall,
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   Text(
                     l10n.settingsAppLockSub,
                     style: textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xl),
+                  const SizedBox(height: CoinPouchSpacing.xl),
 
                   if (lockState.hasPin) ...[
                     // 6-digit PIN dots indicator
@@ -270,9 +282,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                               ? colorScheme.error
                               : (filled ? colorScheme.primary : colorScheme.outline);
                           return AnimatedContainer(
-                            duration: LeakGuardMotion.resolveDuration(
+                            duration: CoinPouchMotion.resolveDuration(
                               context,
-                              LeakGuardMotion.stateChange,
+                              CoinPouchMotion.stateChange,
                             ),
                             margin: const EdgeInsets.symmetric(horizontal: 8),
                             width: 16,
@@ -286,10 +298,19 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                         }),
                       ),
                     ),
-                    const SizedBox(height: LeakGuardSpacing.sm),
-                    SizedBox(
-                      height: 22,
-                      child: _pinError
+                    const SizedBox(height: CoinPouchSpacing.sm),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 22),
+                      child: _lockoutRemaining != null
+                          ? Text(
+                              _formatLockoutMessage(context, _lockoutRemaining!),
+                              key: const ValueKey('app_lock_lockout_message'),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.error,
+                              ),
+                              textAlign: TextAlign.center,
+                            )
+                          : _pinError
                           ? Text(
                               l10n.errorUnexpected,
                               key: const ValueKey('app_lock_pin_error'),
@@ -300,15 +321,15 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                             )
                           : null,
                     ),
-                    const SizedBox(height: LeakGuardSpacing.md),
+                    const SizedBox(height: CoinPouchSpacing.md),
 
                     // Tactile 3x4 PIN numeric keypad (all buttons >= 56x56dp)
                     _buildKeypadRow(context, const ['1', '2', '3']),
-                    const SizedBox(height: LeakGuardSpacing.sm),
+                    const SizedBox(height: CoinPouchSpacing.sm),
                     _buildKeypadRow(context, const ['4', '5', '6']),
-                    const SizedBox(height: LeakGuardSpacing.sm),
+                    const SizedBox(height: CoinPouchSpacing.sm),
                     _buildKeypadRow(context, const ['7', '8', '9']),
-                    const SizedBox(height: LeakGuardSpacing.sm),
+                    const SizedBox(height: CoinPouchSpacing.sm),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -326,9 +347,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                                 )
                               : const SizedBox.shrink(),
                         ),
-                        const SizedBox(width: LeakGuardSpacing.md),
+                        const SizedBox(width: CoinPouchSpacing.md),
                         _buildDigitButton(context, '0'),
-                        const SizedBox(width: LeakGuardSpacing.md),
+                        const SizedBox(width: CoinPouchSpacing.md),
                         SizedBox(
                           width: 72,
                           height: 56,
@@ -362,14 +383,24 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     );
   }
 
+  String _formatLockoutMessage(BuildContext context, Duration remaining) {
+    final l10n = context.l10n;
+    final totalSeconds = (remaining.inMilliseconds / 1000).ceil().clamp(1, 36000);
+    if (totalSeconds >= 60) {
+      final minutes = (totalSeconds / 60).ceil();
+      return l10n.appLockLockedOutMinutes(minutes);
+    }
+    return l10n.appLockLockedOutSeconds(totalSeconds);
+  }
+
   Widget _buildKeypadRow(BuildContext context, List<String> digits) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _buildDigitButton(context, digits[0]),
-        const SizedBox(width: LeakGuardSpacing.md),
+        const SizedBox(width: CoinPouchSpacing.md),
         _buildDigitButton(context, digits[1]),
-        const SizedBox(width: LeakGuardSpacing.md),
+        const SizedBox(width: CoinPouchSpacing.md),
         _buildDigitButton(context, digits[2]),
       ],
     );
@@ -385,7 +416,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
         style: OutlinedButton.styleFrom(
           padding: EdgeInsets.zero,
           shape: const RoundedRectangleBorder(
-            borderRadius: LeakGuardRadius.cardBorderRadius,
+            borderRadius: CoinPouchRadius.cardBorderRadius,
           ),
         ),
         child: Text(

@@ -4,7 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// Persistence contract for tracking whether the user has completed the
-/// first-launch LeakGuard onboarding tutorial.
+/// first-launch CoinPouch onboarding tutorial.
 abstract interface class OnboardingStorage {
   Future<bool> isCompleted();
 

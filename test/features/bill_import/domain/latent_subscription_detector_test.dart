@@ -1,7 +1,7 @@
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/bill_import/domain/latent_subscription_detector.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/bill_import/domain/latent_subscription_detector.dart';
 
 void main() {
   const detector = DefaultLatentSubscriptionDetector();

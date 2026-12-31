@@ -12,7 +12,7 @@ abstract final class BillTestFixtures {
   /// neutral transfers, full refunds, standalone refund row, and partial refund).
   static Uint8List wechatCsvUtf8BomBytes() {
     const content = '''微信支付账单明细,,,,,,,,
-微信昵称：[LeakGuard测试用户],,,,,,,,
+微信昵称：[CoinPouch测试用户],,,,,,,,
 起始时间：[2026-12-01 00:00:00] 终止时间：[2026-12-31 23:59:59],,,,,,,,
 导出类型：[全部],,,,,,,,
 导出时间：[2026-12-31 23:59:59],,,,,,,,
@@ -51,7 +51,7 @@ abstract final class BillTestFixtures {
 
     final preamble = <String>[
       '微信支付账单明细',
-      '微信昵称：[LeakGuard测试用户]',
+      '微信昵称：[CoinPouch测试用户]',
       '起始时间：[2026-12-01 00:00:00] 终止时间：[2026-12-31 23:59:59]',
       '导出类型：[全部]',
       '导出时间：[2026-12-31 23:59:59]',

@@ -1,13 +1,13 @@
 export 'brand_app_bar.dart';
 export 'category_donut_chart.dart';
 export 'category_squircle.dart';
+export 'coinpouch_snackbar.dart';
 export 'daily_spending_bar_chart.dart';
 export 'dynamic_glass_backdrop.dart';
 export 'elevated_surface_card.dart';
 export 'empty_state_card.dart';
 export 'glass_surface.dart';
 export 'gradient_hero_card.dart';
-export 'leakguard_snackbar.dart';
 export 'liquid_glass_shader.dart';
 export 'metric_hero_card.dart';
 export 'money_text.dart';

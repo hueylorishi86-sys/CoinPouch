@@ -1,7 +1,7 @@
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/ledger/domain/ledger_analytics_service.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/ledger/domain/ledger_analytics_service.dart';
 
 LedgerTransaction _tx({
   required String id,

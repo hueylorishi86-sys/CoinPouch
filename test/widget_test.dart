@@ -1,47 +1,47 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:coinpouch/app/app.dart';
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/platform/share_intent_channel.dart';
+import 'package:coinpouch/app/providers/app_preferences_provider.dart';
+import 'package:coinpouch/app/router/app_router.dart';
+import 'package:coinpouch/app/router/workspace_hub_screen.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/security/app_lock_service.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/data/claims_providers.dart';
+import 'package:coinpouch/features/claims/data/claims_repository_impl.dart';
+import 'package:coinpouch/features/claims/domain/ocr_engine_port.dart';
+import 'package:coinpouch/features/claims/domain/receipt_parser.dart';
+import 'package:coinpouch/features/claims/presentation/claims_ui_helpers.dart';
+import 'package:coinpouch/features/dashboard/dashboard.dart';
+import 'package:coinpouch/features/ledger/data/drift_ledger_repository.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/domain/ledger_repository.dart';
+import 'package:coinpouch/features/ledger/domain/ledger_subscription_bridge.dart';
+import 'package:coinpouch/features/ledger/presentation/presentation.dart';
+import 'package:coinpouch/features/onboarding/onboarding.dart';
+import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
+import 'package:coinpouch/features/settings/presentation/work_mode_provider.dart';
+import 'package:coinpouch/features/subscriptions/data/drift_subscription_repository.dart';
+import 'package:coinpouch/features/subscriptions/domain/subscription_repository.dart';
+import 'package:coinpouch/features/subscriptions/presentation/subscription_form_screen.dart';
+import 'package:coinpouch/features/subscriptions/presentation/subscription_ui_helpers.dart';
+import 'package:coinpouch/main.dart' show buildCoinPouchProviderOverrides;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/app.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/platform/share_intent_channel.dart';
-import 'package:leakguard/app/providers/app_preferences_provider.dart';
-import 'package:leakguard/app/router/app_router.dart';
-import 'package:leakguard/app/router/workspace_hub_screen.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/security/app_lock_service.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/data/claims_providers.dart';
-import 'package:leakguard/features/claims/data/claims_repository_impl.dart';
-import 'package:leakguard/features/claims/domain/ocr_engine_port.dart';
-import 'package:leakguard/features/claims/domain/receipt_parser.dart';
-import 'package:leakguard/features/claims/presentation/claims_ui_helpers.dart';
-import 'package:leakguard/features/dashboard/dashboard.dart';
-import 'package:leakguard/features/ledger/data/drift_ledger_repository.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/ledger/domain/ledger_repository.dart';
-import 'package:leakguard/features/ledger/domain/ledger_subscription_bridge.dart';
-import 'package:leakguard/features/ledger/presentation/presentation.dart';
-import 'package:leakguard/features/onboarding/onboarding.dart';
-import 'package:leakguard/features/settings/presentation/settings_providers.dart';
-import 'package:leakguard/features/settings/presentation/work_mode_provider.dart';
-import 'package:leakguard/features/subscriptions/data/drift_subscription_repository.dart';
-import 'package:leakguard/features/subscriptions/domain/subscription_repository.dart';
-import 'package:leakguard/features/subscriptions/presentation/subscription_form_screen.dart';
-import 'package:leakguard/features/subscriptions/presentation/subscription_ui_helpers.dart';
-import 'package:leakguard/main.dart' show buildLeakGuardProviderOverrides;
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 void main() {
-  group('LeakGuard integrated app smoke tests', () {
+  group('CoinPouch integrated app smoke tests', () {
     testWidgets('boots integrated app shell and navigates all 4 V2 tabs (EN)', (
       tester,
     ) async {
@@ -57,7 +57,7 @@ void main() {
         ProviderScope(
           retry: (_, _) => null,
           overrides: overrides,
-          child: const LeakGuardApp(),
+          child: const CoinPouchApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -198,7 +198,7 @@ void main() {
         ProviderScope(
           retry: (_, _) => null,
           overrides: overrides,
-          child: const LeakGuardApp(),
+          child: const CoinPouchApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -273,7 +273,7 @@ void main() {
         ProviderScope(
           retry: (_, _) => null,
           overrides: overrides,
-          child: const LeakGuardApp(),
+          child: const CoinPouchApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -287,13 +287,13 @@ void main() {
       expect(lightTheme.colorScheme.primary, const Color(0xFF1E40AF));
       expect(lightTheme.colorScheme.surface, const Color(0xFFF4F7FB));
       expect(lightTheme.colorScheme.surfaceTint, Colors.transparent);
-      final lightSemantic = lightTheme.extension<LeakGuardSemanticColors>();
+      final lightSemantic = lightTheme.extension<CoinPouchSemanticColors>();
       expect(lightSemantic, isNotNull);
       expect(lightSemantic!.ocrLowConfidenceBorder, const Color(0xFFD97706));
-      expect(lightTheme.extension<LeakGuardHeroTokens>(), isNotNull);
-      expect(lightTheme.extension<LeakGuardCategoryColors>(), isNotNull);
+      expect(lightTheme.extension<CoinPouchHeroTokens>(), isNotNull);
+      expect(lightTheme.extension<CoinPouchCategoryColors>(), isNotNull);
 
-      final moneyStyle = LeakGuardTypography.kpiMoney(lightContext);
+      final moneyStyle = CoinPouchTypography.kpiMoney(lightContext);
       expect(moneyStyle.fontFeatures, contains(const FontFeature.tabularFigures()));
 
       // Live-switch ThemeMode to Dark via appThemeModeProvider
@@ -308,11 +308,11 @@ void main() {
       expect(darkTheme.colorScheme.surface, const Color(0xFF0B1220));
       expect(darkTheme.colorScheme.surfaceContainer, const Color(0xFF141E33));
       expect(darkTheme.colorScheme.surfaceTint, Colors.transparent);
-      final darkSemantic = darkTheme.extension<LeakGuardSemanticColors>();
+      final darkSemantic = darkTheme.extension<CoinPouchSemanticColors>();
       expect(darkSemantic, isNotNull);
       expect(darkSemantic!.ocrLowConfidenceFill, const Color(0xFF2E1F05));
-      expect(darkTheme.extension<LeakGuardHeroTokens>(), isNotNull);
-      expect(darkTheme.extension<LeakGuardCategoryColors>(), isNotNull);
+      expect(darkTheme.extension<CoinPouchHeroTokens>(), isNotNull);
+      expect(darkTheme.extension<CoinPouchCategoryColors>(), isNotNull);
 
       await _disposeAppAndDatabase(tester, db);
     });
@@ -339,7 +339,7 @@ void main() {
         ProviderScope(
           retry: (_, _) => null,
           overrides: overrides,
-          child: const LeakGuardApp(),
+          child: const CoinPouchApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -411,7 +411,7 @@ void main() {
           ProviderScope(
             retry: (_, _) => null,
             overrides: overrides,
-            child: const LeakGuardApp(),
+            child: const CoinPouchApp(),
           ),
         );
         await tester.pumpAndSettle();
@@ -555,7 +555,7 @@ void main() {
           ProviderScope(
             retry: (_, _) => null,
             overrides: overrides,
-            child: const LeakGuardApp(),
+            child: const CoinPouchApp(),
           ),
         );
         await tester.pumpAndSettle();
@@ -627,7 +627,7 @@ void main() {
           ProviderScope(
             retry: (_, _) => null,
             overrides: overrides,
-            child: const LeakGuardApp(),
+            child: const CoinPouchApp(),
           ),
         );
         await tester.pumpAndSettle();
@@ -658,10 +658,10 @@ void main() {
       },
     );
 
-    test('buildLeakGuardProviderOverrides unifies base currency across Dashboard, Ledger, and Subscriptions', () async {
+    test('buildCoinPouchProviderOverrides unifies base currency across Dashboard, Ledger, and Subscriptions', () async {
       final db = AppDatabase.inMemory();
       final container = ProviderContainer(
-        overrides: buildLeakGuardProviderOverrides(database: db),
+        overrides: buildCoinPouchProviderOverrides(database: db),
       );
       addTearDown(() async {
         container.dispose();
@@ -705,7 +705,7 @@ void main() {
             build: (_) => pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text('报账卫士 LeakGuard — 12月上海出差报销包'),
+                pw.Text('报账卫士 CoinPouch — 12月上海出差报销包'),
                 pw.Text('滴滴出行科技有限公司 · 餐饮/交通 · ¥1,280.50 / \$20.00'),
               ],
             ),
@@ -739,7 +739,7 @@ void main() {
           ProviderScope(
             retry: (_, _) => null,
             overrides: overrides,
-            child: const LeakGuardApp(),
+            child: const CoinPouchApp(),
           ),
         );
         await tester.pumpAndSettle();
@@ -807,7 +807,7 @@ void main() {
           ProviderScope(
             retry: (_, _) => null,
             overrides: overrides,
-            child: const LeakGuardApp(),
+            child: const CoinPouchApp(),
           ),
         );
         await tester.pumpAndSettle();
@@ -951,6 +951,9 @@ class _FakeAttachmentVault implements AttachmentVaultPort {
 
   @override
   Future<String> resolveAbsolutePath(String localRelPath) async => localRelPath;
+
+  @override
+  Future<Uint8List> readDecryptedBytes(String localRelPath) async => Uint8List(0);
 }
 
 class _FakeNotificationScheduler implements NotificationSchedulerPort {

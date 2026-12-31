@@ -1,9 +1,9 @@
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _wrapApp({
@@ -20,7 +20,7 @@ Widget _wrapApp({
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    theme: theme ?? LeakGuardTheme.light,
+    theme: theme ?? CoinPouchTheme.light,
     builder: (context, home) {
       final base = MediaQuery.of(context);
       return MediaQuery(
@@ -44,8 +44,8 @@ Widget _wrapApp({
 
 void main() {
   group('V3 Theme, Offline Fonts, Glass Tokens & Haptics', () {
-    test('wires LeakGuardNum + LeakGuardSans fallback across TextTheme and registers LeakGuardGlassTokens', () {
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+    test('wires CoinPouchNum + CoinPouchSans fallback across TextTheme and registers CoinPouchGlassTokens', () {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         final textTheme = theme.textTheme;
         final styles = <TextStyle?>[
           textTheme.displaySmall,
@@ -63,9 +63,9 @@ void main() {
         ];
         for (final style in styles) {
           expect(style, isNotNull);
-          expect(style!.fontFamily, LeakGuardTypography.primaryFontFamily);
+          expect(style!.fontFamily, CoinPouchTypography.primaryFontFamily);
           expect(style.fontFamilyFallback, isNotNull);
-          expect(style.fontFamilyFallback!.first, 'LeakGuardSans');
+          expect(style.fontFamilyFallback!.first, 'CoinPouchSans');
         }
 
         // No permanent AppBar bottom hairline at scroll offset 0.
@@ -73,8 +73,8 @@ void main() {
         expect(theme.appBarTheme.elevation, 0);
         expect(theme.appBarTheme.scrolledUnderElevation, greaterThan(0));
 
-        // LeakGuardGlassTokens extension is registered with Impeller-safe sigmas.
-        final glass = theme.extension<LeakGuardGlassTokens>();
+        // CoinPouchGlassTokens extension is registered with Impeller-safe sigmas.
+        final glass = theme.extension<CoinPouchGlassTokens>();
         expect(glass, isNotNull);
         expect(glass!.navBarBlurSigma, 18.0);
         expect(glass.sheetBlurSigma, 16.0);
@@ -85,21 +85,21 @@ void main() {
       }
 
       // CopyWith and lerp transition cleanly between Light and Dark glass tokens.
-      final copied = LeakGuardGlassTokens.light.copyWith(navBarBlurSigma: 15.0);
+      final copied = CoinPouchGlassTokens.light.copyWith(navBarBlurSigma: 15.0);
       expect(copied.navBarBlurSigma, 15.0);
-      final lerped = LeakGuardGlassTokens.light.lerp(LeakGuardGlassTokens.dark, 0.5);
+      final lerped = CoinPouchGlassTokens.light.lerp(CoinPouchGlassTokens.dark, 0.5);
       expect(lerped.navBarBlurSigma, 18.0);
       expect(lerped.sheetBlurSigma, 16.0);
 
       // Motion durations strictly bounded <= 450ms.
-      expect(LeakGuardMotion.counterRoll.inMilliseconds, lessThanOrEqualTo(450));
-      expect(LeakGuardMotion.sheetEnter.inMilliseconds, lessThanOrEqualTo(450));
-      expect(LeakGuardMotion.sheetExit.inMilliseconds, lessThanOrEqualTo(450));
-      expect(LeakGuardMotion.celebrationBurst.inMilliseconds, lessThanOrEqualTo(450));
-      expect(LeakGuardMotion.maxOneShot.inMilliseconds, 450);
+      expect(CoinPouchMotion.counterRoll.inMilliseconds, lessThanOrEqualTo(450));
+      expect(CoinPouchMotion.sheetEnter.inMilliseconds, lessThanOrEqualTo(450));
+      expect(CoinPouchMotion.sheetExit.inMilliseconds, lessThanOrEqualTo(450));
+      expect(CoinPouchMotion.celebrationBurst.inMilliseconds, lessThanOrEqualTo(450));
+      expect(CoinPouchMotion.maxOneShot.inMilliseconds, 450);
     });
 
-    testWidgets('LeakGuardHaptics gates all slots and never uses heavyImpact for errors', (
+    testWidgets('CoinPouchHaptics gates all slots and never uses heavyImpact for errors', (
       tester,
     ) async {
       final calls = <Object?>[];
@@ -111,17 +111,17 @@ void main() {
         return null;
       });
       addTearDown(() {
-        LeakGuardHaptics.enabled = true;
+        CoinPouchHaptics.enabled = true;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(SystemChannels.platform, null);
       });
 
-      LeakGuardHaptics.enabled = true;
-      await LeakGuardHaptics.selection();
-      await LeakGuardHaptics.lightTap();
-      await LeakGuardHaptics.confirm();
-      await LeakGuardHaptics.error();
-      await LeakGuardHaptics.heavy();
+      CoinPouchHaptics.enabled = true;
+      await CoinPouchHaptics.selection();
+      await CoinPouchHaptics.lightTap();
+      await CoinPouchHaptics.confirm();
+      await CoinPouchHaptics.error();
+      await CoinPouchHaptics.heavy();
 
       expect(calls, <Object?>[
         'HapticFeedbackType.selectionClick',
@@ -133,15 +133,15 @@ void main() {
 
       // Central toggle disables all haptics immediately.
       calls.clear();
-      LeakGuardHaptics.enabled = false;
-      await LeakGuardHaptics.selection();
-      await LeakGuardHaptics.confirm();
-      await LeakGuardHaptics.error();
-      await LeakGuardHaptics.trigger(LeakGuardHapticSlot.heavy);
+      CoinPouchHaptics.enabled = false;
+      await CoinPouchHaptics.selection();
+      await CoinPouchHaptics.confirm();
+      await CoinPouchHaptics.error();
+      await CoinPouchHaptics.trigger(CoinPouchHapticSlot.heavy);
       expect(calls, isEmpty);
     });
 
-    testWidgets('invoiceCode and tabular extension bind bundled LeakGuardNum font', (
+    testWidgets('invoiceCode and tabular extension bind bundled CoinPouchNum font', (
       tester,
     ) async {
       late TextStyle invoiceStyle;
@@ -150,18 +150,18 @@ void main() {
         _wrapApp(
           child: Builder(
             builder: (context) {
-              invoiceStyle = LeakGuardTypography.invoiceCode(context);
+              invoiceStyle = CoinPouchTypography.invoiceCode(context);
               adHocTabular = const TextStyle(fontSize: 18).tabular;
               return const SizedBox.shrink();
             },
           ),
         ),
       );
-      expect(invoiceStyle.fontFamily, 'LeakGuardNum');
-      expect(invoiceStyle.fontFamilyFallback, contains('LeakGuardSans'));
+      expect(invoiceStyle.fontFamily, 'CoinPouchNum');
+      expect(invoiceStyle.fontFamilyFallback, contains('CoinPouchSans'));
       expect(invoiceStyle.fontFeatures, contains(const FontFeature.tabularFigures()));
-      expect(adHocTabular.fontFamily, 'LeakGuardNum');
-      expect(adHocTabular.fontFamilyFallback, contains('LeakGuardSans'));
+      expect(adHocTabular.fontFamily, 'CoinPouchNum');
+      expect(adHocTabular.fontFamilyFallback, contains('CoinPouchSans'));
     });
   });
 
@@ -169,7 +169,7 @@ void main() {
     testWidgets('renders BackdropFilter + RepaintBoundary across Light/Dark & all variants', (
       tester,
     ) async {
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         await tester.pumpWidget(
           _wrapApp(
             theme: theme,
@@ -477,7 +477,7 @@ void main() {
       var selected = 'timeline';
       late StateSetter updateState;
 
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         selected = 'timeline';
         haptics.clear();
         await tester.pumpWidget(
@@ -580,7 +580,7 @@ void main() {
               onPressed: () => showReimburseCelebration(
                 context,
                 title: 'Recovered ¥320.00!',
-                subtitle: 'Added to your LeakGuard Shield',
+                subtitle: 'Added to your CoinPouch Shield',
               ),
               child: const Text('Celebrate'),
             ),
@@ -597,7 +597,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpAndSettle();
       expect(find.text('Recovered ¥320.00!'), findsOneWidget);
-      expect(find.text('Added to your LeakGuard Shield'), findsOneWidget);
+      expect(find.text('Added to your CoinPouch Shield'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // Under disableAnimations: true, skips particle overlay and shows SnackBar cleanly.
@@ -654,14 +654,14 @@ void main() {
           label: 'Food',
           amount: Money(amountMinor: 64000, currencyCode: 'CNY'),
           shareBps: 6400,
-          color: LeakGuardCategoryColors.light.food.chart,
+          color: CoinPouchCategoryColors.light.food.chart,
         ),
         DonutSliceData(
           key: 'transport',
           label: 'Transport',
           amount: Money(amountMinor: 36000, currencyCode: 'CNY'),
           shareBps: 3600,
-          color: LeakGuardCategoryColors.light.transport.chart,
+          color: CoinPouchCategoryColors.light.transport.chart,
         ),
       ];
 
@@ -733,7 +733,7 @@ void main() {
         ),
       );
       final decoration = badgeContainer.decoration! as BoxDecoration;
-      expect(decoration.borderRadius, LeakGuardRadius.pillBorderRadius);
+      expect(decoration.borderRadius, CoinPouchRadius.pillBorderRadius);
     });
 
     testWidgets('SevenDaySparkline, CategoryDonutChart, and DailySpendingBarChart animate & fire selectionClick only on index change', (
@@ -772,16 +772,16 @@ void main() {
           label: 'Food',
           amount: Money(amountMinor: 70000, currencyCode: 'CNY'),
           shareBps: 7000,
-          color: LeakGuardCategoryColors.light.food.chart,
-          categoryToken: LeakGuardCategoryColors.light.food,
+          color: CoinPouchCategoryColors.light.food.chart,
+          categoryToken: CoinPouchCategoryColors.light.food,
         ),
         DonutSliceData(
           key: 'transport',
           label: 'Transport',
           amount: Money(amountMinor: 30000, currencyCode: 'CNY'),
           shareBps: 3000,
-          color: LeakGuardCategoryColors.light.transport.chart,
-          categoryToken: LeakGuardCategoryColors.light.transport,
+          color: CoinPouchCategoryColors.light.transport.chart,
+          categoryToken: CoinPouchCategoryColors.light.transport,
         ),
       ];
       final bars = List<DailyBarData>.generate(
@@ -859,10 +859,10 @@ void main() {
   });
 
   group('v2.0 DynamicGlassBackdrop, Translucent Cards & Expandable Donut Drill-Down', () {
-    test('LeakGuardGlassTokens exposes translucent card & aurora mesh tokens with copyWith and lerp', () {
-      for (final tokens in <LeakGuardGlassTokens>[
-        LeakGuardGlassTokens.light,
-        LeakGuardGlassTokens.dark,
+    test('CoinPouchGlassTokens exposes translucent card & aurora mesh tokens with copyWith and lerp', () {
+      for (final tokens in <CoinPouchGlassTokens>[
+        CoinPouchGlassTokens.light,
+        CoinPouchGlassTokens.dark,
       ]) {
         expect(tokens.cardGlassFill.a, lessThan(1.0));
         expect(tokens.cardGlassFillBottom.a, lessThan(1.0));
@@ -872,16 +872,16 @@ void main() {
         expect(tokens.auroraColors.length, greaterThanOrEqualTo(3));
       }
 
-      final copied = LeakGuardGlassTokens.light.copyWith(
+      final copied = CoinPouchGlassTokens.light.copyWith(
         cardGlassBlurSigma: 10.0,
       );
       expect(copied.cardGlassBlurSigma, 10.0);
 
-      final lerped = LeakGuardGlassTokens.light.lerp(
-        LeakGuardGlassTokens.dark,
+      final lerped = CoinPouchGlassTokens.light.lerp(
+        CoinPouchGlassTokens.dark,
         0.5,
       );
-      expect(lerped.auroraColors.length, LeakGuardGlassTokens.light.auroraColors.length);
+      expect(lerped.auroraColors.length, CoinPouchGlassTokens.light.auroraColors.length);
       expect(lerped.cardGlassFill.a, lessThan(1.0));
     });
 
@@ -890,7 +890,7 @@ void main() {
     ) async {
       expect(DynamicGlassBackdrop.isTestBinding, isTrue);
 
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         Color? nestedScaffoldBg;
         await tester.pumpWidget(
           MaterialApp(
@@ -939,7 +939,7 @@ void main() {
       // High-contrast fallback renders solid surface cleanly without exceptions.
       await tester.pumpWidget(
         MaterialApp(
-          theme: LeakGuardTheme.light,
+          theme: CoinPouchTheme.light,
           builder: (context, home) => MediaQuery(
             data: MediaQuery.of(context).copyWith(highContrast: true),
             child: home!,
@@ -957,7 +957,7 @@ void main() {
     testWidgets('ElevatedSurfaceCard defaults to 120fps translucent glass without BackdropFilter and supports opt-in enableBlur', (
       tester,
     ) async {
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         var tapped = false;
         await tester.pumpWidget(
           _wrapApp(
@@ -1026,7 +1026,7 @@ void main() {
             .setMockMethodCallHandler(SystemChannels.platform, null);
       });
 
-      final catColors = LeakGuardTheme.light.categoryColors;
+      final catColors = CoinPouchTheme.light.categoryColors;
       final slices = <CategoryChartSlice>[
         CategoryChartSlice(
           key: 'shopping',
@@ -1049,7 +1049,7 @@ void main() {
       ];
       expect(slices.first.id, 'shopping');
 
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         haptics.clear();
         await tester.pumpWidget(
           _wrapApp(

@@ -1,5 +1,5 @@
 /// Riverpod 3.5.0 reactive providers for v1.3.0 Feature A (Radar Calendar) and
-/// Feature B (LeakGuard Money-Saved Shield & Monthly Thermal Receipt).
+/// Feature B (CoinPouch Money-Saved Shield & Monthly Thermal Receipt).
 ///
 /// Strictly zero floating-point monetary arithmetic and zero DB schema changes:
 /// every snapshot is derived reactively from existing offline Drift streams.
@@ -24,11 +24,11 @@ import '../../settings/presentation/settings_providers.dart'
     show appLockControllerProvider;
 import '../../settlements/settlements.dart';
 import '../../subscriptions/data/subscription_providers.dart';
-import '../domain/leakguard_shield_service.dart';
+import '../domain/coinpouch_shield_service.dart';
 import '../domain/radar_calendar_service.dart';
 import 'ledger_providers.dart';
 
-export '../domain/leakguard_shield_service.dart';
+export '../domain/coinpouch_shield_service.dart';
 export '../domain/radar_calendar_service.dart';
 
 /// Injectable local PNG share callback for the Monthly Thermal Receipt card
@@ -51,7 +51,7 @@ final receiptImageShareHandlerProvider = Provider<ReceiptImageShareHandler>((ref
     Future<void> performShare() async {
       final tempDir = await getTemporaryDirectory();
       final sanitized = p.basename(filename).trim();
-      final safeName = sanitized.isEmpty ? 'leakguard_receipt.png' : sanitized;
+      final safeName = sanitized.isEmpty ? 'coinpouch_receipt.png' : sanitized;
       final file = File(p.join(tempDir.path, safeName));
       await file.writeAsBytes(pngBytes, flush: true);
       await SharePlus.instance.share(
@@ -74,12 +74,12 @@ final radarCalendarServiceProvider = Provider<RadarCalendarService>((ref) {
   return RadarCalendarService(scheduler: scheduler);
 });
 
-/// Pure-Dart integer [LeakGuardShieldService] provider.
-final leakGuardShieldServiceProvider = Provider<LeakGuardShieldService>((ref) {
+/// Pure-Dart integer [CoinPouchShieldService] provider.
+final coinPouchShieldServiceProvider = Provider<CoinPouchShieldService>((ref) {
   final scheduler = ref.watch(renewalSchedulerProvider);
   final analytics = ref.watch(ledgerAnalyticsServiceProvider);
   final calendarService = ref.watch(radarCalendarServiceProvider);
-  return LeakGuardShieldService(
+  return CoinPouchShieldService(
     scheduler: scheduler,
     analytics: analytics,
     calendarService: calendarService,
@@ -193,12 +193,12 @@ final selectedMonthRadarCalendarProvider = Provider<AsyncValue<RadarCalendarMont
   return ref.watch(radarCalendarMonthProvider(selectedMonth));
 });
 
-/// Reactive [LeakGuardShieldSummary] provider keyed by receipt month `({int year, int month})`.
+/// Reactive [CoinPouchShieldSummary] provider keyed by receipt month `({int year, int month})`.
 ///
 /// Aggregates all-time ledger entries, receipt-month budget, FX rates,
 /// subscriptions, all claim project details, and committed import batches.
-final leakGuardShieldSummaryProvider =
-    Provider.family<AsyncValue<LeakGuardShieldSummary>, ({int year, int month})>((ref, key) {
+final coinPouchShieldSummaryProvider =
+    Provider.family<AsyncValue<CoinPouchShieldSummary>, ({int year, int month})>((ref, key) {
       final displayCurrency = CurrencyRegistry.of(
         ref.watch(ledgerBaseCurrencyProvider),
       ).code;
@@ -211,7 +211,7 @@ final leakGuardShieldSummaryProvider =
       final subsAsync = ref.watch(subscriptionsStreamProvider);
       final projectsAsync = ref.watch(projectsStreamProvider);
       final batchesAsync = ref.watch(importBatchesStreamProvider);
-      final service = ref.watch(leakGuardShieldServiceProvider);
+      final service = ref.watch(coinPouchShieldServiceProvider);
 
       AsyncValue<List<SettlementRecord>>? settlementsAsync;
       try {
@@ -335,21 +335,21 @@ final leakGuardShieldSummaryProvider =
       );
     });
 
-/// Reactive [LeakGuardShieldSummary] for the active Dashboard month
+/// Reactive [CoinPouchShieldSummary] for the active Dashboard month
 /// (`dashboardSelectedMonthProvider`, matching `docs/UI_V3_SPEC.md` §5.4).
-final currentMonthShieldSummaryProvider = Provider<AsyncValue<LeakGuardShieldSummary>>((ref) {
+final currentMonthShieldSummaryProvider = Provider<AsyncValue<CoinPouchShieldSummary>>((ref) {
   final selectedMonth = ref.watch(dashboardSelectedMonthProvider);
-  return ref.watch(leakGuardShieldSummaryProvider(selectedMonth));
+  return ref.watch(coinPouchShieldSummaryProvider(selectedMonth));
 });
 
 /// Convenience alias referencing [currentMonthShieldSummaryProvider].
-final leakGuardShieldProvider = currentMonthShieldSummaryProvider;
+final coinPouchShieldProvider = currentMonthShieldSummaryProvider;
 
 /// Reactive [ThermalReceiptSnapshot] provider keyed by `({int year, int month})`.
 final monthlyThermalReceiptProvider =
     Provider.family<AsyncValue<ThermalReceiptSnapshot>, ({int year, int month})>((ref, key) {
       return ref
-          .watch(leakGuardShieldSummaryProvider(key))
+          .watch(coinPouchShieldSummaryProvider(key))
           .whenData((summary) => summary.monthlyReceipt);
     });
 

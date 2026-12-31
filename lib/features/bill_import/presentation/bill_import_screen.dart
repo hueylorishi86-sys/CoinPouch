@@ -10,7 +10,7 @@ import 'package:path/path.dart' as p;
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/platform/share_intent_channel.dart';
 import '../../../app/router/app_router.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -370,7 +370,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
   }
 
   void _showSnackBar(String message) {
-    showLeakGuardSnackBar(context, message: message);
+    showCoinPouchSnackBar(context, message: message);
   }
 
   Future<void> _commitImport() async {
@@ -395,7 +395,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
       if (!mounted) {
         return;
       }
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       setState(() {
         _isCommitting = false;
         _commitResult = result;
@@ -490,7 +490,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
       if (!mounted) {
         return;
       }
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       setState(() {
         _addingSubscriptionKeys.remove(candidate.candidateKey);
         _addedSubscriptionKeys.add(candidate.candidateKey);
@@ -562,10 +562,10 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
 
       stepChild = Center(
         child: Padding(
-          padding: const EdgeInsets.all(LeakGuardSpacing.lg),
+          padding: const EdgeInsets.all(CoinPouchSpacing.lg),
           child: ElevatedSurfaceCard(
             key: const ValueKey('bill_import_parsing_card'),
-            padding: const EdgeInsets.all(LeakGuardSpacing.lg),
+            padding: const EdgeInsets.all(CoinPouchSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -579,7 +579,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                   )
                 else
                   const CircularProgressIndicator(),
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
                 Text(
                   statusLabel,
                   key: const ValueKey('bill_import_parsing_status_text'),
@@ -616,12 +616,12 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
     }
 
     return AnimatedSwitcher(
-      duration: LeakGuardMotion.resolveDuration(
+      duration: CoinPouchMotion.resolveDuration(
         context,
-        LeakGuardMotion.enterStandard,
+        CoinPouchMotion.enterStandard,
       ),
-      switchInCurve: LeakGuardMotion.emphasizedDecel,
-      switchOutCurve: LeakGuardMotion.exitCurve,
+      switchInCurve: CoinPouchMotion.emphasizedDecel,
+      switchOutCurve: CoinPouchMotion.exitCurve,
       child: KeyedSubtree(
         key: ValueKey<String>('bill_import_phase_$stepKey'),
         child: stepChild,
@@ -646,15 +646,15 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+          maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
         ),
         child: ListView(
           key: const ValueKey('bill_import_step1_list'),
           padding: const EdgeInsets.fromLTRB(
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.xl,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.xl,
           ),
           children: <Widget>[
             // Offline Privacy Hero Card + Primary File Picker CTA
@@ -663,29 +663,29 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
               child: GradientHeroCard(
                 key: const ValueKey('bill_import_hero_card'),
                 variant: GradientHeroVariant.cashflow,
-                padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                padding: const EdgeInsets.all(CoinPouchSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     GlassSurface(
                       variant: GlassSurfaceVariant.heroPill,
                       borderRadius: const BorderRadius.all(
-                        Radius.circular(LeakGuardRadius.md),
+                        Radius.circular(CoinPouchRadius.md),
                       ),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: LeakGuardSpacing.sm,
-                        vertical: LeakGuardSpacing.xs,
+                        horizontal: CoinPouchSpacing.sm,
+                        vertical: CoinPouchSpacing.xs,
                       ),
                       child: Row(
                         children: <Widget>[
                           ExcludeSemantics(
                             child: Icon(
                               Icons.verified_user_rounded,
-                              size: LeakGuardIconSize.xs,
+                              size: CoinPouchIconSize.xs,
                               color: heroTokens.onHeroPrimary,
                             ),
                           ),
-                          const SizedBox(width: LeakGuardSpacing.xs),
+                          const SizedBox(width: CoinPouchSpacing.xs),
                           Expanded(
                             child: Text(
                               l10n.billImportOfflineBadge,
@@ -698,7 +698,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: LeakGuardSpacing.md),
+                    const SizedBox(height: CoinPouchSpacing.md),
                     Text(
                       l10n.billImportSubtitle,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -706,7 +706,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: LeakGuardSpacing.md),
+                    const SizedBox(height: CoinPouchSpacing.md),
                     FilledButton.icon(
                       key: const ValueKey('bill_import_pick_file_cta'),
                       onPressed: _isParsing ? null : _pickFile,
@@ -716,7 +716,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                             isDark ? colorScheme.surface : colorScheme.primary,
                         minimumSize: const Size(
                           0,
-                          LeakGuardSpacing.minTouchTarget,
+                          CoinPouchSpacing.minTouchTarget,
                         ),
                       ),
                       icon: const Icon(Icons.upload_file_rounded),
@@ -729,12 +729,12 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
 
             // Friendly Inline Error Card (.zip / .xls / empty / large file)
             if (_error != null) ...<Widget>[
-              const SizedBox(height: LeakGuardSpacing.md),
+              const SizedBox(height: CoinPouchSpacing.md),
               ElevatedSurfaceCard(
                 key: const ValueKey('bill_import_error_card'),
                 backgroundColor: semantic.dangerContainer,
                 borderColor: semantic.dangerBorder,
-                padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                padding: const EdgeInsets.all(CoinPouchSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
@@ -744,9 +744,9 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         Icon(
                           Icons.error_outline_rounded,
                           color: semantic.onDangerContainer,
-                          size: LeakGuardIconSize.sm,
+                          size: CoinPouchIconSize.sm,
                         ),
-                        const SizedBox(width: LeakGuardSpacing.xs),
+                        const SizedBox(width: CoinPouchSpacing.xs),
                         Expanded(
                           child: Text(
                             billImportErrorMessage(l10n, _error!),
@@ -757,7 +757,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: LeakGuardSpacing.sm),
+                    const SizedBox(height: CoinPouchSpacing.sm),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: OutlinedButton.icon(
@@ -776,7 +776,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
               ),
             ],
 
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
 
             // Expandable Export Guide Accordion
             ElevatedSurfaceCard(
@@ -789,17 +789,17 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                     child: InkWell(
                       key: const ValueKey('bill_import_guide_toggle'),
                       onTap: () {
-                        LeakGuardHaptics.selection();
+                        CoinPouchHaptics.selection();
                         setState(() => _guideExpanded = !_guideExpanded);
                       },
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
-                          minHeight: LeakGuardSpacing.minTouchTarget,
+                          minHeight: CoinPouchSpacing.minTouchTarget,
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: LeakGuardSpacing.md,
-                            vertical: LeakGuardSpacing.sm,
+                            horizontal: CoinPouchSpacing.md,
+                            vertical: CoinPouchSpacing.sm,
                           ),
                           child: Row(
                             children: <Widget>[
@@ -808,7 +808,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                                 iconOverride: Icons.help_outline_rounded,
                                 size: CategorySquircleSize.compact,
                               ),
-                              const SizedBox(width: LeakGuardSpacing.sm),
+                              const SizedBox(width: CoinPouchSpacing.sm),
                               Expanded(
                                 child: Text(
                                   l10n.billImportGuideTitle,
@@ -817,14 +817,14 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: LeakGuardSpacing.xs),
+                              const SizedBox(width: CoinPouchSpacing.xs),
                               AnimatedRotation(
                                 turns: _guideExpanded ? 0.5 : 0.0,
-                                duration: LeakGuardMotion.resolveDuration(
+                                duration: CoinPouchMotion.resolveDuration(
                                   context,
-                                  LeakGuardMotion.stateChange,
+                                  CoinPouchMotion.stateChange,
                                 ),
-                                curve: LeakGuardMotion.emphasizedDecel,
+                                curve: CoinPouchMotion.emphasizedDecel,
                                 child: Icon(
                                   Icons.expand_more_rounded,
                                   color: colorScheme.onSurfaceVariant,
@@ -837,11 +837,11 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                     ),
                   ),
                   AnimatedSize(
-                    duration: LeakGuardMotion.resolveDuration(
+                    duration: CoinPouchMotion.resolveDuration(
                       context,
-                      LeakGuardMotion.enterStandard,
+                      CoinPouchMotion.enterStandard,
                     ),
-                    curve: LeakGuardMotion.emphasizedDecel,
+                    curve: CoinPouchMotion.emphasizedDecel,
                     alignment: Alignment.topCenter,
                     child: _guideExpanded
                         ? Column(
@@ -850,7 +850,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                               const Divider(height: 1),
                               Padding(
                                 padding: const EdgeInsets.all(
-                                  LeakGuardSpacing.md,
+                                  CoinPouchSpacing.md,
                                 ),
                                 child: Column(
                                   crossAxisAlignment:
@@ -862,7 +862,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                                       title: l10n.billImportGuideWechatTitle,
                                       steps: l10n.billImportGuideWechatSteps,
                                     ),
-                                    const SizedBox(height: LeakGuardSpacing.sm),
+                                    const SizedBox(height: CoinPouchSpacing.sm),
                                     _GuideChannelItem(
                                       categoryKey: 'transport',
                                       icon:
@@ -870,22 +870,22 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                                       title: l10n.billImportGuideAlipayTitle,
                                       steps: l10n.billImportGuideAlipaySteps,
                                     ),
-                                    const SizedBox(height: LeakGuardSpacing.sm),
+                                    const SizedBox(height: CoinPouchSpacing.sm),
                                     _GuideChannelItem(
                                       categoryKey: 'education',
                                       icon: Icons.account_balance_rounded,
                                       title: l10n.billImportGuideBankTitle,
                                       steps: l10n.billImportGuideBankSteps,
                                     ),
-                                    const SizedBox(height: LeakGuardSpacing.sm),
+                                    const SizedBox(height: CoinPouchSpacing.sm),
                                     Container(
                                       padding: const EdgeInsets.all(
-                                        LeakGuardSpacing.sm,
+                                        CoinPouchSpacing.sm,
                                       ),
                                       decoration: BoxDecoration(
                                         color: semantic.infoContainer,
                                         borderRadius:
-                                            LeakGuardRadius.cardBorderRadius,
+                                            CoinPouchRadius.cardBorderRadius,
                                         border: Border.all(
                                           color: semantic.infoBorder.withValues(
                                             alpha: 0.4,
@@ -898,11 +898,11 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                                         children: <Widget>[
                                           Icon(
                                             Icons.folder_zip_outlined,
-                                            size: LeakGuardIconSize.sm,
+                                            size: CoinPouchIconSize.sm,
                                             color: semantic.onInfoContainer,
                                           ),
                                           const SizedBox(
-                                            width: LeakGuardSpacing.xs,
+                                            width: CoinPouchSpacing.xs,
                                           ),
                                           Expanded(
                                             child: Text(
@@ -928,17 +928,17 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
               ),
             ),
 
-            const SizedBox(height: LeakGuardSpacing.lg),
+            const SizedBox(height: CoinPouchSpacing.lg),
 
             // Recent Import Batches Card
             SectionHeader(title: l10n.billImportRecentBatches),
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             ElevatedSurfaceCard(
               key: const ValueKey('bill_import_batches_card'),
-              padding: const EdgeInsets.all(LeakGuardSpacing.md),
+              padding: const EdgeInsets.all(CoinPouchSpacing.md),
               child: batchesAsync.when(
                 loading: () => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: LeakGuardSpacing.md),
+                  padding: EdgeInsets.symmetric(vertical: CoinPouchSpacing.md),
                   child: Center(child: CircularProgressIndicator()),
                 ),
                 error: (_, _) => Text(
@@ -952,10 +952,10 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                       children: <Widget>[
                         Icon(
                           Icons.history_rounded,
-                          size: LeakGuardIconSize.md,
+                          size: CoinPouchIconSize.md,
                           color: colorScheme.onSurfaceVariant,
                         ),
-                        const SizedBox(width: LeakGuardSpacing.sm),
+                        const SizedBox(width: CoinPouchSpacing.sm),
                         Expanded(
                           child: Text(
                             l10n.billImportHistoryEmpty,
@@ -978,7 +978,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         if (i < batches.length - 1)
                           const Padding(
                             padding: EdgeInsets.symmetric(
-                              vertical: LeakGuardSpacing.sm,
+                              vertical: CoinPouchSpacing.sm,
                             ),
                             child: Divider(height: 1),
                           ),
@@ -1039,7 +1039,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+          maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
         ),
         child: CustomScrollView(
           key: const ValueKey('bill_import_preview_scroll'),
@@ -1047,21 +1047,21 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
             // Top Summary Strip
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.sm,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.sm,
               ),
               sliver: SliverToBoxAdapter(
                 child: ElevatedSurfaceCard(
                   key: const ValueKey('bill_import_preview_summary'),
-                  padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                  padding: const EdgeInsets.all(CoinPouchSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Wrap(
-                        spacing: LeakGuardSpacing.xs,
-                        runSpacing: LeakGuardSpacing.xs,
+                        spacing: CoinPouchSpacing.xs,
+                        runSpacing: CoinPouchSpacing.xs,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
                           StatusBadge(
@@ -1093,7 +1093,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: LeakGuardSpacing.xs),
+                      const SizedBox(height: CoinPouchSpacing.xs),
                       Text(
                         preview.filename,
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -1102,12 +1102,12 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: LeakGuardSpacing.sm),
+                      const SizedBox(height: CoinPouchSpacing.sm),
 
                       // 4-metric summary grid (Ready / Skipped / Duplicates + Expense/Income integer totals)
                       Wrap(
-                        spacing: LeakGuardSpacing.xs,
-                        runSpacing: LeakGuardSpacing.xs,
+                        spacing: CoinPouchSpacing.xs,
+                        runSpacing: CoinPouchSpacing.xs,
                         children: <Widget>[
                           StatusBadge(
                             label: l10n.billImportTabReady(preview.readyCount),
@@ -1133,7 +1133,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: LeakGuardSpacing.sm),
+                      const SizedBox(height: CoinPouchSpacing.sm),
                       _IntegerTotalsStrip(
                         expenseLabel: l10n.billImportPreviewExpense,
                         expenseText: formatMoneyTotalsByCurrency(
@@ -1149,16 +1149,16 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         ),
                       ),
                       if (piggyRows.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: LeakGuardSpacing.sm),
+                        const SizedBox(height: CoinPouchSpacing.sm),
                         Container(
                           key: const ValueKey('bill_import_piggy_banner'),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: LeakGuardSpacing.sm,
-                            vertical: LeakGuardSpacing.xs,
+                            horizontal: CoinPouchSpacing.sm,
+                            vertical: CoinPouchSpacing.xs,
                           ),
                           decoration: BoxDecoration(
                             color: semantic.successContainer,
-                            borderRadius: LeakGuardRadius.cardBorderRadius,
+                            borderRadius: CoinPouchRadius.cardBorderRadius,
                             border: Border.all(
                               color: semantic.successBorder.withValues(
                                 alpha: 0.45,
@@ -1170,10 +1170,10 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                             children: <Widget>[
                               Icon(
                                 Icons.savings_rounded,
-                                size: LeakGuardIconSize.sm,
+                                size: CoinPouchIconSize.sm,
                                 color: semantic.onSuccessContainer,
                               ),
-                              const SizedBox(width: LeakGuardSpacing.xs),
+                              const SizedBox(width: CoinPouchSpacing.xs),
                               Expanded(
                                 child: Text(
                                   l10n.piggyBillDetectedBanner(
@@ -1201,10 +1201,10 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
             // Filter Tabs (All / Ready / Skipped / Duplicates) + Select All toggle
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
+                CoinPouchSpacing.md,
                 0,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.xs,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.xs,
               ),
               sliver: SliverToBoxAdapter(
                 child: Column(
@@ -1225,7 +1225,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                               () => _activeTab = _PreviewFilterTab.all,
                             ),
                           ),
-                          const SizedBox(width: LeakGuardSpacing.xs),
+                          const SizedBox(width: CoinPouchSpacing.xs),
                           ChoiceChip(
                             key: const ValueKey('bill_import_tab_ready'),
                             label: Text(
@@ -1237,7 +1237,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                               () => _activeTab = _PreviewFilterTab.ready,
                             ),
                           ),
-                          const SizedBox(width: LeakGuardSpacing.xs),
+                          const SizedBox(width: CoinPouchSpacing.xs),
                           ChoiceChip(
                             key: const ValueKey('bill_import_tab_skipped'),
                             label: Text(
@@ -1249,7 +1249,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                               () => _activeTab = _PreviewFilterTab.skipped,
                             ),
                           ),
-                          const SizedBox(width: LeakGuardSpacing.xs),
+                          const SizedBox(width: CoinPouchSpacing.xs),
                           ChoiceChip(
                             key: const ValueKey('bill_import_tab_duplicate'),
                             label: Text(
@@ -1293,10 +1293,10 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
             // Rows list or empty-tab placeholder
             if (visibleRows.isEmpty)
               SliverPadding(
-                padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                padding: const EdgeInsets.all(CoinPouchSpacing.md),
                 sliver: SliverToBoxAdapter(
                   child: ElevatedSurfaceCard(
-                    padding: const EdgeInsets.all(LeakGuardSpacing.lg),
+                    padding: const EdgeInsets.all(CoinPouchSpacing.lg),
                     child: Center(
                       child: Text(
                         l10n.billImportEmptyTab,
@@ -1311,15 +1311,15 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
-                  LeakGuardSpacing.md,
+                  CoinPouchSpacing.md,
                   0,
-                  LeakGuardSpacing.md,
-                  LeakGuardSpacing.xl,
+                  CoinPouchSpacing.md,
+                  CoinPouchSpacing.xl,
                 ),
                 sliver: SliverList.separated(
                   itemCount: visibleRows.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: LeakGuardSpacing.xs),
+                      const SizedBox(height: CoinPouchSpacing.xs),
                   itemBuilder: (itemContext, index) {
                     final row = visibleRows[index];
                     final effectiveCategory =
@@ -1376,16 +1376,16 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.sm,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.sm,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.sm,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.sm,
           ),
           child: Center(
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+                maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1402,7 +1402,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   FilledButton.icon(
                     key: const ValueKey('bill_import_commit_cta'),
                     onPressed: selectedRows.isEmpty || _isCommitting
@@ -1446,21 +1446,21 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+          maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
         ),
         child: ListView(
           key: const ValueKey('bill_import_step3_list'),
           padding: const EdgeInsets.fromLTRB(
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.xl,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.xl,
           ),
           children: <Widget>[
             // Success Summary Card
             ElevatedSurfaceCard(
               key: const ValueKey('bill_import_result_card'),
-              padding: const EdgeInsets.all(LeakGuardSpacing.md),
+              padding: const EdgeInsets.all(CoinPouchSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -1472,15 +1472,15 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         height: 44,
                         decoration: BoxDecoration(
                           color: semantic.successContainer,
-                          borderRadius: LeakGuardRadius.squircleBorderRadius,
+                          borderRadius: CoinPouchRadius.squircleBorderRadius,
                         ),
                         child: Icon(
                           Icons.check_circle_rounded,
                           color: semantic.success,
-                          size: LeakGuardIconSize.md,
+                          size: CoinPouchIconSize.md,
                         ),
                       ),
-                      const SizedBox(width: LeakGuardSpacing.sm),
+                      const SizedBox(width: CoinPouchSpacing.sm),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1489,7 +1489,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                               l10n.billImportSummaryTitle,
                               style: theme.textTheme.headlineSmall,
                             ),
-                            const SizedBox(height: LeakGuardSpacing.xxs),
+                            const SizedBox(height: CoinPouchSpacing.xxs),
                             Text(
                               l10n.billImportSummaryStats(
                                 result.batch.importedCount,
@@ -1502,7 +1502,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                                   ),
                             ),
                             if (result.piggyBankCount > 0) ...<Widget>[
-                              const SizedBox(height: LeakGuardSpacing.xs),
+                              const SizedBox(height: CoinPouchSpacing.xs),
                               StatusBadge(
                                 key: const ValueKey(
                                   'bill_import_result_piggy_pill',
@@ -1519,7 +1519,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
                   _IntegerTotalsStrip(
                     expenseLabel: l10n.billImportPreviewExpense,
                     expenseText: formatMoneyTotalsByCurrency(
@@ -1534,7 +1534,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                       fallbackCurrency: fallbackCurrency,
                     ),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
                   FilledButton.icon(
                     key: const ValueKey('bill_import_view_ledger_cta'),
                     onPressed: () =>
@@ -1546,10 +1546,10 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   Wrap(
-                    spacing: LeakGuardSpacing.xs,
-                    runSpacing: LeakGuardSpacing.xs,
+                    spacing: CoinPouchSpacing.xs,
+                    runSpacing: CoinPouchSpacing.xs,
                     alignment: WrapAlignment.spaceBetween,
                     children: <Widget>[
                       OutlinedButton.icon(
@@ -1587,11 +1587,11 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
 
             // Latent Subscription Discovery Section
             if (result.latentSubscriptions.isNotEmpty) ...<Widget>[
-              const SizedBox(height: LeakGuardSpacing.lg),
+              const SizedBox(height: CoinPouchSpacing.lg),
               GradientHeroCard(
                 key: const ValueKey('bill_import_latent_subs_section'),
                 variant: GradientHeroVariant.subscription,
-                padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                padding: const EdgeInsets.all(CoinPouchSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -1600,9 +1600,9 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         Icon(
                           Icons.radar_rounded,
                           color: heroTokens.onHeroPrimary,
-                          size: LeakGuardIconSize.md,
+                          size: CoinPouchIconSize.md,
                         ),
-                        const SizedBox(width: LeakGuardSpacing.xs),
+                        const SizedBox(width: CoinPouchSpacing.xs),
                         Expanded(
                           child: Text(
                             l10n.billImportLatentSubTitle(
@@ -1616,7 +1616,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: LeakGuardSpacing.xxs),
+                    const SizedBox(height: CoinPouchSpacing.xxs),
                     Text(
                       l10n.billImportLatentSubSub,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -1626,7 +1626,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               for (var i = 0; i < result.latentSubscriptions.length; i++) ...<Widget>[
                 StaggeredEntrance(
                   index: i,
@@ -1642,7 +1642,7 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                         _addLatentSubscription(result.latentSubscriptions[i]),
                   ),
                 ),
-                const SizedBox(height: LeakGuardSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.xs),
               ],
             ],
           ],
@@ -1680,7 +1680,7 @@ class _GuideChannelItem extends StatelessWidget {
           iconOverride: icon,
           size: CategorySquircleSize.compact,
         ),
-        const SizedBox(width: LeakGuardSpacing.sm),
+        const SizedBox(width: CoinPouchSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1731,14 +1731,14 @@ class _ImportBatchItem extends StatelessWidget {
               iconOverride: ledgerImportSourceIcon(batch.source),
               size: CategorySquircleSize.standard,
             ),
-            const SizedBox(width: LeakGuardSpacing.sm),
+            const SizedBox(width: CoinPouchSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Wrap(
-                    spacing: LeakGuardSpacing.xs,
-                    runSpacing: LeakGuardSpacing.xxs,
+                    spacing: CoinPouchSpacing.xs,
+                    runSpacing: CoinPouchSpacing.xxs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       StatusBadge(
@@ -1755,7 +1755,7 @@ class _ImportBatchItem extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xxs),
+                  const SizedBox(height: CoinPouchSpacing.xxs),
                   Text(
                     batch.filename,
                     style: theme.textTheme.titleSmall?.copyWith(
@@ -1780,7 +1780,7 @@ class _ImportBatchItem extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: LeakGuardSpacing.xs),
+        const SizedBox(height: CoinPouchSpacing.xs),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: OutlinedButton.icon(
@@ -1791,8 +1791,8 @@ class _ImportBatchItem extends StatelessWidget {
               side: BorderSide(color: semantic.dangerBorder),
               minimumSize: const Size(0, 40),
               padding: const EdgeInsets.symmetric(
-                horizontal: LeakGuardSpacing.sm,
-                vertical: LeakGuardSpacing.xs,
+                horizontal: CoinPouchSpacing.sm,
+                vertical: CoinPouchSpacing.xs,
               ),
             ),
             icon: const Icon(Icons.undo_rounded, size: 16),
@@ -1831,12 +1831,12 @@ class _IntegerTotalsStrip extends StatelessWidget {
     }) {
       return Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: LeakGuardSpacing.sm,
-          vertical: LeakGuardSpacing.xs,
+          horizontal: CoinPouchSpacing.sm,
+          vertical: CoinPouchSpacing.xs,
         ),
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerLow,
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
           border: Border.all(color: colorScheme.outlineVariant),
         ),
         child: Column(
@@ -1885,7 +1885,7 @@ class _IntegerTotalsStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           expenseBox,
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           incomeBox,
         ],
       );
@@ -1894,7 +1894,7 @@ class _IntegerTotalsStrip extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(child: expenseBox),
-        const SizedBox(width: LeakGuardSpacing.xs),
+        const SizedBox(width: CoinPouchSpacing.xs),
         Expanded(child: incomeBox),
       ],
     );
@@ -1935,10 +1935,10 @@ class _PreviewRowCard extends StatelessWidget {
     return ElevatedSurfaceCard(
       key: ValueKey('bill_import_row_${row.rowId}'),
       padding: const EdgeInsets.fromLTRB(
-        LeakGuardSpacing.xs,
-        LeakGuardSpacing.sm,
-        LeakGuardSpacing.md,
-        LeakGuardSpacing.sm,
+        CoinPouchSpacing.xs,
+        CoinPouchSpacing.sm,
+        CoinPouchSpacing.md,
+        CoinPouchSpacing.sm,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1955,7 +1955,7 @@ class _PreviewRowCard extends StatelessWidget {
               size: CategorySquircleSize.standard,
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.sm),
+          const SizedBox(width: CoinPouchSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1994,7 +1994,7 @@ class _PreviewRowCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: LeakGuardSpacing.xs),
+                      const SizedBox(width: CoinPouchSpacing.xs),
                       Flexible(
                         child: MoneyText(
                           row.amount,
@@ -2030,11 +2030,11 @@ class _PreviewRowCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
-                const SizedBox(height: LeakGuardSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.xs),
                 // Tappable category pill + semantic status/warning badges
                 Wrap(
-                  spacing: LeakGuardSpacing.xs,
-                  runSpacing: LeakGuardSpacing.xxs,
+                  spacing: CoinPouchSpacing.xs,
+                  runSpacing: CoinPouchSpacing.xxs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     Material(
@@ -2048,7 +2048,7 @@ class _PreviewRowCard extends StatelessWidget {
                         customBorder: const StadiumBorder(),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: LeakGuardSpacing.xs,
+                            horizontal: CoinPouchSpacing.xs,
                             vertical: 4,
                           ),
                           child: Row(
@@ -2140,7 +2140,7 @@ class _LatentSubscriptionCard extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       key: ValueKey('bill_import_latent_sub_${candidate.candidateKey}'),
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -2152,7 +2152,7 @@ class _LatentSubscriptionCard extends StatelessWidget {
                 iconOverride: Icons.event_repeat_rounded,
                 size: CategorySquircleSize.standard,
               ),
-              const SizedBox(width: LeakGuardSpacing.sm),
+              const SizedBox(width: CoinPouchSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2181,7 +2181,7 @@ class _LatentSubscriptionCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: added

@@ -161,7 +161,7 @@ final class MlKitOcrEngine implements OcrEnginePort {
 
     final tempPath = p.join(
       Directory.systemTemp.path,
-      'leakguard_pdf_ocr_${DateTime.now().microsecondsSinceEpoch}_$pageIndex.png',
+      'coinpouch_pdf_ocr_${DateTime.now().microsecondsSinceEpoch}_$pageIndex.png',
     );
     final tempFile = File(tempPath);
 

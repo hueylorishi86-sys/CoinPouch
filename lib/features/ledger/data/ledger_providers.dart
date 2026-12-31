@@ -118,7 +118,7 @@ final paymentAccountStorageProvider = Provider<SecureKeyValueStore?>(
 /// in-memory fallback when platform secure storage is unavailable in tests).
 /// Defaults to [PaymentAccount.wechat] only if never chosen before.
 class LastUsedPaymentAccountNotifier extends Notifier<PaymentAccount> {
-  static const String storageKey = 'leakguard_last_payment_account_v1';
+  static const String storageKey = 'coinpouch_last_payment_account_v1';
 
   bool _hasExplicitSelection = false;
 

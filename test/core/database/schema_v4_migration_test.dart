@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/security/attachment_vault.dart';
+import 'package:coinpouch/core/security/encrypted_backup_service.dart';
+import 'package:coinpouch/core/security/pbkdf2.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/security/attachment_vault.dart';
-import 'package:leakguard/core/security/encrypted_backup_service.dart';
-import 'package:leakguard/core/security/pbkdf2.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
@@ -397,7 +397,7 @@ void main() {
     late Directory tempDir;
 
     setUp(() async {
-      tempDir = await Directory.systemTemp.createTemp('leakguard_mig_v4_');
+      tempDir = await Directory.systemTemp.createTemp('coinpouch_mig_v4_');
     });
 
     tearDown(() async {

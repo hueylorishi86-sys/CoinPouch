@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -10,9 +11,13 @@ import 'package:uuid/uuid.dart';
 import '../domain/enums.dart';
 import '../domain/exceptions.dart';
 import '../domain/ports.dart';
+import 'pbkdf2.dart';
 
 /// Resolves the app-private base directory under which `vault/` is stored.
 typedef VaultBaseDirectoryProvider = Future<Directory> Function();
+
+/// Async callback returning a 64-char hex-encoded 256-bit AES-GCM vault key.
+typedef VaultHexKeyProvider = Future<String> Function();
 
 /// Concrete app-sandbox attachment vault implementing [AttachmentVaultPort].
 ///
@@ -20,9 +25,15 @@ typedef VaultBaseDirectoryProvider = Future<Directory> Function();
 /// enforces strict relative path normalization and path-traversal rejection,
 /// computes SHA-256 binary hashes for deduplication, and performs lightweight
 /// MIME & PDF page-count detection without crashing on malformed inputs.
+///
+/// When [keyProvider] is provided, files are encrypted at rest using the `CPVF`
+/// v1 container format:
+/// `4B 'CPVF' + 1B version (0x01) + 12B random nonce + AES-256-GCM ciphertext + 16B tag`
+/// with AAD = `[5-byte header] + utf8(normalizedRelPath)`.
 class AttachmentVaultImpl implements AttachmentVaultPort {
   AttachmentVaultImpl({
     VaultBaseDirectoryProvider? baseDirectoryProvider,
+    this._keyProvider,
     DateTime Function()? clockUtc,
     String Function()? idGenerator,
   }) : _baseDirectoryProvider = baseDirectoryProvider ?? getApplicationDocumentsDirectory,
@@ -31,16 +42,73 @@ class AttachmentVaultImpl implements AttachmentVaultPort {
 
   static const String vaultDirName = 'vault';
 
+  static const List<int> _cpvfMagic = <int>[0x43, 0x50, 0x56, 0x46]; // 'CPVF'
+  static const int _cpvfVersion = 0x01;
+  static const int _cpvfHeaderLength = 5;
+  static const int _cpvfNonceLength = 12;
+  static const int _cpvfTagLength = 16;
+  static const int _cpvfMinLength = _cpvfHeaderLength + _cpvfNonceLength + _cpvfTagLength;
+
+  static final RegExp _hexKey256Pattern = RegExp(r'^[0-9a-fA-F]{64}$');
   static final RegExp _windowsDrivePrefix = RegExp(r'^[A-Za-z]:');
   static final RegExp _pdfPageDictPattern = RegExp(r'/Type\s*/Page(?![sA-Za-z0-9_])');
   static final RegExp _pdfPagesCountPattern = RegExp(
     r'/Type\s*/Pages\b[^>]*?/Count\s+(\d+)|/Count\s+(\d+)[^>]*?/Type\s*/Pages\b',
     dotAll: true,
   );
+  static final AesGcm _aesGcm = AesGcm.with256bits();
 
   final VaultBaseDirectoryProvider _baseDirectoryProvider;
+  final VaultHexKeyProvider? _keyProvider;
   final DateTime Function() _clockUtc;
   final String Function() _idGenerator;
+  SecretKey? _cachedSecretKey;
+
+  /// Exposes the resolved app-private base directory (parent of `vault/`).
+  Future<Directory> getVaultBaseDirectory() => _baseDirectoryProvider();
+
+  Future<SecretKey?> _getSecretKey() async {
+    final provider = _keyProvider;
+    if (provider == null) {
+      return null;
+    }
+    final cached = _cachedSecretKey;
+    if (cached != null) {
+      return cached;
+    }
+    final hex = await provider();
+    if (!_hexKey256Pattern.hasMatch(hex)) {
+      throw const VaultStorageException('Vault key must be a 64-character hex string (256 bits).');
+    }
+    final keyBytes = tryHexToBytes(hex);
+    if (keyBytes == null || keyBytes.length != 32) {
+      throw const VaultStorageException('Failed to decode 256-bit vault encryption key.');
+    }
+    final secretKey = SecretKey(keyBytes);
+    _cachedSecretKey = secretKey;
+    return secretKey;
+  }
+
+  static bool _hasCpvfHeader(Uint8List bytes) {
+    if (bytes.length < _cpvfMagic.length) {
+      return false;
+    }
+    for (var i = 0; i < _cpvfMagic.length; i++) {
+      if (bytes[i] != _cpvfMagic[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static List<int> _buildAad(String normalizedRelPath) {
+    final pathBytes = utf8.encode(normalizedRelPath);
+    return <int>[
+      ..._cpvfMagic,
+      _cpvfVersion,
+      ...pathBytes,
+    ];
+  }
 
   /// Normalizes separators and strictly validates that [localRelPath] is a safe
   /// file path strictly nested beneath `vault/`.
@@ -94,6 +162,123 @@ class AttachmentVaultImpl implements AttachmentVaultPort {
     }
 
     return File(resolvedPath);
+  }
+
+  /// Encrypts [plaintext] into a `CPVF` v1 AES-256-GCM container bound to
+  /// [localRelPath]. Returns [plaintext] unmodified when no [keyProvider] is
+  /// configured (legacy unit-test mode).
+  Future<Uint8List> encryptBytesForRelativePath(
+    String localRelPath,
+    Uint8List plaintext,
+  ) async {
+    final normalizedRel = normalizeAndValidateRelativePath(localRelPath);
+    final secretKey = await _getSecretKey();
+    if (secretKey == null) {
+      return plaintext;
+    }
+
+    final nonce = generateSecureRandomBytes(_cpvfNonceLength);
+    final aad = _buildAad(normalizedRel);
+    final secretBox = await _aesGcm.encrypt(
+      plaintext,
+      secretKey: secretKey,
+      nonce: nonce,
+      aad: aad,
+    );
+
+    final out = Uint8List(
+      _cpvfHeaderLength + _cpvfNonceLength + secretBox.cipherText.length + _cpvfTagLength,
+    );
+    out.setRange(0, _cpvfMagic.length, _cpvfMagic);
+    out[4] = _cpvfVersion;
+    out.setRange(_cpvfHeaderLength, _cpvfHeaderLength + _cpvfNonceLength, nonce);
+    const cipherOffset = _cpvfHeaderLength + _cpvfNonceLength;
+    out.setRange(cipherOffset, cipherOffset + secretBox.cipherText.length, secretBox.cipherText);
+    out.setRange(cipherOffset + secretBox.cipherText.length, out.length, secretBox.mac.bytes);
+    return out;
+  }
+
+  @override
+  Future<Uint8List> readDecryptedBytes(String localRelPath) async {
+    final normalizedRel = normalizeAndValidateRelativePath(localRelPath);
+    final file = await _resolveValidatedFile(normalizedRel);
+    if (!file.existsSync()) {
+      throw VaultStorageException('Vault file does not exist: "$localRelPath".');
+    }
+
+    final Uint8List rawBytes;
+    try {
+      rawBytes = await file.readAsBytes();
+    } on FileSystemException catch (error) {
+      throw VaultStorageException('Failed to read vault file "$localRelPath".', cause: error);
+    }
+
+    if (!_hasCpvfHeader(rawBytes)) {
+      // Transparent legacy plaintext read compatibility.
+      return rawBytes;
+    }
+
+    if (rawBytes.length < _cpvfMinLength) {
+      throw VaultStorageException('Encrypted vault file is truncated: "$localRelPath".');
+    }
+    final version = rawBytes[4];
+    if (version != _cpvfVersion) {
+      throw VaultStorageException(
+        'Unsupported vault container version $version for "$localRelPath".',
+      );
+    }
+
+    final secretKey = await _getSecretKey();
+    if (secretKey == null) {
+      throw VaultStorageException(
+        'Vault encryption key is required to read encrypted file "$localRelPath".',
+      );
+    }
+
+    final nonce = Uint8List.sublistView(rawBytes, _cpvfHeaderLength, _cpvfHeaderLength + _cpvfNonceLength);
+    const cipherStart = _cpvfHeaderLength + _cpvfNonceLength;
+    final tagStart = rawBytes.length - _cpvfTagLength;
+    final cipherText = Uint8List.sublistView(rawBytes, cipherStart, tagStart);
+    final macBytes = Uint8List.sublistView(rawBytes, tagStart, rawBytes.length);
+
+    try {
+      final plaintext = await _aesGcm.decrypt(
+        SecretBox(cipherText, nonce: nonce, mac: Mac(macBytes)),
+        secretKey: secretKey,
+        aad: _buildAad(normalizedRel),
+      );
+      return Uint8List.fromList(plaintext);
+    } catch (error) {
+      throw VaultStorageException(
+        'Failed to decrypt vault file (tampered data or wrong key): "$localRelPath".',
+        cause: error,
+      );
+    }
+  }
+
+  /// Writes decrypted plaintext bytes for [localRelPath] to a temporary file
+  /// for native callers (such as PDF packaging or OCR) that require a file path.
+  Future<File> materializeDecryptedTempFile(
+    String localRelPath, {
+    Directory? tempDir,
+  }) async {
+    final normalizedRel = normalizeAndValidateRelativePath(localRelPath);
+    final decrypted = await readDecryptedBytes(normalizedRel);
+    final ext = p.extension(normalizedRel);
+    final targetDir = tempDir ?? Directory.systemTemp;
+    try {
+      if (!targetDir.existsSync()) {
+        await targetDir.create(recursive: true);
+      }
+      final tempFile = File(p.join(targetDir.path, 'coinpouch_dec_${_idGenerator()}$ext'));
+      await tempFile.writeAsBytes(decrypted, flush: true);
+      return tempFile;
+    } on FileSystemException catch (error) {
+      throw VaultStorageException(
+        'Failed to materialize decrypted temp file for "$localRelPath".',
+        cause: error,
+      );
+    }
   }
 
   @override
@@ -163,15 +348,17 @@ class AttachmentVaultImpl implements AttachmentVaultPort {
     }
   }
 
-  /// Atomically writes [bytes] to a validated [localRelPath] via a `.tmp` file.
+  /// Atomically writes [bytes] (encrypted when [keyProvider] is configured) to a
+  /// validated [localRelPath] via a `.tmp` file.
   Future<void> writeBytesAtRelativePath(String localRelPath, Uint8List bytes) async {
     final targetFile = await _resolveValidatedFile(localRelPath);
+    final payload = await encryptBytesForRelativePath(localRelPath, bytes);
     final tempFile = File('${targetFile.path}.tmp');
     try {
       if (!targetFile.parent.existsSync()) {
         await targetFile.parent.create(recursive: true);
       }
-      await tempFile.writeAsBytes(bytes, flush: true);
+      await tempFile.writeAsBytes(payload, flush: true);
       await tempFile.rename(targetFile.path);
     } on FileSystemException catch (error) {
       if (tempFile.existsSync()) {

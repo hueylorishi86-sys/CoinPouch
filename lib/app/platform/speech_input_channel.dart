@@ -201,8 +201,8 @@ class MethodChannelSpeechInputChannel implements SpeechInputChannel {
   }) : _methodChannel = methodChannel ?? const MethodChannel(channelName),
        _eventChannel = eventChannel ?? const EventChannel(eventChannelName);
 
-  static const String channelName = 'com.leakguard.app/speech_input';
-  static const String eventChannelName = 'com.leakguard.app/speech_input_events';
+  static const String channelName = 'com.hueylorishi.coinpouch/speech_input';
+  static const String eventChannelName = 'com.hueylorishi.coinpouch/speech_input_events';
   static const String unavailableErrorCode = 'UNAVAILABLE';
   static const String permissionDeniedErrorCode = 'PERMISSION_DENIED';
   static const String oemRestrictedErrorCode = 'OEM_RESTRICTED';

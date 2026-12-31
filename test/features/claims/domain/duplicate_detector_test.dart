@@ -1,5 +1,5 @@
+import 'package:coinpouch/features/claims/domain/duplicate_detector.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/features/claims/domain/duplicate_detector.dart';
 
 void main() {
   final dayMs = DateTime.utc(2026, 12, 24).millisecondsSinceEpoch;

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_tokens.dart';
-import 'leakguard_snackbar.dart';
+import 'coinpouch_snackbar.dart';
 
 /// Top-level convenience entry point for displaying the bounded pure-Flutter
 /// reimbursement celebration micro-confetti + shield pulse burst
@@ -15,7 +15,7 @@ void showReimburseCelebration(
   required String title,
   String? subtitle,
   Offset? origin,
-  Duration duration = LeakGuardMotion.celebrationBurst,
+  Duration duration = CoinPouchMotion.celebrationBurst,
   bool showToast = true,
 }) {
   ReimburseCelebrationOverlay.show(
@@ -35,7 +35,7 @@ void showReimburseCelebration(
 ///   [RepaintBoundary] [OverlayEntry] that never blocks touch input.
 /// - Strictly one-shot (`<= 420ms` default, never loops) and auto-removed on
 ///   completion or early dispose (zero leaked timers or overlay entries).
-/// - Fires [LeakGuardHaptics.confirm] once on invocation (survives reduced
+/// - Fires [CoinPouchHaptics.confirm] once on invocation (survives reduced
 ///   motion) and presents a clean [SnackBar] acknowledgment.
 /// - Under `MediaQuery.disableAnimationsOf(context) == true`, skips the
 ///   particle overlay completely and shows only the accessible feedback.
@@ -45,18 +45,18 @@ abstract final class ReimburseCelebrationOverlay {
     required String title,
     String? subtitle,
     Offset? origin,
-    Duration duration = LeakGuardMotion.celebrationBurst,
+    Duration duration = CoinPouchMotion.celebrationBurst,
     bool showToast = true,
   }) {
-    LeakGuardHaptics.confirm();
+    CoinPouchHaptics.confirm();
 
     final theme = Theme.of(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     if (showToast && title.isNotEmpty) {
-      showLeakGuardSnackBar(
+      showCoinPouchSnackBar(
         context,
-        duration: kLeakGuardSnackBarDefaultDuration,
+        duration: kCoinPouchSnackBarDefaultDuration,
         content: Row(
           children: <Widget>[
             ExcludeSemantics(
@@ -66,7 +66,7 @@ abstract final class ReimburseCelebrationOverlay {
                 color: theme.colorScheme.inversePrimary,
               ),
             ),
-            const SizedBox(width: LeakGuardSpacing.sm),
+            const SizedBox(width: CoinPouchSpacing.sm),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -236,7 +236,7 @@ class _CelebrationPainter extends CustomPainter {
   final Path _diamondPath = Path();
 
   /// 20 deterministic geometric micro-confetti particles radiating evenly from
-  /// the point of action in LeakGuard's cobalt/emerald/teal/amber palette.
+  /// the point of action in CoinPouch's cobalt/emerald/teal/amber palette.
   static final List<_ParticleSpec> _particles = List<_ParticleSpec>.generate(
     20,
     (index) {

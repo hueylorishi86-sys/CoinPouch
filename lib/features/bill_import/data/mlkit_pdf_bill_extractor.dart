@@ -168,7 +168,7 @@ final class MlKitPdfBillExtractor implements PdfBillTextExtractor {
 
     final tempPath = p.join(
       Directory.systemTemp.path,
-      'leakguard_pdf_bill_${DateTime.now().microsecondsSinceEpoch}_p$pageNumber.png',
+      'coinpouch_pdf_bill_${DateTime.now().microsecondsSinceEpoch}_p$pageNumber.png',
     );
     final tempFile = File(tempPath);
 

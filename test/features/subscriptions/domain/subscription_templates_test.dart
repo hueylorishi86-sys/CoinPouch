@@ -1,7 +1,7 @@
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/subscriptions/domain/subscription_templates.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/subscriptions/domain/subscription_templates.dart';
 
 void main() {
   group('SubscriptionTemplates catalog', () {

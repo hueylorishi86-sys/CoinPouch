@@ -1,6 +1,6 @@
+import 'package:coinpouch/features/piggy_bank/piggy_bank.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:leakguard/features/piggy_bank/piggy_bank.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/domain/entities.dart' show MonthlyBudget, toUtcCalendarDate;
@@ -11,7 +11,7 @@ import '../../features/bill_import/bill_import.dart';
 import '../../features/claims/presentation/claim_detail_screen.dart';
 import '../../features/claims/presentation/receipt_capture_screen.dart';
 import '../../features/dashboard/dashboard.dart';
-import '../../features/dashboard/presentation/leakguard_shield_screen.dart';
+import '../../features/dashboard/presentation/coinpouch_shield_screen.dart';
 import '../../features/ledger/domain/ledger_subscription_bridge.dart';
 import '../../features/ledger/presentation/presentation.dart';
 import '../../features/onboarding/onboarding.dart';
@@ -19,7 +19,7 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/settings/presentation/work_mode_provider.dart';
 import '../../features/subscriptions/presentation/presentation.dart';
 import '../platform/share_intent_channel.dart';
-import '../theme/leakguard_theme.dart';
+import '../theme/coinpouch_theme.dart';
 import 'app_shell_scaffold.dart';
 import 'workspace_hub_screen.dart';
 
@@ -123,7 +123,7 @@ abstract final class AppRouteNames {
 /// Shared cohesive route transition (`docs/UI_V3_SPEC.md` §3.3): subtle 4%
 /// directional slide + fade (`220ms` enter / `180ms` exit), honoring platform
 /// reduced-motion settings cleanly.
-CustomTransitionPage<T> buildLeakGuardPage<T>({
+CustomTransitionPage<T> buildCoinPouchPage<T>({
   required GoRouterState state,
   required Widget child,
   BuildContext? context,
@@ -132,10 +132,10 @@ CustomTransitionPage<T> buildLeakGuardPage<T>({
   const enter = Duration(milliseconds: 220);
   const exit = Duration(milliseconds: 180);
   final transitionDuration = context != null
-      ? LeakGuardMotion.resolveDuration(context, enter)
+      ? CoinPouchMotion.resolveDuration(context, enter)
       : enter;
   final reverseTransitionDuration = context != null
-      ? LeakGuardMotion.resolveDuration(context, exit)
+      ? CoinPouchMotion.resolveDuration(context, exit)
       : exit;
 
   return CustomTransitionPage<T>(
@@ -152,8 +152,8 @@ CustomTransitionPage<T> buildLeakGuardPage<T>({
       }
       final curved = CurvedAnimation(
         parent: animation,
-        curve: LeakGuardMotion.emphasizedDecel,
-        reverseCurve: LeakGuardMotion.exitCurve,
+        curve: CoinPouchMotion.emphasizedDecel,
+        reverseCurve: CoinPouchMotion.exitCurve,
       );
       final beginOffset = slideAxis == Axis.horizontal
           ? const Offset(0.04, 0)
@@ -549,7 +549,7 @@ final class AppRouteBuilders {
   ) {
     final year = int.tryParse(state.uri.queryParameters['year'] ?? '');
     final month = int.tryParse(state.uri.queryParameters['month'] ?? '');
-    return LeakGuardShieldScreen(
+    return CoinPouchShieldScreen(
       initialYear: year,
       initialMonth: month,
     );
@@ -615,13 +615,13 @@ GoRouter createAppRouter({
         name: AppRouteNames.onboarding,
         pageBuilder: (context, state) {
           final isReplay = state.uri.queryParameters['replay'] == 'true';
-          final duration = LeakGuardMotion.resolveDuration(
+          final duration = CoinPouchMotion.resolveDuration(
             context,
-            LeakGuardMotion.enterStandard,
+            CoinPouchMotion.enterStandard,
           );
-          final reverseDuration = LeakGuardMotion.resolveDuration(
+          final reverseDuration = CoinPouchMotion.resolveDuration(
             context,
-            LeakGuardMotion.exitStandard,
+            CoinPouchMotion.exitStandard,
           );
           return CustomTransitionPage<void>(
             key: state.pageKey,
@@ -633,8 +633,8 @@ GoRouter createAppRouter({
                   return FadeTransition(
                     opacity: CurvedAnimation(
                       parent: animation,
-                      curve: LeakGuardMotion.enterCurve,
-                      reverseCurve: LeakGuardMotion.exitCurve,
+                      curve: CoinPouchMotion.enterCurve,
+                      reverseCurve: CoinPouchMotion.exitCurve,
                     ),
                     child: child,
                   );
@@ -719,7 +719,7 @@ GoRouter createAppRouter({
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutePaths.piggyBank,
         name: AppRouteNames.piggyBank,
-        pageBuilder: (context, state) => buildLeakGuardPage<void>(
+        pageBuilder: (context, state) => buildCoinPouchPage<void>(
           context: context,
           state: state,
           child: builders.piggyBankBuilder(context, state),
@@ -729,7 +729,7 @@ GoRouter createAppRouter({
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutePaths.shield,
         name: AppRouteNames.shield,
-        pageBuilder: (context, state) => buildLeakGuardPage<void>(
+        pageBuilder: (context, state) => buildCoinPouchPage<void>(
           context: context,
           state: state,
           child: builders.shieldBuilder(context, state),
@@ -742,7 +742,7 @@ GoRouter createAppRouter({
         pageBuilder: (context, state) {
           final projectId = state.pathParameters['projectId']!;
           final openExport = state.uri.queryParameters['openExport'] == 'true';
-          return buildLeakGuardPage<void>(
+          return buildCoinPouchPage<void>(
             context: context,
             state: state,
             child: builders.claimDetailBuilder(
@@ -758,7 +758,7 @@ GoRouter createAppRouter({
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutePaths.receiptCapture,
         name: AppRouteNames.receiptCapture,
-        pageBuilder: (context, state) => buildLeakGuardPage<void>(
+        pageBuilder: (context, state) => buildCoinPouchPage<void>(
           context: context,
           state: state,
           slideAxis: Axis.vertical,
@@ -768,7 +768,7 @@ GoRouter createAppRouter({
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutePaths.captureAlias,
-        pageBuilder: (context, state) => buildLeakGuardPage<void>(
+        pageBuilder: (context, state) => buildCoinPouchPage<void>(
           context: context,
           state: state,
           slideAxis: Axis.vertical,
@@ -781,7 +781,7 @@ GoRouter createAppRouter({
         name: AppRouteNames.receiptEdit,
         pageBuilder: (context, state) {
           final expenseId = state.pathParameters['expenseId']!;
-          return buildLeakGuardPage<void>(
+          return buildCoinPouchPage<void>(
             context: context,
             state: state,
             child: builders.receiptEditBuilder(context, state, expenseId),
@@ -796,7 +796,7 @@ GoRouter createAppRouter({
           final payload = state.extra is SharedBillFilePayload
               ? state.extra! as SharedBillFilePayload
               : null;
-          return buildLeakGuardPage<void>(
+          return buildCoinPouchPage<void>(
             context: context,
             state: state,
             child: builders.billImportBuilder(context, state, payload),
@@ -809,7 +809,7 @@ GoRouter createAppRouter({
         name: AppRouteNames.subscriptionNew,
         pageBuilder: (context, state) {
           final templateId = state.uri.queryParameters['templateId'];
-          return buildLeakGuardPage<void>(
+          return buildCoinPouchPage<void>(
             context: context,
             state: state,
             child: builders.subscriptionNewBuilder(context, state, templateId),
@@ -822,7 +822,7 @@ GoRouter createAppRouter({
         name: AppRouteNames.subscriptionEdit,
         pageBuilder: (context, state) {
           final subscriptionId = state.pathParameters['subscriptionId']!;
-          return buildLeakGuardPage<void>(
+          return buildCoinPouchPage<void>(
             context: context,
             state: state,
             child: builders.subscriptionEditBuilder(
@@ -839,7 +839,7 @@ GoRouter createAppRouter({
         name: AppRouteNames.subscriptionDetail,
         pageBuilder: (context, state) {
           final subscriptionId = state.pathParameters['subscriptionId']!;
-          return buildLeakGuardPage<void>(
+          return buildCoinPouchPage<void>(
             context: context,
             state: state,
             child: builders.subscriptionDetailBuilder(

@@ -46,7 +46,7 @@ class MetricHeroCard extends StatelessWidget {
     return MergeSemantics(
       child: ElevatedSurfaceCard(
         onTap: onTap,
-        padding: const EdgeInsets.all(LeakGuardSpacing.md),
+        padding: const EdgeInsets.all(CoinPouchSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -60,18 +60,18 @@ class MetricHeroCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: iconBg,
                     borderRadius: const BorderRadius.all(
-                      Radius.circular(LeakGuardRadius.squircleCompact),
+                      Radius.circular(CoinPouchRadius.squircleCompact),
                     ),
                   ),
                   child: ExcludeSemantics(
                     child: Icon(
                       icon,
-                      size: LeakGuardIconSize.sm,
+                      size: CoinPouchIconSize.sm,
                       color: iconFg,
                     ),
                   ),
                 ),
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 Expanded(
                   child: Text(
                     title,
@@ -84,13 +84,13 @@ class MetricHeroCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             MoneyText(
               amount,
-              style: LeakGuardTypography.kpiMoney(context, color: amountColor),
+              style: CoinPouchTypography.kpiMoney(context, color: amountColor),
               scaleDown: true,
             ),
-            const SizedBox(height: LeakGuardSpacing.xxs),
+            const SizedBox(height: CoinPouchSpacing.xxs),
             Text(
               subtitle,
               style: textTheme.bodySmall?.tabular,
@@ -98,7 +98,7 @@ class MetricHeroCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             if (secondaryFootnote != null && secondaryFootnote!.isNotEmpty) ...[
-              const SizedBox(height: LeakGuardSpacing.xxs),
+              const SizedBox(height: CoinPouchSpacing.xxs),
               Text(
                 secondaryFootnote!,
                 style: textTheme.labelSmall?.tabular,

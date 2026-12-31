@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/security/pbkdf2.dart';
+import 'package:coinpouch/core/security/security_providers.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/security/pbkdf2.dart';
-import 'package:leakguard/core/security/security_providers.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -41,7 +41,7 @@ void main() {
   });
 
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('leakguard_backup_test_');
+    tempDir = await Directory.systemTemp.createTemp('coinpouch_backup_test_');
     sourceDb = AppDatabase.inMemory();
     targetDb = AppDatabase.inMemory();
 
@@ -420,7 +420,7 @@ void main() {
         ),
       );
 
-      final backupPath = p.join(tempDir.path, 'exports', 'leakguard_backup.lgbk');
+      final backupPath = p.join(tempDir.path, 'exports', 'coinpouch_backup.lgbk');
       const passphrase = 'Correct-Horse-Battery-Staple-2026!';
 
       final exportResult = await sourceBackup.exportEncryptedBackup(passphrase, backupPath);
@@ -1056,6 +1056,168 @@ void main() {
         () => targetBackup.restoreEncryptedBackup(pass, futurePath),
         throwsA(isA<BackupException>()),
       );
+    });
+  });
+
+  group('EncryptedBackupService v2 AES-GCM, v1 compat, snapshot & atomic swap', () {
+    test('defaultPbkdf2Iterations matches OWASP 600000 baseline', () {
+      expect(EncryptedBackupService.defaultPbkdf2Iterations, 600000);
+    });
+
+    test('exports v2 (0x02) header and decrypts encrypted CPVF vault blobs cleanly', () async {
+      const vaultKeyHex = 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789';
+      var encId = 0;
+      final encSrcVault = AttachmentVaultImpl(
+        baseDirectoryProvider: () async => Directory(p.join(tempDir.path, 'enc_src')),
+        keyProvider: () async => vaultKeyHex,
+        clockUtc: () => DateTime.utc(2026, 12, 27),
+        idGenerator: () => 'bbbbbbbb-bbbb-4bbb-8bbb-${(++encId).toString().padLeft(12, '0')}',
+      );
+      final encDstVault = AttachmentVaultImpl(
+        baseDirectoryProvider: () async => Directory(p.join(tempDir.path, 'enc_dst')),
+        keyProvider: () async => vaultKeyHex,
+        clockUtc: () => DateTime.utc(2026, 12, 27),
+      );
+      final encSrcBackup = EncryptedBackupService(
+        database: sourceDb,
+        attachmentVault: encSrcVault,
+        clockUtc: () => DateTime.utc(2026, 12, 30, 10, 0),
+        pbkdf2Iterations: 1500,
+      );
+      final encDstBackup = EncryptedBackupService(
+        database: targetDb,
+        attachmentVault: encDstVault,
+        clockUtc: () => DateTime.utc(2026, 12, 30, 11, 0),
+        pbkdf2Iterations: 1500,
+      );
+
+      final imgBytes = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4, 0xFF, 0xD9]);
+      final srcImg = File(p.join(tempDir.path, 'enc_in.jpg'))..writeAsBytesSync(imgBytes);
+      final stored = await encSrcVault.importFile(srcImg.path, AttachmentFileType.image);
+      // Confirm on-disk file is encrypted with CPVF.
+      final srcDisk = await File(await encSrcVault.resolveAbsolutePath(stored.localRelPath)).readAsBytes();
+      expect(ascii.decode(srcDisk.sublist(0, 4)), 'CPVF');
+
+      final archivePath = p.join(tempDir.path, 'v2_backup.lgbk');
+      await encSrcBackup.exportEncryptedBackup('Strong-Pass-2026!', archivePath);
+
+      final archiveBytes = await File(archivePath).readAsBytes();
+      expect(ascii.decode(archiveBytes.sublist(0, 4)), 'LGBK');
+      expect(archiveBytes[4], 0x02);
+
+      // Tampering v2 AAD/header throws BackupException.
+      final tampered = Uint8List.fromList(archiveBytes);
+      tampered[6] ^= 0x01;
+      final tamperedPath = p.join(tempDir.path, 'v2_tampered.lgbk');
+      await File(tamperedPath).writeAsBytes(tampered, flush: true);
+      await expectLater(
+        () => encDstBackup.restoreEncryptedBackup('Strong-Pass-2026!', tamperedPath),
+        throwsA(isA<BackupException>()),
+      );
+
+      // Seed existing DB row + live vault file in target to verify pre-restore snapshot.
+      await targetDb.claimsDao.insertProject(
+        ReimbursementProjectsCompanion.insert(
+          id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+          title: 'PreRestoreProject',
+          baseCurrency: 'CNY',
+          createdAt: 1000,
+          updatedAt: 1000,
+        ),
+      );
+      const oldRel = 'vault/2026/01/old.jpg';
+      await encDstVault.writeBytesAtRelativePath(oldRel, Uint8List.fromList([9, 8, 7]));
+
+      final snapshotPath = p.join(tempDir.path, 'custom_backups', 'pre-restore.lgbk');
+      final res = await encDstBackup.restoreEncryptedBackup(
+        'Strong-Pass-2026!',
+        archivePath,
+        preRestoreSnapshotPath: snapshotPath,
+      );
+      expect(res.restoredAttachmentCount, 1);
+      expect(File(snapshotPath).existsSync(), isTrue);
+
+      // Restored file exists encrypted on disk AND decrypts back to original bytes.
+      final dstDisk = await File(await encDstVault.resolveAbsolutePath(stored.localRelPath)).readAsBytes();
+      expect(ascii.decode(dstDisk.sublist(0, 4)), 'CPVF');
+      expect(await encDstVault.readDecryptedBytes(stored.localRelPath), equals(imgBytes));
+      // Old vault file removed atomically by directory swap.
+      expect(File(await encDstVault.resolveAbsolutePath(oldRel)).existsSync(), isFalse);
+    });
+
+    test('leaves live vault untouched when DB restore fails FK integrity check', () async {
+      final liveBytes = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 4, 3, 2, 1]);
+      const liveRel = 'vault/2026/05/live_keep.jpg';
+      await targetVault.writeBytesAtRelativePath(liveRel, liveBytes);
+
+      final nowMs = DateTime.utc(2026, 12, 30).millisecondsSinceEpoch;
+      final badArchive = encryptRawBackupJson('pass-123', {
+        'format': 'leakguard_backup_v1',
+        'schemaVersion': 6,
+        'exportedAtUtcMs': nowMs,
+        'tables': {
+          'reimbursement_projects': <Object?>[],
+          'expense_items': [
+            {
+              'id': 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+              'projectId': 'non-existent-project-id',
+              'amountMinor': 100,
+              'currency': 'CNY',
+              'exchangeRateMicros': 1000000,
+              'convertedAmountMinor': 100,
+              'incurredAt': nowMs,
+              'merchant': 'Test',
+              'merchantNormalized': 'test',
+              'category': 'other',
+              'ocrVerified': false,
+              'duplicateWarningDismissed': false,
+              'notes': '',
+              'createdAt': nowMs,
+              'updatedAt': nowMs,
+            },
+          ],
+          'attachment_files': <Object?>[],
+          'subscriptions': <Object?>[],
+          'reminder_logs': <Object?>[],
+          'exchange_rates': <Object?>[],
+          'import_batches': <Object?>[],
+          'ledger_transactions': <Object?>[],
+          'monthly_budgets': <Object?>[],
+          'savings_jars': <Object?>[],
+          'savings_jar_entries': <Object?>[],
+          'custom_sub_categories': <Object?>[],
+          'settlement_records': <Object?>[],
+          'settlement_payments': <Object?>[],
+        },
+        'attachments': [
+          {
+            'localRelPath': 'vault/2026/12/should_not_land.jpg',
+            'sha256': sha256.convert([1, 2, 3]).toString(),
+            'dataBase64': base64Encode([1, 2, 3]),
+          },
+        ],
+      });
+      final badPath = p.join(tempDir.path, 'bad_fk.lgbk');
+      await File(badPath).writeAsBytes(badArchive, flush: true);
+
+      await expectLater(
+        () => targetBackup.restoreEncryptedBackup('pass-123', badPath),
+        throwsA(isA<BackupException>()),
+      );
+
+      // Live vault MUST remain intact, and staged file must NOT land.
+      expect(await targetVault.readDecryptedBytes(liveRel), equals(liveBytes));
+      expect(
+        File(await targetVault.resolveAbsolutePath('vault/2026/12/should_not_land.jpg')).existsSync(),
+        isFalse,
+      );
+      // No leftover vault_staging_* directories.
+      final dstDocs = await targetVault.getVaultBaseDirectory();
+      final leftovers = dstDocs
+          .listSync()
+          .where((e) => p.basename(e.path).startsWith('vault_staging_'))
+          .toList();
+      expect(leftovers, isEmpty);
     });
   });
 

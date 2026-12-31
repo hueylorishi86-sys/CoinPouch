@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/router/app_router.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/widgets/widgets.dart';
 
 /// Supported initial capture modes forwarded to `/receipt/capture`.
@@ -80,13 +80,13 @@ Future<void> showQuickCaptureSheet(
   VoidCallback? onOpenQuickEntry,
   void Function(String location)? onNavigate,
 }) {
-  final enterDuration = LeakGuardMotion.resolveDuration(
+  final enterDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetEnter,
+    CoinPouchMotion.sheetEnter,
   );
-  final exitDuration = LeakGuardMotion.resolveDuration(
+  final exitDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetExit,
+    CoinPouchMotion.sheetExit,
   );
   return showModalBottomSheet<void>(
     context: context,
@@ -98,7 +98,7 @@ Future<void> showQuickCaptureSheet(
     sheetAnimationStyle: AnimationStyle(
       duration: enterDuration,
       reverseDuration: exitDuration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
     ),
     builder: (sheetContext) {
       return QuickCaptureSheet(
@@ -175,20 +175,20 @@ class QuickCaptureSheet extends StatelessWidget {
     return GlassSurface(
       key: const ValueKey('quick_capture_glass_sheet'),
       variant: GlassSurfaceVariant.sheet,
-      borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+      borderRadius: CoinPouchRadius.sheetTopBorderRadius,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.xs,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.xs,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
           ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+                maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -198,10 +198,10 @@ class QuickCaptureSheet extends StatelessWidget {
                     child: Container(
                       width: 36,
                       height: 4,
-                      margin: const EdgeInsets.only(bottom: LeakGuardSpacing.xs),
+                      margin: const EdgeInsets.only(bottom: CoinPouchSpacing.xs),
                       decoration: BoxDecoration(
                         color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                        borderRadius: LeakGuardRadius.pillBorderRadius,
+                        borderRadius: CoinPouchRadius.pillBorderRadius,
                       ),
                     ),
                   ),
@@ -220,7 +220,7 @@ class QuickCaptureSheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   if (showQuickEntryAction) ...[
                     _QuickCaptureActionTile(
                       key: const ValueKey('quick_capture_ledger_entry'),
@@ -230,7 +230,7 @@ class QuickCaptureSheet extends StatelessWidget {
                       subtitle: l10n.freeRecordEntrySub,
                       highlighted: true,
                       onTap: () {
-                        LeakGuardHaptics.lightTap();
+                        CoinPouchHaptics.lightTap();
                         if (onSelectQuickEntry != null) {
                           onSelectQuickEntry!();
                         } else {
@@ -238,7 +238,7 @@ class QuickCaptureSheet extends StatelessWidget {
                         }
                       },
                     ),
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                   ],
                   _QuickCaptureActionTile(
                     key: const ValueKey('quick_capture_piggy_bank'),
@@ -247,11 +247,11 @@ class QuickCaptureSheet extends StatelessWidget {
                     title: l10n.piggyQuickEntryTitle,
                     subtitle: l10n.piggyQuickEntrySub,
                     onTap: () {
-                      LeakGuardHaptics.lightTap();
+                      CoinPouchHaptics.lightTap();
                       onSelectLocation(AppRoutePaths.piggyBank);
                     },
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   _QuickCaptureActionTile(
                     key: const ValueKey('quick_capture_bill_import'),
                     categoryKey: 'utilities',
@@ -259,11 +259,11 @@ class QuickCaptureSheet extends StatelessWidget {
                     title: l10n.billImportQuickCaptureTitle,
                     subtitle: l10n.billImportQuickCaptureSub,
                     onTap: () {
-                      LeakGuardHaptics.lightTap();
+                      CoinPouchHaptics.lightTap();
                       onSelectLocation(AppRoutePaths.billImport);
                     },
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   _QuickCaptureActionTile(
                     key: const ValueKey('quick_capture_settlement'),
                     categoryKey: 'transfer',
@@ -271,11 +271,11 @@ class QuickCaptureSheet extends StatelessWidget {
                     title: l10n.quickCaptureSettlementTitle,
                     subtitle: l10n.quickCaptureSettlementSub,
                     onTap: () {
-                      LeakGuardHaptics.lightTap();
+                      CoinPouchHaptics.lightTap();
                       onSelectLocation(AppRoutePaths.claimsPath(action: 'new'));
                     },
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   _QuickCaptureActionTile(
                     key: const ValueKey('quick_capture_pdf'),
                     categoryKey: 'education',
@@ -283,7 +283,7 @@ class QuickCaptureSheet extends StatelessWidget {
                     title: l10n.quickCapturePdf,
                     subtitle: l10n.quickCapturePdfSub,
                     onTap: () {
-                      LeakGuardHaptics.lightTap();
+                      CoinPouchHaptics.lightTap();
                       onSelectLocation(
                         buildReceiptCaptureRoute(
                           mode: QuickCaptureMode.pdf,
@@ -292,7 +292,7 @@ class QuickCaptureSheet extends StatelessWidget {
                       );
                     },
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   _QuickCaptureActionTile(
                     key: const ValueKey('quick_capture_camera'),
                     categoryKey: 'reimbursement_in',
@@ -300,7 +300,7 @@ class QuickCaptureSheet extends StatelessWidget {
                     title: l10n.quickCaptureCamera,
                     subtitle: l10n.quickCaptureCameraSub,
                     onTap: () {
-                      LeakGuardHaptics.lightTap();
+                      CoinPouchHaptics.lightTap();
                       onSelectLocation(
                         buildReceiptCaptureRoute(
                           mode: QuickCaptureMode.camera,
@@ -310,7 +310,7 @@ class QuickCaptureSheet extends StatelessWidget {
                     },
                   ),
                   if (showSubscriptionAction) ...[
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     _QuickCaptureActionTile(
                       key: const ValueKey('quick_capture_subscription'),
                       categoryKey: 'subscription',
@@ -318,7 +318,7 @@ class QuickCaptureSheet extends StatelessWidget {
                       title: l10n.quickCaptureSub,
                       subtitle: l10n.quickCaptureSubSub,
                       onTap: () {
-                        LeakGuardHaptics.lightTap();
+                        CoinPouchHaptics.lightTap();
                         onSelectLocation(AppRoutePaths.subscriptionNew);
                       },
                     ),
@@ -358,7 +358,7 @@ class _QuickCaptureActionTile extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       onTap: onTap,
-      borderRadius: LeakGuardRadius.card,
+      borderRadius: CoinPouchRadius.card,
       backgroundColor: highlighted
           ? colorScheme.primaryContainer.withValues(alpha: 0.42)
           : null,
@@ -366,8 +366,8 @@ class _QuickCaptureActionTile extends StatelessWidget {
           ? colorScheme.primary.withValues(alpha: 0.45)
           : null,
       padding: const EdgeInsets.symmetric(
-        horizontal: LeakGuardSpacing.md,
-        vertical: LeakGuardSpacing.sm,
+        horizontal: CoinPouchSpacing.md,
+        vertical: CoinPouchSpacing.sm,
       ),
       child: Row(
         children: [
@@ -376,7 +376,7 @@ class _QuickCaptureActionTile extends StatelessWidget {
             iconOverride: iconOverride,
             size: CategorySquircleSize.standard,
           ),
-          const SizedBox(width: LeakGuardSpacing.sm),
+          const SizedBox(width: CoinPouchSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,11 +396,11 @@ class _QuickCaptureActionTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           ExcludeSemantics(
             child: Icon(
               Icons.chevron_right_rounded,
-              size: LeakGuardIconSize.md,
+              size: CoinPouchIconSize.md,
               color: highlighted ? colorScheme.primary : colorScheme.onSurfaceVariant,
             ),
           ),

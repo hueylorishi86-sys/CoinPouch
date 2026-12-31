@@ -1,6 +1,6 @@
 import 'enums.dart';
 
-/// Base marker for LeakGuard domain exceptions.
+/// Base marker for CoinPouch domain exceptions.
 abstract class DomainException implements Exception {
   const DomainException(this.message);
 

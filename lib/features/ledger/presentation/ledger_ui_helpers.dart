@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../domain/category_catalog.dart';
@@ -54,7 +54,7 @@ String ledgerSubCategoryDisplay(BuildContext context, String subCategory) {
 }
 
 /// Resolves the WCAG-verified [CategoryStyleToken] for [category] from the
-/// active theme's [LeakGuardCategoryColors] extension.
+/// active theme's [CoinPouchCategoryColors] extension.
 CategoryStyleToken ledgerCategoryStyle(
   BuildContext context,
   LedgerCategory category,

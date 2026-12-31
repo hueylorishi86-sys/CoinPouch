@@ -1,10 +1,10 @@
 import 'dart:convert';
 
+import 'package:coinpouch/core/security/app_lock_service.dart';
+import 'package:coinpouch/core/security/pbkdf2.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/security/app_lock_service.dart';
-import 'package:leakguard/core/security/pbkdf2.dart';
 import 'package:local_auth/local_auth.dart';
 
 final class _InMemorySecureStore implements SecureKeyValueStore {
@@ -145,13 +145,13 @@ void main() {
 
   group('AppLockService authenticate & biometric fallback', () {
     test('authenticates via biometrics when supported and successful', () async {
-      final ok = await service.authenticate(localizedReason: 'Unlock LeakGuard');
+      final ok = await service.authenticate(localizedReason: 'Unlock CoinPouch');
 
       expect(ok, isTrue);
       expect(biometric.authenticateCallCount, 1);
 
       final detailed = await service.authenticateWithDetails(
-        localizedReason: 'Unlock LeakGuard',
+        localizedReason: 'Unlock CoinPouch',
       );
       expect(detailed.isAuthenticated, isTrue);
       expect(detailed.status, AppLockAuthStatus.authenticatedBiometric);
@@ -170,7 +170,7 @@ void main() {
 
         // Without PIN supplied, does not throw and signals PIN fallback is available.
         final withoutPin = await service.authenticateWithDetails(
-          localizedReason: 'Unlock LeakGuard',
+          localizedReason: 'Unlock CoinPouch',
         );
         expect(withoutPin.isAuthenticated, isFalse);
         expect(withoutPin.status, AppLockAuthStatus.requiresPinFallback);
@@ -178,14 +178,14 @@ void main() {
 
         // Supplying valid PIN unlocks cleanly.
         final withPin = await service.authenticate(
-          localizedReason: 'Unlock LeakGuard',
+          localizedReason: 'Unlock CoinPouch',
           pin: '987654',
         );
         expect(withPin, isTrue);
 
         // Supplying wrong PIN fails cleanly.
         final withWrongPin = await service.authenticate(
-          localizedReason: 'Unlock LeakGuard',
+          localizedReason: 'Unlock CoinPouch',
           pin: '000000',
         );
         expect(withWrongPin, isFalse);
@@ -197,7 +197,7 @@ void main() {
       await service.setPin('112233');
 
       final res = await service.authenticateWithDetails(
-        localizedReason: 'Unlock LeakGuard',
+        localizedReason: 'Unlock CoinPouch',
       );
       expect(res.isAuthenticated, isFalse);
       expect(res.status, AppLockAuthStatus.requiresPinFallback);
@@ -214,10 +214,102 @@ void main() {
         ..available = const [];
 
       final res = await service.authenticateWithDetails(
-        localizedReason: 'Unlock LeakGuard',
+        localizedReason: 'Unlock CoinPouch',
       );
       expect(res.isAuthenticated, isFalse);
       expect(res.status, AppLockAuthStatus.biometricUnavailable);
+    });
+  });
+
+  group('AppLockService hardening & persistent lockout', () {
+    test('defaultPbkdf2Iterations matches OWASP 600000 baseline', () {
+      expect(AppLockService.defaultPbkdf2Iterations, 600000);
+    });
+
+    test('accepts strong 8..64-char mixed passcodes and rejects whitespace/short values', () async {
+      const passcode = 'CoinPouch#2027!';
+      await service.setPin(passcode);
+      expect(await service.hasPin(), isTrue);
+      expect(store.values.values.join('|'), isNot(contains(passcode)));
+      expect(await service.verifyPin(passcode), isTrue);
+      expect(await service.verifyPin('CoinPouch#2027?'), isFalse);
+
+      for (final invalid in const ['1234567', 'bad pass', 'abc\tdefg', '']) {
+        await expectLater(
+          () => service.setPin(invalid),
+          throwsA(isA<ArgumentError>()),
+        );
+      }
+    });
+
+    test('enforces persistent 5-failure lockout, resets on success, keeps biometrics available', () async {
+      var nowUtc = DateTime.utc(2026, 12, 30, 10, 0, 0);
+      final lockoutService = AppLockService(
+        secureStore: store,
+        biometricAdapter: biometric,
+        clockUtc: () => nowUtc,
+        pbkdf2Iterations: 1000,
+      );
+      await lockoutService.setPin('246810');
+
+      // Failures 1..4: no lockout yet.
+      for (var i = 0; i < 4; i++) {
+        final r = await lockoutService.authenticateWithDetails(
+          localizedReason: 'Unlock',
+          pin: '000000',
+        );
+        expect(r.status, AppLockAuthStatus.failed);
+      }
+      expect(await lockoutService.getRemainingLockout(), isNull);
+
+      // Failure #5: 30s persistent lockout.
+      final fifth = await lockoutService.authenticateWithDetails(
+        localizedReason: 'Unlock',
+        pin: '000000',
+      );
+      expect(fifth.status, AppLockAuthStatus.lockedOut);
+      expect(fifth.lockoutRemaining, const Duration(seconds: 30));
+
+      // Fresh service instance backed by same store sees lockout immediately.
+      final reloaded = AppLockService(
+        secureStore: store,
+        biometricAdapter: biometric,
+        clockUtc: () => nowUtc,
+        pbkdf2Iterations: 1000,
+      );
+      final duringLockout = await reloaded.authenticateWithDetails(
+        localizedReason: 'Unlock',
+        pin: '246810',
+      );
+      expect(duringLockout.status, AppLockAuthStatus.lockedOut);
+      expect(await reloaded.verifyPin('246810'), isFalse);
+
+      // Biometric unlock still succeeds during PIN lockout and clears lockout!
+      final bioResult = await reloaded.authenticateWithDetails(
+        localizedReason: 'Unlock',
+      );
+      expect(bioResult.status, AppLockAuthStatus.authenticatedBiometric);
+      expect(await reloaded.getRemainingLockout(), isNull);
+      expect(await reloaded.verifyPin('246810'), isTrue);
+
+      // Trigger lockout again and verify exponential backoff (6 -> 60s).
+      for (var i = 0; i < 5; i++) {
+        await reloaded.verifyPin('111111');
+      }
+      expect(await reloaded.getRemainingLockout(), const Duration(seconds: 30));
+
+      nowUtc = nowUtc.add(const Duration(seconds: 31));
+      final sixth = await reloaded.authenticateWithDetails(
+        localizedReason: 'Unlock',
+        pin: '111111',
+      );
+      expect(sixth.status, AppLockAuthStatus.lockedOut);
+      expect(sixth.lockoutRemaining, const Duration(seconds: 60));
+
+      // After waiting out 61s, valid PIN unlocks and resets counter.
+      nowUtc = nowUtc.add(const Duration(seconds: 61));
+      expect(await reloaded.verifyPin('246810'), isTrue);
+      expect(await reloaded.getRemainingLockout(), isNull);
     });
   });
 

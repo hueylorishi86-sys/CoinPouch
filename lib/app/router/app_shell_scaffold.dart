@@ -6,7 +6,7 @@ import '../../core/domain/enums.dart';
 import '../../core/widgets/widgets.dart';
 import '../../features/settings/presentation/work_mode_provider.dart';
 import '../l10n/l10n_extensions.dart';
-import '../theme/leakguard_theme.dart';
+import '../theme/coinpouch_theme.dart';
 
 /// Top-level adaptive Material 3 V3.0 navigation shell hosting 4
 /// bookkeeping-first tabs + a prominent center quick-calculator `+` button
@@ -33,7 +33,7 @@ class AppShellScaffold extends ConsumerWidget {
   final void Function(BuildContext context)? onCenterAddPressed;
 
   void _onDestinationSelected(int index) {
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
@@ -41,7 +41,7 @@ class AppShellScaffold extends ConsumerWidget {
   }
 
   void _handleCenterAdd(BuildContext context) {
-    LeakGuardHaptics.lightTap();
+    CoinPouchHaptics.lightTap();
     if (onCenterAddPressed != null) {
       onCenterAddPressed!(context);
       return;
@@ -56,7 +56,7 @@ class AppShellScaffold extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final width = MediaQuery.sizeOf(context).width;
-    final useRail = width >= LeakGuardBreakpoints.expandedMin;
+    final useRail = width >= CoinPouchBreakpoints.expandedMin;
     final workMode = ref.watch(workModeProvider);
     final isLedgerMode = workMode == WorkMode.ledger;
     final showFab = navigationShell.currentIndex == 1;
@@ -92,9 +92,9 @@ class AppShellScaffold extends ConsumerWidget {
         ? Icons.add_alarm_rounded
         : Icons.add_rounded;
     final fabKeySuffix = '${navigationShell.currentIndex}_$isLedgerMode';
-    final fabAnimDuration = LeakGuardMotion.resolveDuration(
+    final fabAnimDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.stateChange,
+      CoinPouchMotion.stateChange,
     );
 
     final fab = showFab && onQuickAddPressed != null
@@ -106,13 +106,13 @@ class AppShellScaffold extends ConsumerWidget {
               child: FloatingActionButton(
                 tooltip: l10n.quickCaptureTitle,
                 onPressed: () {
-                  LeakGuardHaptics.lightTap();
+                  CoinPouchHaptics.lightTap();
                   onQuickAddPressed!(context, navigationShell.currentIndex);
                 },
                 child: AnimatedSwitcher(
                   duration: fabAnimDuration,
-                  switchInCurve: LeakGuardMotion.emphasizedDecel,
-                  switchOutCurve: LeakGuardMotion.exitCurve,
+                  switchInCurve: CoinPouchMotion.emphasizedDecel,
+                  switchOutCurve: CoinPouchMotion.exitCurve,
                   transitionBuilder: (child, animation) {
                     if (MediaQuery.disableAnimationsOf(context)) {
                       return child;
@@ -158,8 +158,8 @@ class AppShellScaffold extends ConsumerWidget {
                   labelType: NavigationRailLabelType.all,
                   leading: Padding(
                     padding: const EdgeInsets.only(
-                      top: LeakGuardSpacing.sm,
-                      bottom: LeakGuardSpacing.md,
+                      top: CoinPouchSpacing.sm,
+                      bottom: CoinPouchSpacing.md,
                     ),
                     child: centerCalculatorButton,
                   ),
@@ -199,9 +199,9 @@ class AppShellScaffold extends ConsumerWidget {
       3 => 4,
       _ => 0,
     };
-    final indicatorDuration = LeakGuardMotion.resolveDuration(
+    final indicatorDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.stateChange,
+      CoinPouchMotion.stateChange,
     );
 
     return DynamicGlassBackdrop(
@@ -213,10 +213,10 @@ class AppShellScaffold extends ConsumerWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              LeakGuardSpacing.sm,
-              LeakGuardSpacing.xxs,
-              LeakGuardSpacing.sm,
-              LeakGuardSpacing.xs,
+              CoinPouchSpacing.sm,
+              CoinPouchSpacing.xxs,
+              CoinPouchSpacing.sm,
+              CoinPouchSpacing.xs,
             ),
             child: GlassSurface(
               key: const ValueKey('app_shell_glass_nav_dock'),
@@ -240,7 +240,7 @@ class AppShellScaffold extends ConsumerWidget {
                           AnimatedPositionedDirectional(
                             key: const ValueKey('shell_nav_sliding_pill'),
                             duration: indicatorDuration,
-                            curve: LeakGuardMotion.fluidSpring,
+                            curve: CoinPouchMotion.fluidSpring,
                             start: activeSlotIndex * slotWidth + 3,
                             top: 2,
                             bottom: 2,
@@ -434,9 +434,9 @@ class _GlassNavSlot extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final isDark = theme.brightness == Brightness.dark;
-    final animDuration = LeakGuardMotion.resolveDuration(
+    final animDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.stateChange,
+      CoinPouchMotion.stateChange,
     );
 
     final iconColor = selected
@@ -464,17 +464,17 @@ class _GlassNavSlot extends StatelessWidget {
                 AnimatedScale(
                   scale: selected ? 1.06 : 1.0,
                   duration: animDuration,
-                  curve: LeakGuardMotion.fluidSpring,
+                  curve: CoinPouchMotion.fluidSpring,
                   child: Icon(
                     selected ? destination.selectedIcon : destination.icon,
-                    size: LeakGuardIconSize.md,
+                    size: CoinPouchIconSize.md,
                     color: iconColor,
                   ),
                 ),
                 const SizedBox(height: 3),
                 AnimatedDefaultTextStyle(
                   duration: animDuration,
-                  curve: LeakGuardMotion.enterCurve,
+                  curve: CoinPouchMotion.enterCurve,
                   style: (textTheme.labelMedium ?? const TextStyle(fontSize: 12))
                       .copyWith(
                         color: labelColor,

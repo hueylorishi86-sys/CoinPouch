@@ -1,13 +1,15 @@
+import 'dart:typed_data';
+
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/claims/data/claims_providers.dart';
+import 'package:coinpouch/features/claims/data/claims_repository_impl.dart';
+import 'package:coinpouch/features/claims/domain/claims_repository.dart';
+import 'package:coinpouch/features/claims/domain/duplicate_detector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/claims/data/claims_providers.dart';
-import 'package:leakguard/features/claims/data/claims_repository_impl.dart';
-import 'package:leakguard/features/claims/domain/claims_repository.dart';
-import 'package:leakguard/features/claims/domain/duplicate_detector.dart';
 
 final class _FakeVaultPort implements AttachmentVaultPort {
   final List<String> deletedPaths = [];
@@ -31,6 +33,9 @@ final class _FakeVaultPort implements AttachmentVaultPort {
 
   @override
   Future<String> resolveAbsolutePath(String localRelPath) async => '/sandbox/$localRelPath';
+
+  @override
+  Future<Uint8List> readDecryptedBytes(String localRelPath) async => Uint8List(0);
 
   @override
   Future<void> deleteFile(String localRelPath) async {

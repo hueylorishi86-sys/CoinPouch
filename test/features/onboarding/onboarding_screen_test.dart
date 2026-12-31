@@ -1,16 +1,16 @@
 import 'dart:io';
 
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/features/onboarding/onboarding.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/features/onboarding/onboarding.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('OnboardingStorage unit tests', () {
     test('FileOnboardingStorage persists onboarding_v1.done and supports reset', () async {
-      final tempDir = Directory.systemTemp.createTempSync('leakguard_onboarding_');
+      final tempDir = Directory.systemTemp.createTempSync('coinpouch_onboarding_');
       addTearDown(() {
         if (tempDir.existsSync()) {
           tempDir.deleteSync(recursive: true);
@@ -68,8 +68,8 @@ void main() {
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          theme: LeakGuardTheme.light,
-          darkTheme: LeakGuardTheme.dark,
+          theme: CoinPouchTheme.light,
+          darkTheme: CoinPouchTheme.dark,
           themeMode: themeMode,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(

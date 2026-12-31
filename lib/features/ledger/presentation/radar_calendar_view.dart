@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -43,11 +43,11 @@ class RadarCalendarView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _SafeStreakSummaryCard(month: month),
-        const SizedBox(height: LeakGuardSpacing.sm),
+        const SizedBox(height: CoinPouchSpacing.sm),
         _RadarCalendarGridCard(
           month: month,
           onSelectDay: (cell) {
-            LeakGuardHaptics.selection();
+            CoinPouchHaptics.selection();
             showRadarDayDetailSheet(
               context,
               cell: cell,
@@ -74,13 +74,13 @@ Future<void> showRadarDayDetailSheet(
   ValueChanged<String>? onOpenProject,
   ValueChanged<String>? onOpenSubscription,
 }) {
-  final enterDuration = LeakGuardMotion.resolveDuration(
+  final enterDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetEnter,
+    CoinPouchMotion.sheetEnter,
   );
-  final exitDuration = LeakGuardMotion.resolveDuration(
+  final exitDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetExit,
+    CoinPouchMotion.sheetExit,
   );
 
   return showModalBottomSheet<void>(
@@ -93,7 +93,7 @@ Future<void> showRadarDayDetailSheet(
     sheetAnimationStyle: AnimationStyle(
       duration: enterDuration,
       reverseDuration: exitDuration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
     ),
     builder: (sheetContext) {
       return _RadarDayDetailSheet(
@@ -122,13 +122,13 @@ class _SafeStreakSummaryCard extends StatelessWidget {
     final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
 
     return ElevatedSurfaceCard(
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Wrap(
-            spacing: LeakGuardSpacing.xs,
-            runSpacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.xs,
+            runSpacing: CoinPouchSpacing.xs,
             children: <Widget>[
               _SummaryStatPill(
                 icon: Icons.verified_rounded,
@@ -165,15 +165,15 @@ class _SafeStreakSummaryCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Divider(
             height: 1,
             color: colorScheme.outlineVariant.withValues(alpha: 0.6),
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Wrap(
-            spacing: LeakGuardSpacing.sm,
-            runSpacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.sm,
+            runSpacing: CoinPouchSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               _IntensityScaleLegend(
@@ -236,7 +236,7 @@ class _SummaryStatPill extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: background,
-        borderRadius: LeakGuardRadius.pillBorderRadius,
+        borderRadius: CoinPouchRadius.pillBorderRadius,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -402,10 +402,10 @@ class _RadarCalendarGridCard extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       padding: const EdgeInsets.fromLTRB(
-        LeakGuardSpacing.xs,
-        LeakGuardSpacing.sm,
-        LeakGuardSpacing.xs,
-        LeakGuardSpacing.sm,
+        CoinPouchSpacing.xs,
+        CoinPouchSpacing.sm,
+        CoinPouchSpacing.xs,
+        CoinPouchSpacing.sm,
       ),
       child: Column(
         children: <Widget>[
@@ -805,19 +805,19 @@ class _RadarDayDetailSheet extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: maxHeight,
-        maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+        maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
       ),
       child: GlassSurface(
         variant: GlassSurfaceVariant.sheet,
-        borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+        borderRadius: CoinPouchRadius.sheetTopBorderRadius,
         child: SafeArea(
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              LeakGuardSpacing.md,
-              LeakGuardSpacing.xs,
-              LeakGuardSpacing.md,
-              LeakGuardSpacing.md,
+              CoinPouchSpacing.md,
+              CoinPouchSpacing.xs,
+              CoinPouchSpacing.md,
+              CoinPouchSpacing.md,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -827,10 +827,10 @@ class _RadarDayDetailSheet extends StatelessWidget {
                   child: Container(
                     width: 36,
                     height: 4,
-                    margin: const EdgeInsets.only(bottom: LeakGuardSpacing.sm),
+                    margin: const EdgeInsets.only(bottom: CoinPouchSpacing.sm),
                     decoration: BoxDecoration(
                       color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                      borderRadius: LeakGuardRadius.pillBorderRadius,
+                      borderRadius: CoinPouchRadius.pillBorderRadius,
                     ),
                   ),
                 ),
@@ -839,8 +839,8 @@ class _RadarDayDetailSheet extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Wrap(
-                        spacing: LeakGuardSpacing.xs,
-                        runSpacing: LeakGuardSpacing.xxs,
+                        spacing: CoinPouchSpacing.xs,
+                        runSpacing: CoinPouchSpacing.xxs,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
                           Text(
@@ -864,9 +864,9 @@ class _RadarDayDetailSheet extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: LeakGuardSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.xs),
                 _DaySummaryTotalsStrip(cell: cell),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 Flexible(
                   child: SingleChildScrollView(
                     child: Column(
@@ -878,21 +878,21 @@ class _RadarDayDetailSheet extends StatelessWidget {
                             color: colorScheme.secondary,
                             label: l10n.radarCalendarSubEventsHeader,
                           ),
-                          const SizedBox(height: LeakGuardSpacing.xs),
+                          const SizedBox(height: CoinPouchSpacing.xs),
                           for (final sub in cell.subEvents) ...<Widget>[
                             _SubEventTile(
                               event: sub,
                               onTap: onOpenSubscription == null
                                   ? null
                                   : () {
-                                      LeakGuardHaptics.selection();
+                                      CoinPouchHaptics.selection();
                                       Navigator.of(context).pop();
                                       onOpenSubscription!(sub.subscriptionId);
                                     },
                             ),
-                            const SizedBox(height: LeakGuardSpacing.xs),
+                            const SizedBox(height: CoinPouchSpacing.xs),
                           ],
-                          const SizedBox(height: LeakGuardSpacing.xs),
+                          const SizedBox(height: CoinPouchSpacing.xs),
                         ],
                         if (cell.claimEvents.isNotEmpty) ...<Widget>[
                           _SheetSectionLabel(
@@ -900,21 +900,21 @@ class _RadarDayDetailSheet extends StatelessWidget {
                             color: colorScheme.primary,
                             label: l10n.radarCalendarClaimEventsHeader,
                           ),
-                          const SizedBox(height: LeakGuardSpacing.xs),
+                          const SizedBox(height: CoinPouchSpacing.xs),
                           for (final claim in cell.claimEvents) ...<Widget>[
                             _ClaimEventTile(
                               event: claim,
                               onTap: onOpenProject == null
                                   ? null
                                   : () {
-                                      LeakGuardHaptics.selection();
+                                      CoinPouchHaptics.selection();
                                       Navigator.of(context).pop();
                                       onOpenProject!(claim.projectId);
                                     },
                             ),
-                            const SizedBox(height: LeakGuardSpacing.xs),
+                            const SizedBox(height: CoinPouchSpacing.xs),
                           ],
-                          const SizedBox(height: LeakGuardSpacing.xs),
+                          const SizedBox(height: CoinPouchSpacing.xs),
                         ],
                         if (cell.transactions.isNotEmpty) ...<Widget>[
                           _SheetSectionLabel(
@@ -924,7 +924,7 @@ class _RadarDayDetailSheet extends StatelessWidget {
                               cell.transactions.length,
                             ),
                           ),
-                          const SizedBox(height: LeakGuardSpacing.xs),
+                          const SizedBox(height: CoinPouchSpacing.xs),
                           for (final tx in cell.transactions) ...<Widget>[
                             _DayTransactionRow(
                               transaction: tx,
@@ -932,25 +932,25 @@ class _RadarDayDetailSheet extends StatelessWidget {
                               onTap: onTapTransaction == null
                                   ? null
                                   : () {
-                                      LeakGuardHaptics.selection();
+                                      CoinPouchHaptics.selection();
                                       Navigator.of(context).pop();
                                       onTapTransaction!(tx);
                                     },
                             ),
-                            const SizedBox(height: LeakGuardSpacing.xs),
+                            const SizedBox(height: CoinPouchSpacing.xs),
                           ],
                         ],
                         if (!cell.hasAnyActivity)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: LeakGuardSpacing.md,
-                              vertical: LeakGuardSpacing.lg,
+                              horizontal: CoinPouchSpacing.md,
+                              vertical: CoinPouchSpacing.lg,
                             ),
                             decoration: BoxDecoration(
                               color: colorScheme.surfaceContainerLowest.withValues(
                                 alpha: 0.75,
                               ),
-                              borderRadius: LeakGuardRadius.cardBorderRadius,
+                              borderRadius: CoinPouchRadius.cardBorderRadius,
                               border: Border.all(
                                 color: colorScheme.outlineVariant.withValues(alpha: 0.6),
                               ),
@@ -962,7 +962,7 @@ class _RadarDayDetailSheet extends StatelessWidget {
                                   size: 30,
                                   color: colorScheme.primary.withValues(alpha: 0.75),
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.xs),
+                                const SizedBox(height: CoinPouchSpacing.xs),
                                 Text(
                                   l10n.radarCalendarDayEmptyTitle,
                                   textAlign: TextAlign.center,
@@ -983,13 +983,13 @@ class _RadarDayDetailSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: const Key('radar_calendar_backfill_button'),
                     onPressed: () {
-                      LeakGuardHaptics.confirm();
+                      CoinPouchHaptics.confirm();
                       Navigator.of(context).pop();
                       onBackfillDate(cell.dateUtc);
                     },
@@ -1064,7 +1064,7 @@ class _DaySummaryTotalsStrip extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               for (var i = 0; i < metrics.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(height: LeakGuardSpacing.xs),
+                if (i > 0) const SizedBox(height: CoinPouchSpacing.xs),
                 metrics[i],
               ],
             ],
@@ -1074,7 +1074,7 @@ class _DaySummaryTotalsStrip extends StatelessWidget {
         return Row(
           children: <Widget>[
             for (var i = 0; i < metrics.length; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: LeakGuardSpacing.xs),
+              if (i > 0) const SizedBox(width: CoinPouchSpacing.xs),
               Expanded(child: metrics[i]),
             ],
           ],
@@ -1105,15 +1105,15 @@ class _DayMetricChip extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLowest.withValues(alpha: 0.8),
-        borderRadius: LeakGuardRadius.cardBorderRadius,
+        borderRadius: CoinPouchRadius.cardBorderRadius,
         border: Border.all(
           color: colorScheme.outlineVariant.withValues(alpha: 0.65),
         ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: LeakGuardSpacing.sm,
-          vertical: LeakGuardSpacing.xs,
+          horizontal: CoinPouchSpacing.sm,
+          vertical: CoinPouchSpacing.xs,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1215,8 +1215,8 @@ class _SubEventTile extends StatelessWidget {
     return ElevatedSurfaceCard(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(
-        horizontal: LeakGuardSpacing.sm,
-        vertical: LeakGuardSpacing.xs,
+        horizontal: CoinPouchSpacing.sm,
+        vertical: CoinPouchSpacing.xs,
       ),
       child: Row(
         children: <Widget>[
@@ -1233,7 +1233,7 @@ class _SubEventTile extends StatelessWidget {
               color: colorScheme.onSecondaryContainer,
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.sm),
+          const SizedBox(width: CoinPouchSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1259,7 +1259,7 @@ class _SubEventTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 124),
             child: MoneyText(
@@ -1306,8 +1306,8 @@ class _ClaimEventTile extends StatelessWidget {
     return ElevatedSurfaceCard(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(
-        horizontal: LeakGuardSpacing.sm,
-        vertical: LeakGuardSpacing.xs,
+        horizontal: CoinPouchSpacing.sm,
+        vertical: CoinPouchSpacing.xs,
       ),
       child: Row(
         children: <Widget>[
@@ -1324,7 +1324,7 @@ class _ClaimEventTile extends StatelessWidget {
               color: colorScheme.onPrimaryContainer,
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.sm),
+          const SizedBox(width: CoinPouchSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1351,7 +1351,7 @@ class _ClaimEventTile extends StatelessWidget {
             ),
           ),
           if (event.amount != null) ...<Widget>[
-            const SizedBox(width: LeakGuardSpacing.xs),
+            const SizedBox(width: CoinPouchSpacing.xs),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 124),
               child: MoneyText(
@@ -1378,7 +1378,7 @@ class _DayTransactionRow extends StatelessWidget {
   });
 
   final LedgerTransaction transaction;
-  final LeakGuardSemanticColors semantic;
+  final CoinPouchSemanticColors semantic;
   final VoidCallback? onTap;
 
   @override
@@ -1399,8 +1399,8 @@ class _DayTransactionRow extends StatelessWidget {
     return ElevatedSurfaceCard(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(
-        horizontal: LeakGuardSpacing.sm,
-        vertical: LeakGuardSpacing.xs,
+        horizontal: CoinPouchSpacing.sm,
+        vertical: CoinPouchSpacing.xs,
       ),
       child: Row(
         children: <Widget>[
@@ -1408,7 +1408,7 @@ class _DayTransactionRow extends StatelessWidget {
             categoryKey: transaction.category.dbValue,
             size: CategorySquircleSize.compact,
           ),
-          const SizedBox(width: LeakGuardSpacing.sm),
+          const SizedBox(width: CoinPouchSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1432,7 +1432,7 @@ class _DayTransactionRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 124),
             child: MoneyText(

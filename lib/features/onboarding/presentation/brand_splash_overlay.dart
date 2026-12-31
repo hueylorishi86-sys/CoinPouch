@@ -3,7 +3,7 @@ import 'dart:async' show Timer;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 
 /// Full-screen brand splash poster displayed briefly on app launch before
 /// fading smoothly out into [child].
@@ -65,7 +65,7 @@ class _BrandSplashOverlayState extends State<BrandSplashOverlay>
     _opacity = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(
         parent: controller,
-        curve: LeakGuardMotion.exitCurve,
+        curve: CoinPouchMotion.exitCurve,
       ),
     );
     _displayTimer = Timer(widget.displayDuration, _startFadeOut);
@@ -86,7 +86,7 @@ class _BrandSplashOverlayState extends State<BrandSplashOverlay>
       return;
     }
 
-    final resolvedDuration = LeakGuardMotion.resolveDuration(
+    final resolvedDuration = CoinPouchMotion.resolveDuration(
       context,
       widget.fadeDuration,
     );

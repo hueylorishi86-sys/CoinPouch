@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
 
 import 'receipt_parser.dart';
 

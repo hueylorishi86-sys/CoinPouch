@@ -2,16 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/security/attachment_vault.dart';
+import 'package:coinpouch/core/security/encrypted_backup_service.dart';
+import 'package:coinpouch/core/security/pbkdf2.dart';
+import 'package:coinpouch/features/bill_import/domain/bill_import_models.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/security/attachment_vault.dart';
-import 'package:leakguard/core/security/encrypted_backup_service.dart';
-import 'package:leakguard/core/security/pbkdf2.dart';
-import 'package:leakguard/features/bill_import/domain/bill_import_models.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
@@ -652,7 +652,7 @@ void main() {
     late Directory tempDir;
 
     setUp(() async {
-      tempDir = await Directory.systemTemp.createTemp('leakguard_mig_v2_');
+      tempDir = await Directory.systemTemp.createTemp('coinpouch_mig_v2_');
     });
 
     tearDown(() async {
@@ -664,8 +664,9 @@ void main() {
     test(
       'MIG-01: upgrades real on-disk SQLCipher v1 database to v2 with 100% data retention',
       () async {
-        // Production DB filename MUST remain leakguard_v1.db.
-        expect(defaultDatabaseFilename, equals('leakguard_v1.db'));
+        // Production DB filename is coinpouch_v1.db (migrated from leakguard_v1.db).
+        expect(defaultDatabaseFilename, equals('coinpouch_v1.db'));
+        expect(legacyDatabaseFilename, equals('leakguard_v1.db'));
 
         final dbPath = p.join(tempDir.path, defaultDatabaseFilename);
         _createAuthenticV1SqlCipherDatabase(
@@ -1692,7 +1693,7 @@ void main() {
     const manualNullTx2 = '88888888-8888-4888-8888-888888888886';
 
     setUp(() async {
-      tempDir = await Directory.systemTemp.createTemp('leakguard_mig_v3_');
+      tempDir = await Directory.systemTemp.createTemp('coinpouch_mig_v3_');
     });
 
     tearDown(() async {
@@ -1704,7 +1705,8 @@ void main() {
     test(
       'MIG3-01: upgrades real on-disk SQLCipher v2->v3 AND v1->v3 with 100% row retention and NULL v3 columns on legacy rows',
       () async {
-        expect(defaultDatabaseFilename, equals('leakguard_v1.db'));
+        expect(defaultDatabaseFilename, equals('coinpouch_v1.db'));
+        expect(legacyDatabaseFilename, equals('leakguard_v1.db'));
 
         // Part A: Real on-disk SQLCipher v2 -> v3 upgrade.
         final v2DbPath = p.join(tempDir.path, defaultDatabaseFilename);

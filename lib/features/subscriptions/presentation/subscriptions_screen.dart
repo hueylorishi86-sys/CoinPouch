@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/router/app_router.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/notifications/local_notification_scheduler.dart';
@@ -131,14 +131,14 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     await repo.markStatus(sub.id, nextStatus);
     await _reconcileReminders();
     if (nextStatus == SubscriptionStatus.cancelled) {
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
     } else {
-      unawaited(LeakGuardHaptics.selection());
+      unawaited(CoinPouchHaptics.selection());
     }
 
     if (!mounted || !offerUndo) return;
     final l10n = context.l10n;
-    showLeakGuardSnackBar(
+    showCoinPouchSnackBar(
       context,
       message: '${sub.name} · ${_statusLabel(nextStatus, l10n)}',
       action: SnackBarAction(
@@ -155,7 +155,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     final repo = ref.read(subscriptionRepositoryProvider);
     await repo.advanceBillingCycle(sub.id);
     await _reconcileReminders();
-    unawaited(LeakGuardHaptics.confirm());
+    unawaited(CoinPouchHaptics.confirm());
   }
 
   Future<void> _handleLogAndAdvance(Subscription sub) async {
@@ -174,7 +174,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
         nowUtc: nowUtc,
       );
       await _reconcileReminders();
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
 
       if (!mounted) return;
       final l10n = context.l10n;
@@ -184,14 +184,14 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           : l10n.subLedgerLoggedToast(
               result.ledgerTransaction.amount.format(locale: locale),
             );
-      showLeakGuardSnackBar(
+      showCoinPouchSnackBar(
         context,
         message: message,
-        duration: kLeakGuardSnackBarActionDuration,
+        duration: kCoinPouchSnackBarActionDuration,
       );
     } catch (_) {
       if (!mounted) return;
-      showLeakGuardSnackBar(context, message: context.l10n.errorUnexpected);
+      showCoinPouchSnackBar(context, message: context.l10n.errorUnexpected);
     } finally {
       if (mounted) {
         setState(() => _loggingSubscriptionIds.remove(sub.id));
@@ -242,7 +242,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     );
     final fixedSubscriptionShareBps =
         monthSummaryAsync.value?.fixedSubscriptionShareBps ?? 0;
-    LeakGuardShieldSummary? shieldSummary;
+    CoinPouchShieldSummary? shieldSummary;
     try {
       shieldSummary = ref.watch(currentMonthShieldSummaryProvider).value;
     } catch (_) {
@@ -254,7 +254,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
         shieldLitCount: shieldSummary?.unlockedBadgeCount,
         shieldTotalCount: shieldSummary?.badges.length,
         onShieldPressed: () {
-          LeakGuardHaptics.lightTap();
+          CoinPouchHaptics.lightTap();
           _navigate(AppRoutePaths.shield, push: true);
         },
         extraActions: [
@@ -269,9 +269,9 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
         top: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final horizontalPadding = constraints.maxWidth >= LeakGuardBreakpoints.compactMax
-                ? LeakGuardSpacing.xl
-                : LeakGuardSpacing.md;
+            final horizontalPadding = constraints.maxWidth >= CoinPouchBreakpoints.compactMax
+                ? CoinPouchSpacing.xl
+                : CoinPouchSpacing.md;
 
             if (subsAsync.hasError) {
               return _SubscriptionsErrorView(
@@ -290,14 +290,14 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
               return Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+                    maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
                   ),
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(
                       horizontalPadding,
-                      LeakGuardSpacing.xl,
+                      CoinPouchSpacing.xl,
                       horizontalPadding,
-                      LeakGuardSpacing.bottomNavClearance,
+                      CoinPouchSpacing.bottomNavClearance,
                     ),
                     child: EmptyStateCard(
                       key: const ValueKey('subs_empty_state'),
@@ -369,16 +369,16 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
             return Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                  maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+                  maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
                 ),
                 child: CustomScrollView(
                   slivers: [
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(
                         horizontalPadding,
-                        LeakGuardSpacing.md,
+                        CoinPouchSpacing.md,
                         horizontalPadding,
-                        LeakGuardSpacing.sm,
+                        CoinPouchSpacing.sm,
                       ),
                       sliver: SliverList.list(
                         children: [
@@ -396,7 +396,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                               fixedSubscriptionShareBps:
                                   fixedSubscriptionShareBps,
                               onTapSavings: () {
-                                LeakGuardHaptics.selection();
+                                CoinPouchHaptics.selection();
                                 setState(
                                   () => _activeFilter =
                                       SubscriptionFilterTab.pendingCancel,
@@ -405,13 +405,13 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                             ),
                           ),
                           if (showPermissionBanner) ...[
-                            const SizedBox(height: LeakGuardSpacing.sm),
+                            const SizedBox(height: CoinPouchSpacing.sm),
                             StaggeredEntrance(
                               index: 1,
                               child: _NotificationPermissionBanner(
                                 showOemTips: _showOemTips,
                                 onToggleOemTips: () {
-                                  LeakGuardHaptics.selection();
+                                  CoinPouchHaptics.selection();
                                   setState(() => _showOemTips = !_showOemTips);
                                 },
                                 onOpenSettings: _openNotificationSettings,
@@ -419,10 +419,10 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                             ),
                           ],
                           if (_hasReminderScheduleError) ...[
-                            const SizedBox(height: LeakGuardSpacing.sm),
+                            const SizedBox(height: CoinPouchSpacing.sm),
                             _ReminderErrorBanner(onResync: _reconcileReminders),
                           ],
-                          const SizedBox(height: LeakGuardSpacing.md),
+                          const SizedBox(height: CoinPouchSpacing.md),
                           StaggeredEntrance(
                             index: showPermissionBanner ? 2 : 1,
                             child: _FilterChipStrip(
@@ -436,7 +436,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                 SubscriptionFilterTab.cancelled: cancelledCount,
                               },
                               onSelect: (tab) {
-                                LeakGuardHaptics.selection();
+                                CoinPouchHaptics.selection();
                                 setState(() => _activeFilter = tab);
                               },
                             ),
@@ -447,18 +447,18 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(
                         horizontalPadding,
-                        filtered.isEmpty ? LeakGuardSpacing.sm : LeakGuardSpacing.xs,
+                        filtered.isEmpty ? CoinPouchSpacing.sm : CoinPouchSpacing.xs,
                         horizontalPadding,
-                        LeakGuardSpacing.bottomNavClearance,
+                        CoinPouchSpacing.bottomNavClearance,
                       ),
                       sliver: SliverToBoxAdapter(
                         child: AnimatedSwitcher(
-                          duration: LeakGuardMotion.resolveDuration(
+                          duration: CoinPouchMotion.resolveDuration(
                             context,
                             _kFluidMotionDuration,
                           ),
-                          switchInCurve: LeakGuardMotion.fluidSpring,
-                          switchOutCurve: LeakGuardMotion.exitCurve,
+                          switchInCurve: CoinPouchMotion.fluidSpring,
+                          switchOutCurve: CoinPouchMotion.exitCurve,
                           layoutBuilder: (currentChild, previousChildren) =>
                               Stack(
                                 alignment: Alignment.topCenter,
@@ -515,7 +515,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                         padding: EdgeInsets.only(
                                           top: bucketIndex == 0
                                               ? 0
-                                              : LeakGuardSpacing.md,
+                                              : CoinPouchSpacing.md,
                                         ),
                                         child: Column(
                                           crossAxisAlignment:
@@ -532,7 +532,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                               ),
                                             ),
                                             const SizedBox(
-                                              height: LeakGuardSpacing.xs,
+                                              height: CoinPouchSpacing.xs,
                                             ),
                                             for (
                                               var i = 0;
@@ -544,7 +544,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                             ) ...[
                                               if (i > 0)
                                                 const SizedBox(
-                                                  height: LeakGuardSpacing.sm,
+                                                  height: CoinPouchSpacing.sm,
                                                 ),
                                               _SubscriptionTimelineCard(
                                                 key: ValueKey(
@@ -788,8 +788,8 @@ class _SpendHealthBannerCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Wrap(
-            spacing: LeakGuardSpacing.sm,
-            runSpacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.sm,
+            runSpacing: CoinPouchSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             alignment: WrapAlignment.spaceBetween,
             children: [
@@ -825,18 +825,18 @@ class _SpendHealthBannerCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           AnimatedMoneyText(
             primaryMoney,
             key: const ValueKey('subs_hero_total'),
-            curve: LeakGuardMotion.fluidSpring,
-            style: LeakGuardTypography.heroMoney(
+            curve: CoinPouchMotion.fluidSpring,
+            style: CoinPouchTypography.heroMoney(
               context,
               color: heroTokens.onHeroPrimary,
             ),
             scaleDown: true,
           ),
-          const SizedBox(height: LeakGuardSpacing.xxs),
+          const SizedBox(height: CoinPouchSpacing.xxs),
           Row(
             children: [
               Text(
@@ -848,7 +848,7 @@ class _SpendHealthBannerCard extends StatelessWidget {
               Flexible(
                 child: AnimatedMoneyText(
                   secondaryMoney,
-                  curve: LeakGuardMotion.fluidSpring,
+                  curve: CoinPouchMotion.fluidSpring,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: heroTokens.onHeroSecondary,
                   ),
@@ -857,17 +857,17 @@ class _SpendHealthBannerCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           HeroMetricPill(
             key: const ValueKey('subs_ledger_share_pill'),
             leadingIcon: Icons.pie_chart_outline_rounded,
             label: l10n.ledgerFilterSubscription,
             valueText: l10n.subLedgerSpendRatioPill(sharePercentText),
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Wrap(
-            spacing: LeakGuardSpacing.xs,
-            runSpacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.xs,
+            runSpacing: CoinPouchSpacing.xs,
             children: [
               _HeroInlinePill(
                 icon: Icons.autorenew_rounded,
@@ -912,11 +912,11 @@ class _HeroInlinePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final heroTokens = theme.heroTokens;
-    const radius = LeakGuardRadius.badgeBorderRadius;
+    const radius = CoinPouchRadius.badgeBorderRadius;
 
     Widget content = Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: LeakGuardSpacing.sm,
+        horizontal: CoinPouchSpacing.sm,
         vertical: 6,
       ),
       child: Row(
@@ -1002,7 +1002,7 @@ class _FilterChipStrip extends StatelessWidget {
       child: Row(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(width: LeakGuardSpacing.xs),
+            if (i > 0) const SizedBox(width: CoinPouchSpacing.xs),
             ChoiceChip(
               key: ValueKey('subs_filter_${items[i].$1.name}'),
               selected: activeFilter == items[i].$1,
@@ -1089,7 +1089,7 @@ class _SubscriptionTimelineCard extends StatelessWidget {
     final card = ElevatedSurfaceCard(
       enableRefraction: false,
       onTap: onTap,
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1103,7 +1103,7 @@ class _SubscriptionTimelineCard extends StatelessWidget {
                   size: CategorySquircleSize.picker,
                 ),
               ),
-              const SizedBox(width: LeakGuardSpacing.sm),
+              const SizedBox(width: CoinPouchSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1125,13 +1125,13 @@ class _SubscriptionTimelineCard extends StatelessWidget {
                 ),
               ),
               if (!isLargeText) ...[
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     MoneyText(
                       subscription.amount,
-                      style: LeakGuardTypography.ledgerMoney(context),
+                      style: CoinPouchTypography.ledgerMoney(context),
                       textAlign: TextAlign.end,
                     ),
                     Text(
@@ -1204,15 +1204,15 @@ class _SubscriptionTimelineCard extends StatelessWidget {
             ],
           ),
           if (isLargeText) ...[
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             Wrap(
-              spacing: LeakGuardSpacing.xs,
-              runSpacing: LeakGuardSpacing.xxs,
+              spacing: CoinPouchSpacing.xs,
+              runSpacing: CoinPouchSpacing.xxs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 MoneyText(
                   subscription.amount,
-                  style: LeakGuardTypography.ledgerMoney(context),
+                  style: CoinPouchTypography.ledgerMoney(context),
                 ),
                 Text(
                   cycleText,
@@ -1221,7 +1221,7 @@ class _SubscriptionTimelineCard extends StatelessWidget {
               ],
             ),
           ],
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -1245,17 +1245,17 @@ class _SubscriptionTimelineCard extends StatelessWidget {
             ],
           ),
           if (subscription.cancelGuideNote.trim().isNotEmpty) ...[
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             CancelGuideCallout(
               note: subscription.cancelGuideNote.trim(),
               maxLines: 2,
             ),
           ],
           if (canLogToLedger || isUrgent || subscription.status == SubscriptionStatus.pendingCancel) ...[
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             Wrap(
-              spacing: LeakGuardSpacing.xs,
-              runSpacing: LeakGuardSpacing.xs,
+              spacing: CoinPouchSpacing.xs,
+              runSpacing: CoinPouchSpacing.xs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (canLogToLedger)
@@ -1270,7 +1270,7 @@ class _SubscriptionTimelineCard extends StatelessWidget {
                           )
                         : const Icon(
                             Icons.add_task_rounded,
-                            size: LeakGuardIconSize.sm,
+                            size: CoinPouchIconSize.sm,
                           ),
                     label: Text(l10n.subLedgerLogAndAdvance),
                   ),
@@ -1303,10 +1303,10 @@ class _SubscriptionTimelineCard extends StatelessWidget {
       confirmDismiss: (_) => onDelete(),
       background: Container(
         alignment: AlignmentDirectional.centerEnd,
-        padding: const EdgeInsets.symmetric(horizontal: LeakGuardSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: CoinPouchSpacing.lg),
         decoration: BoxDecoration(
           color: colorScheme.errorContainer,
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
         ),
         child: Icon(
           Icons.delete_outline_rounded,
@@ -1339,7 +1339,7 @@ class _NotificationPermissionBanner extends StatelessWidget {
       backgroundColor: semantic.warningContainer.withValues(alpha: 0.50),
       borderColor: semantic.warningBorder.withValues(alpha: 0.55),
       shadows: const <BoxShadow>[],
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1352,7 +1352,7 @@ class _NotificationPermissionBanner extends StatelessWidget {
                   color: semantic.onWarningContainer,
                 ),
               ),
-              const SizedBox(width: LeakGuardSpacing.sm),
+              const SizedBox(width: CoinPouchSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1363,7 +1363,7 @@ class _NotificationPermissionBanner extends StatelessWidget {
                         color: semantic.onWarningContainer,
                       ),
                     ),
-                    const SizedBox(height: LeakGuardSpacing.xxs),
+                    const SizedBox(height: CoinPouchSpacing.xxs),
                     Text(
                       l10n.permissionBannerBody,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -1376,15 +1376,15 @@ class _NotificationPermissionBanner extends StatelessWidget {
             ],
           ),
           AnimatedSize(
-            duration: LeakGuardMotion.resolveDuration(
+            duration: CoinPouchMotion.resolveDuration(
               context,
               _kFluidMotionDuration,
             ),
-            curve: LeakGuardMotion.fluidSpring,
+            curve: CoinPouchMotion.fluidSpring,
             alignment: Alignment.topCenter,
             child: showOemTips
                 ? Padding(
-                    padding: const EdgeInsets.only(top: LeakGuardSpacing.xs),
+                    padding: const EdgeInsets.only(top: CoinPouchSpacing.xs),
                     child: Text(
                       l10n.permissionOemTipsBody,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -1394,10 +1394,10 @@ class _NotificationPermissionBanner extends StatelessWidget {
                   )
                 : const SizedBox.shrink(),
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Wrap(
-            spacing: LeakGuardSpacing.xs,
-            runSpacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.xs,
+            runSpacing: CoinPouchSpacing.xs,
             children: [
               FilledButton(
                 onPressed: onOpenSettings,
@@ -1432,7 +1432,7 @@ class _ReminderErrorBanner extends StatelessWidget {
       backgroundColor: colorScheme.errorContainer.withValues(alpha: 0.55),
       borderColor: colorScheme.error.withValues(alpha: 0.55),
       shadows: const <BoxShadow>[],
-      padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+      padding: const EdgeInsets.all(CoinPouchSpacing.sm),
       child: Row(
         children: [
           ExcludeSemantics(
@@ -1441,7 +1441,7 @@ class _ReminderErrorBanner extends StatelessWidget {
               color: colorScheme.onErrorContainer,
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           Expanded(
             child: Text(
               l10n.errorNotificationSchedule,
@@ -1450,7 +1450,7 @@ class _ReminderErrorBanner extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           TextButton(
             onPressed: onResync,
             child: Text(l10n.subsResyncReminders),
@@ -1475,31 +1475,31 @@ class _SubscriptionsLoadingView extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+          maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
         ),
         child: ListView(
           padding: EdgeInsets.fromLTRB(
             horizontalPadding,
-            LeakGuardSpacing.md,
+            CoinPouchSpacing.md,
             horizontalPadding,
-            LeakGuardSpacing.bottomNavClearance,
+            CoinPouchSpacing.bottomNavClearance,
           ),
           children: [
             Container(
               height: 128,
               decoration: BoxDecoration(
                 color: placeholder,
-                borderRadius: LeakGuardRadius.cardBorderRadius,
+                borderRadius: CoinPouchRadius.cardBorderRadius,
               ),
             ),
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
             for (var i = 0; i < 4; i++) ...[
-              if (i > 0) const SizedBox(height: LeakGuardSpacing.sm),
+              if (i > 0) const SizedBox(height: CoinPouchSpacing.sm),
               Container(
                 height: 104,
                 decoration: BoxDecoration(
                   color: placeholder,
-                  borderRadius: LeakGuardRadius.cardBorderRadius,
+                  borderRadius: CoinPouchRadius.cardBorderRadius,
                 ),
               ),
             ],
@@ -1531,7 +1531,7 @@ class _SubscriptionsErrorView extends StatelessWidget {
           backgroundColor: colorScheme.errorContainer.withValues(alpha: 0.55),
           borderColor: colorScheme.error.withValues(alpha: 0.55),
           shadows: const <BoxShadow>[],
-          padding: const EdgeInsets.all(LeakGuardSpacing.md),
+          padding: const EdgeInsets.all(CoinPouchSpacing.md),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1542,10 +1542,10 @@ class _SubscriptionsErrorView extends StatelessWidget {
                   color: colorScheme.onErrorContainer,
                 ),
               ),
-              const SizedBox(height: LeakGuardSpacing.md),
+              const SizedBox(height: CoinPouchSpacing.md),
               FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded, size: LeakGuardIconSize.sm),
+                icon: const Icon(Icons.refresh_rounded, size: CoinPouchIconSize.sm),
                 label: Text(l10n.actionRetry),
               ),
             ],

@@ -1,12 +1,12 @@
 import 'dart:io';
 
+import 'package:coinpouch/app/providers/app_preferences_provider.dart';
+import 'package:coinpouch/core/domain/ports.dart';
+import 'package:coinpouch/core/money/currency.dart';
+import 'package:coinpouch/core/notifications/local_notification_scheduler.dart';
+import 'package:coinpouch/core/security/app_lock_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:leakguard/app/providers/app_preferences_provider.dart';
-import 'package:leakguard/core/domain/ports.dart';
-import 'package:leakguard/core/money/currency.dart';
-import 'package:leakguard/core/notifications/local_notification_scheduler.dart';
-import 'package:leakguard/core/security/app_lock_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -38,7 +38,7 @@ final defaultBaseCurrencyProvider =
     );
 
 /// Unified immutable preferences view coordinating base currency, theme mode,
-/// and locale across the Settings screen and root [LeakGuardApp].
+/// and locale across the Settings screen and root [CoinPouchApp].
 @immutable
 final class AppPreferencesState {
   const AppPreferencesState({

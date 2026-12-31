@@ -1,7 +1,6 @@
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/features/bill_import/domain/bill_category_classifier.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/features/bill_import/domain/bill_category_classifier.dart';
 
 void main() {
   const classifier = DefaultBillCategoryClassifier();

@@ -1,18 +1,18 @@
 import 'dart:io';
 
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/l10n/l10n_extensions.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/data/claims_providers.dart';
+import 'package:coinpouch/features/claims/domain/pdf_packager.dart';
+import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/l10n/l10n_extensions.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/data/claims_providers.dart';
-import 'package:leakguard/features/claims/domain/pdf_packager.dart';
-import 'package:leakguard/features/settings/presentation/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -557,10 +557,10 @@ class _ProjectFormDialogState extends ConsumerState<_ProjectFormDialog> {
               children: [
                 if (_submitError != null) ...[
                   Container(
-                    padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+                    padding: const EdgeInsets.all(CoinPouchSpacing.sm),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.errorContainer,
-                      borderRadius: LeakGuardRadius.cardBorderRadius,
+                      borderRadius: CoinPouchRadius.cardBorderRadius,
                     ),
                     child: Text(
                       _submitError!,
@@ -569,7 +569,7 @@ class _ProjectFormDialogState extends ConsumerState<_ProjectFormDialog> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
                 ],
                 TextFormField(
                   key: const ValueKey('project_title_field'),
@@ -585,7 +585,7 @@ class _ProjectFormDialogState extends ConsumerState<_ProjectFormDialog> {
                     return null;
                   },
                 ),
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
                 DropdownButtonFormField<String>(
                   key: const ValueKey('project_currency_field'),
                   initialValue: _baseCurrency,
@@ -610,7 +610,7 @@ class _ProjectFormDialogState extends ConsumerState<_ProjectFormDialog> {
                     }
                   },
                 ),
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
                 TextFormField(
                   key: const ValueKey('project_budget_field'),
                   controller: _budgetController,
@@ -630,9 +630,9 @@ class _ProjectFormDialogState extends ConsumerState<_ProjectFormDialog> {
                     return null;
                   },
                 ),
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
                 InkWell(
-                  borderRadius: LeakGuardRadius.cardBorderRadius,
+                  borderRadius: CoinPouchRadius.cardBorderRadius,
                   onTap: _pickDeadline,
                   child: InputDecorator(
                     decoration: InputDecoration(
@@ -658,7 +658,7 @@ class _ProjectFormDialogState extends ConsumerState<_ProjectFormDialog> {
                     ),
                   ),
                 ),
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
                 TextFormField(
                   key: const ValueKey('project_notes_field'),
                   controller: _notesController,

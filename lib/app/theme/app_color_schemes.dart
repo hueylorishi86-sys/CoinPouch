@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Exact WCAG AA/AAA verified Light & Dark Material 3 [ColorScheme] tokens
-/// for LeakGuard (报账卫士), upgraded for V2 layered surface depth
+/// for CoinPouch (报账卫士), upgraded for V2 layered surface depth
 /// (`docs/UI_V2_UPGRADE_SPEC.md` §1.2 & §1.5).
-abstract final class LeakGuardColorSchemes {
+abstract final class CoinPouchColorSchemes {
   static const ColorScheme light = ColorScheme(
     brightness: Brightness.light,
     primary: Color(0xFF1E40AF),

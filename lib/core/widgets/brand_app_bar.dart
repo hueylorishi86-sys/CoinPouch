@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/l10n/l10n_extensions.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
-import '../../app/theme/leakguard_semantic_colors.dart';
+import '../../app/theme/coinpouch_semantic_colors.dart';
 import 'motion_primitives.dart';
 import 'status_badge.dart';
 
@@ -68,7 +68,7 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
       ...extraActions,
       if (onShieldPressed != null)
         Padding(
-          padding: const EdgeInsetsDirectional.only(end: LeakGuardSpacing.xs),
+          padding: const EdgeInsetsDirectional.only(end: CoinPouchSpacing.xs),
           child: _BrandShieldHeaderPill(
             inkWellKey: shieldPillKey,
             litCount: shieldLitCount,
@@ -97,7 +97,7 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           Flexible(
             flex: 3,
             child: StatusBadge.localOffline(l10n),
@@ -145,7 +145,7 @@ class _BrandShieldHeaderPill extends StatelessWidget {
           child: Material(
             color: semantic.successContainer.withValues(alpha: 0.78),
             shape: RoundedRectangleBorder(
-              borderRadius: LeakGuardRadius.pillBorderRadius,
+              borderRadius: CoinPouchRadius.pillBorderRadius,
               side: BorderSide(
                 color: semantic.successBorder.withValues(alpha: 0.55),
               ),
@@ -153,7 +153,7 @@ class _BrandShieldHeaderPill extends StatelessWidget {
             child: InkWell(
               key: inkWellKey,
               onTap: onTap,
-              borderRadius: LeakGuardRadius.pillBorderRadius,
+              borderRadius: CoinPouchRadius.pillBorderRadius,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   minWidth: 40,

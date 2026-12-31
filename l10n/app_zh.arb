@@ -647,7 +647,7 @@
   "shieldGradeStarter": "C · 护财起步",
 
   "receiptCardTitle": "本月护财小票",
-  "receiptCardStoreHeader": "LEAKGUARD · 本地加密护财凭证",
+  "receiptCardStoreHeader": "COINPOUCH · 本地加密护财凭证",
   "receiptCardPeriodLabel": "结算月份 {period}",
   "receiptCardMaskToggle": "隐藏金额",
   "receiptCardMaskedValue": "••••",
@@ -871,5 +871,7 @@
   "settlementQuickPayAll": "全部结清",
   "settlementQuickPayHalf": "50%",
   "settlementQuickPayQuarter": "25%",
-  "settlementSettleActionShort": "结清"
+  "settlementSettleActionShort": "结清",
+  "appLockLockedOutSeconds": "尝试次数过多，请在 {seconds} 秒后重试",
+  "appLockLockedOutMinutes": "尝试次数过多，请在 {minutes} 分钟后重试"
 }

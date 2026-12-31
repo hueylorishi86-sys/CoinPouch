@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Default auto-dismiss duration for plain informational LeakGuard SnackBars.
-const Duration kLeakGuardSnackBarDefaultDuration = Duration(seconds: 3);
+/// Default auto-dismiss duration for plain informational CoinPouch SnackBars.
+const Duration kCoinPouchSnackBarDefaultDuration = Duration(seconds: 3);
 
-/// Default auto-dismiss duration for LeakGuard SnackBars that include an
+/// Default auto-dismiss duration for CoinPouch SnackBars that include an
 /// interactive [SnackBarAction] (for example, Undo or View Ledger).
-const Duration kLeakGuardSnackBarActionDuration = Duration(seconds: 4);
+const Duration kCoinPouchSnackBarActionDuration = Duration(seconds: 4);
 
-/// Shows a floating, auto-dismissing LeakGuard [SnackBar] using the nearest
+/// Shows a floating, auto-dismissing CoinPouch [SnackBar] using the nearest
 /// [ScaffoldMessenger] from [context] (or a pre-captured [messenger]).
 ///
 /// Explicitly sets `persist: false` because `material_ui` 1.14 / Flutter 3.50+
@@ -18,7 +18,7 @@ const Duration kLeakGuardSnackBarActionDuration = Duration(seconds: 4);
 ///
 /// Provide exactly one of [message] or [content].
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason>?
-showLeakGuardSnackBar(
+showCoinPouchSnackBar(
   BuildContext context, {
   String? message,
   Widget? content,
@@ -27,7 +27,7 @@ showLeakGuardSnackBar(
   ScaffoldMessengerState? messenger,
 }) {
   final resolvedMessenger = messenger ?? ScaffoldMessenger.maybeOf(context);
-  return showLeakGuardSnackBarWithMessenger(
+  return showCoinPouchSnackBarWithMessenger(
     resolvedMessenger,
     message: message,
     content: content,
@@ -36,13 +36,13 @@ showLeakGuardSnackBar(
   );
 }
 
-/// Shows a floating, auto-dismissing LeakGuard [SnackBar] directly on a
+/// Shows a floating, auto-dismissing CoinPouch [SnackBar] directly on a
 /// pre-captured [ScaffoldMessengerState].
 ///
 /// Useful after `await` gaps or `Navigator.pop()` where reading `BuildContext`
 /// is no longer safe.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason>?
-showLeakGuardSnackBarWithMessenger(
+showCoinPouchSnackBarWithMessenger(
   ScaffoldMessengerState? messenger, {
   String? message,
   Widget? content,
@@ -51,7 +51,7 @@ showLeakGuardSnackBarWithMessenger(
 }) {
   assert(
     (message != null) ^ (content != null),
-    'Provide exactly one of message or content to showLeakGuardSnackBar.',
+    'Provide exactly one of message or content to showCoinPouchSnackBar.',
   );
 
   if (messenger == null || !messenger.mounted) {
@@ -60,8 +60,8 @@ showLeakGuardSnackBarWithMessenger(
 
   final effectiveDuration = duration ??
       (action != null
-          ? kLeakGuardSnackBarActionDuration
-          : kLeakGuardSnackBarDefaultDuration);
+          ? kCoinPouchSnackBarActionDuration
+          : kCoinPouchSnackBarDefaultDuration);
 
   messenger.clearSnackBars();
   return messenger.showSnackBar(

@@ -1,12 +1,12 @@
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/security/app_lock_service.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/settlements/settlements.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/security/app_lock_service.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/settlements/settlements.dart';
 
 final class _FakeSecureStore implements SecureKeyValueStore {
   final Map<String, String> data = <String, String>{};

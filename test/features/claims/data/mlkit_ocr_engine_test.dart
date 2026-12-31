@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:coinpouch/features/claims/data/mlkit_ocr_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:leakguard/features/claims/data/mlkit_ocr_engine.dart';
 
 void main() {
   group('MlKitOcrEngine PDF raster white-background compositing', () {

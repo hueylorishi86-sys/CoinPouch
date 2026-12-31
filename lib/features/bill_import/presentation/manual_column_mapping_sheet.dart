@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/enums.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -180,25 +180,25 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+          maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
         ),
         child: Padding(
-          padding: const EdgeInsets.only(top: LeakGuardSpacing.xs),
+          padding: const EdgeInsets.only(top: CoinPouchSpacing.xs),
           child: GlassSurface(
             variant: GlassSurfaceVariant.sheet,
-            borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+            borderRadius: CoinPouchRadius.sheetTopBorderRadius,
             child: ListView(
               key: const ValueKey('bill_import_manual_mapping_sheet'),
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.xl,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.xl,
               ),
               children: <Widget>[
             // Intro header card
             ElevatedSurfaceCard(
-              padding: const EdgeInsets.all(LeakGuardSpacing.md),
+              padding: const EdgeInsets.all(CoinPouchSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -210,7 +210,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                         iconOverride: Icons.table_chart_rounded,
                         size: CategorySquircleSize.standard,
                       ),
-                      const SizedBox(width: LeakGuardSpacing.sm),
+                      const SizedBox(width: CoinPouchSpacing.sm),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +221,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(height: LeakGuardSpacing.xxs),
+                            const SizedBox(height: CoinPouchSpacing.xxs),
                             Text(
                               l10n.billImportManualMapSub,
                               style: theme.textTheme.bodySmall,
@@ -231,10 +231,10 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
                   Wrap(
-                    spacing: LeakGuardSpacing.xs,
-                    runSpacing: LeakGuardSpacing.xs,
+                    spacing: CoinPouchSpacing.xs,
+                    runSpacing: CoinPouchSpacing.xs,
                     children: <Widget>[
                       StatusBadge(
                         label: widget.preview.filename,
@@ -249,21 +249,21 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
             ),
 
             if (widget.errorMessage != null) ...<Widget>[
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               ElevatedSurfaceCard(
                 key: const ValueKey('bill_import_manual_error_banner'),
                 backgroundColor: semantic.dangerContainer,
                 borderColor: semantic.dangerBorder,
-                padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+                padding: const EdgeInsets.all(CoinPouchSpacing.sm),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Icon(
                       Icons.error_outline_rounded,
                       color: semantic.onDangerContainer,
-                      size: LeakGuardIconSize.sm,
+                      size: CoinPouchIconSize.sm,
                     ),
-                    const SizedBox(width: LeakGuardSpacing.xs),
+                    const SizedBox(width: CoinPouchSpacing.xs),
                     Expanded(
                       child: Text(
                         widget.errorMessage!,
@@ -280,9 +280,9 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
             // Sample rows preview table
             if (widget.preview.rawHeaders.isNotEmpty ||
                 widget.preview.sampleRows.isNotEmpty) ...<Widget>[
-              const SizedBox(height: LeakGuardSpacing.md),
+              const SizedBox(height: CoinPouchSpacing.md),
               ElevatedSurfaceCard(
-                padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                padding: const EdgeInsets.all(CoinPouchSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -290,15 +290,15 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                       l10n.billImportManualMapPreviewSample,
                       style: theme.textTheme.titleSmall,
                     ),
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: DataTable(
                         headingRowHeight: 36,
                         dataRowMinHeight: 32,
                         dataRowMaxHeight: 44,
-                        columnSpacing: LeakGuardSpacing.md,
-                        horizontalMargin: LeakGuardSpacing.xs,
+                        columnSpacing: CoinPouchSpacing.md,
+                        horizontalMargin: CoinPouchSpacing.xs,
                         headingRowColor: WidgetStatePropertyAll<Color>(
                           colorScheme.surfaceContainerLow,
                         ),
@@ -341,14 +341,14 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
               ),
             ],
 
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
 
             // Column mapping controls card
             ElevatedSurfaceCard(
               child: Material(
                 type: MaterialType.transparency,
                 child: Padding(
-                  padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                  padding: const EdgeInsets.all(CoinPouchSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -384,7 +384,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
 
                   // Date column
                   DropdownButtonFormField<int>(
@@ -412,7 +412,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                       }
                     },
                   ),
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
 
                   // Single vs Split Debit/Credit toggle
                   SegmentedButton<bool>(
@@ -447,7 +447,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                       });
                     },
                   ),
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
 
                   if (!_splitAmountMode) ...<Widget>[
                     DropdownButtonFormField<int>(
@@ -473,7 +473,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                         setState(() => _singleAmountColumnIndex = value);
                       },
                     ),
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     SwitchListTile(
                       key: const ValueKey('bill_import_manual_credit_sign'),
                       contentPadding: EdgeInsets.zero,
@@ -505,7 +505,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                       onChanged: (value) =>
                           setState(() => _debitColumnIndex = value),
                     ),
-                    const SizedBox(height: LeakGuardSpacing.sm),
+                    const SizedBox(height: CoinPouchSpacing.sm),
                     _NullableColumnDropdown(
                       fieldKey: ValueKey(
                         'bill_import_manual_credit_col_$_creditColumnIndex',
@@ -520,7 +520,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                     ),
                   ],
 
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
 
                   // Merchant column
                   _NullableColumnDropdown(
@@ -535,7 +535,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                     onChanged: (value) =>
                         setState(() => _merchantColumnIndex = value),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
 
                   // Notes column (optional)
                   _NullableColumnDropdown(
@@ -550,7 +550,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                     onChanged: (value) =>
                         setState(() => _notesColumnIndex = value),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
 
                   // Currency column (optional)
                   _NullableColumnDropdown(
@@ -565,7 +565,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                     onChanged: (value) =>
                         setState(() => _currencyColumnIndex = value),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
 
                   // Default currency
                   DropdownButtonFormField<String>(
@@ -593,7 +593,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                       }
                     },
                   ),
-                  const SizedBox(height: LeakGuardSpacing.lg),
+                  const SizedBox(height: CoinPouchSpacing.lg),
 
                   FilledButton.icon(
                     key: const ValueKey('bill_import_manual_apply_cta'),
@@ -608,7 +608,7 @@ class _ManualColumnMappingSheetState extends State<ManualColumnMappingSheet> {
                     label: Text(l10n.billImportManualMapApplyCta),
                   ),
                   if (widget.onPickAnother != null) ...<Widget>[
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     TextButton(
                       onPressed: widget.isParsing ? null : widget.onPickAnother,
                       child: Text(l10n.billImportPickAnotherCta),

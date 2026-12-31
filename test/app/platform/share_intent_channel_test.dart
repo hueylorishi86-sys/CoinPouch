@@ -1,6 +1,6 @@
+import 'package:coinpouch/app/platform/share_intent_channel.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/platform/share_intent_channel.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

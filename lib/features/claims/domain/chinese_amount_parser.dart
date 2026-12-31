@@ -1,4 +1,4 @@
-import 'package:leakguard/core/money/money.dart';
+import 'package:coinpouch/core/money/money.dart';
 
 const Map<String, int> _cnDigits = {
   '零': 0,

@@ -77,8 +77,8 @@ typedef CategorySwatch = CategoryStyleToken;
 /// (`ExpenseCategory.dbValue`), and Subscriptions (`SubscriptionCategory.dbValue`)
 /// without coupling the theme layer to domain enum definitions.
 @immutable
-final class LeakGuardCategoryColors extends ThemeExtension<LeakGuardCategoryColors> {
-  const LeakGuardCategoryColors({
+final class CoinPouchCategoryColors extends ThemeExtension<CoinPouchCategoryColors> {
+  const CoinPouchCategoryColors({
     required this.food,
     required this.transport,
     required this.shopping,
@@ -193,7 +193,7 @@ final class LeakGuardCategoryColors extends ThemeExtension<LeakGuardCategoryColo
 
   /// All 29 Light-mode WCAG-verified category style tokens (`>= 4.5:1` fg/bg,
   /// `>= 3.0:1` chart/card).
-  static const LeakGuardCategoryColors light = LeakGuardCategoryColors(
+  static const CoinPouchCategoryColors light = CoinPouchCategoryColors(
     food: CategoryStyleToken(
       background: Color(0xFFFFFBEB),
       foreground: Color(0xFFB45309),
@@ -372,7 +372,7 @@ final class LeakGuardCategoryColors extends ThemeExtension<LeakGuardCategoryColo
 
   /// All 29 Dark-mode WCAG-verified category style tokens (`>= 5.0:1` fg/bg,
   /// `>= 5.0:1` chart/card).
-  static const LeakGuardCategoryColors dark = LeakGuardCategoryColors(
+  static const CoinPouchCategoryColors dark = CoinPouchCategoryColors(
     food: CategoryStyleToken(
       background: Color(0xFF33240C),
       foreground: Color(0xFFFBBF24),
@@ -672,7 +672,7 @@ final class LeakGuardCategoryColors extends ThemeExtension<LeakGuardCategoryColo
       });
 
   @override
-  LeakGuardCategoryColors copyWith({
+  CoinPouchCategoryColors copyWith({
     CategoryStyleToken? food,
     CategoryStyleToken? transport,
     CategoryStyleToken? shopping,
@@ -703,7 +703,7 @@ final class LeakGuardCategoryColors extends ThemeExtension<LeakGuardCategoryColo
     CategoryStyleToken? sideIncome,
     CategoryStyleToken? otherIncome,
   }) {
-    return LeakGuardCategoryColors(
+    return CoinPouchCategoryColors(
       food: food ?? this.food,
       transport: transport ?? this.transport,
       shopping: shopping ?? this.shopping,
@@ -737,14 +737,14 @@ final class LeakGuardCategoryColors extends ThemeExtension<LeakGuardCategoryColo
   }
 
   @override
-  LeakGuardCategoryColors lerp(
-    covariant ThemeExtension<LeakGuardCategoryColors>? other,
+  CoinPouchCategoryColors lerp(
+    covariant ThemeExtension<CoinPouchCategoryColors>? other,
     double t,
   ) {
-    if (other is! LeakGuardCategoryColors) {
+    if (other is! CoinPouchCategoryColors) {
       return this;
     }
-    return LeakGuardCategoryColors(
+    return CoinPouchCategoryColors(
       food: CategoryStyleToken.lerp(food, other.food, t),
       transport: CategoryStyleToken.lerp(transport, other.transport, t),
       shopping: CategoryStyleToken.lerp(shopping, other.shopping, t),
@@ -780,7 +780,7 @@ final class LeakGuardCategoryColors extends ThemeExtension<LeakGuardCategoryColo
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        other is LeakGuardCategoryColors &&
+        other is CoinPouchCategoryColors &&
             other.food == food &&
             other.transport == transport &&
             other.shopping == shopping &&
@@ -846,11 +846,11 @@ final class LeakGuardCategoryColors extends ThemeExtension<LeakGuardCategoryColo
   ]);
 }
 
-/// Convenience accessor for [LeakGuardCategoryColors] on [ThemeData].
-extension LeakGuardCategoryColorsThemeX on ThemeData {
-  LeakGuardCategoryColors get categoryColors =>
-      extension<LeakGuardCategoryColors>() ??
+/// Convenience accessor for [CoinPouchCategoryColors] on [ThemeData].
+extension CoinPouchCategoryColorsThemeX on ThemeData {
+  CoinPouchCategoryColors get categoryColors =>
+      extension<CoinPouchCategoryColors>() ??
       (brightness == Brightness.dark
-          ? LeakGuardCategoryColors.dark
-          : LeakGuardCategoryColors.light);
+          ? CoinPouchCategoryColors.dark
+          : CoinPouchCategoryColors.light);
 }

@@ -2,15 +2,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:charset/charset.dart';
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/bill_import/bill_import.dart';
+import 'package:coinpouch/features/piggy_bank/piggy_bank.dart';
+import 'package:coinpouch/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/bill_import/bill_import.dart';
-import 'package:leakguard/features/piggy_bank/piggy_bank.dart';
-import 'package:leakguard/features/subscriptions/data/drift_subscription_repository.dart';
 
 final class _FakePdfExtractor implements PdfBillTextExtractor {
   const _FakePdfExtractor(this.pages);

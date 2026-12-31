@@ -1,14 +1,14 @@
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/subscriptions/data/drift_subscription_repository.dart';
+import 'package:coinpouch/features/subscriptions/data/subscription_providers.dart';
+import 'package:coinpouch/features/subscriptions/domain/renewal_scheduler.dart';
+import 'package:coinpouch/features/subscriptions/domain/subscription_repository.dart';
+import 'package:coinpouch/features/subscriptions/domain/subscription_templates.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/subscriptions/data/drift_subscription_repository.dart';
-import 'package:leakguard/features/subscriptions/data/subscription_providers.dart';
-import 'package:leakguard/features/subscriptions/domain/renewal_scheduler.dart';
-import 'package:leakguard/features/subscriptions/domain/subscription_repository.dart';
-import 'package:leakguard/features/subscriptions/domain/subscription_templates.dart';
 
 void main() {
   group('DriftSubscriptionRepository (in-memory Schema v1 DB)', () {

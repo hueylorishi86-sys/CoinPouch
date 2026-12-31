@@ -1,13 +1,13 @@
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/domain/quick_note_parser.dart';
+import 'package:coinpouch/features/piggy_bank/piggy_bank.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/ledger/domain/quick_note_parser.dart';
-import 'package:leakguard/features/piggy_bank/piggy_bank.dart';
 
 void main() {
   setUpAll(() {

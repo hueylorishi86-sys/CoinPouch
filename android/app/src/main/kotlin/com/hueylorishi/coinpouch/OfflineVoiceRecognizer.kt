@@ -1,4 +1,4 @@
-package com.leakguard.leakguard
+package com.hueylorishi.coinpouch
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -36,7 +36,7 @@ class OfflineVoiceRecognizer(
     private val onEvent: (Map<String, Any?>) -> Unit,
 ) {
     companion object {
-        private const val TAG = "LeakGuardVoice"
+        private const val TAG = "CoinPouchVoice"
         private const val SAMPLE_RATE = 16000
         private const val FEATURE_DIM = 80
         private const val NUM_THREADS = 2
@@ -52,7 +52,7 @@ class OfflineVoiceRecognizer(
     private val appContext: Context = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
     private val asrExecutor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "LeakGuardOfflineAsr").apply {
+        Thread(runnable, "CoinPouchOfflineAsr").apply {
             isDaemon = true
         }
     }

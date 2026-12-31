@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/platform/speech_input_channel.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/enums.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/quick_note_parser.dart';
@@ -69,13 +69,13 @@ Future<void> showVoiceGuideSheet(
   required VoidCallback onOpenSettings,
   VoidCallback? onUseKeyboardVoice,
 }) {
-  final enterDuration = LeakGuardMotion.resolveDuration(
+  final enterDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetEnter,
+    CoinPouchMotion.sheetEnter,
   );
-  final exitDuration = LeakGuardMotion.resolveDuration(
+  final exitDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetExit,
+    CoinPouchMotion.sheetExit,
   );
   return showModalBottomSheet<void>(
     context: context,
@@ -87,10 +87,10 @@ Future<void> showVoiceGuideSheet(
     sheetAnimationStyle: AnimationStyle(
       duration: enterDuration,
       reverseDuration: exitDuration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
     ),
     constraints: const BoxConstraints(
-      maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+      maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
     ),
     builder: (sheetContext) => _VoiceGuideSheetBody(
       availability: availability,
@@ -267,7 +267,7 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
     if (_closed) {
       return;
     }
-    unawaited(LeakGuardHaptics.lightTap());
+    unawaited(CoinPouchHaptics.lightTap());
     unawaited(widget.channel.cancelListen());
     _closeWith(
       const VoiceDialogResult(outcome: VoiceDialogOutcome.cancelled),
@@ -279,7 +279,7 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
       return;
     }
     _sessionEpoch++;
-    unawaited(LeakGuardHaptics.lightTap());
+    unawaited(CoinPouchHaptics.lightTap());
     setState(() {
       _transcript = '';
       _liveLevel = 0.0;
@@ -293,7 +293,7 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
       return;
     }
     final epoch = _sessionEpoch;
-    unawaited(LeakGuardHaptics.lightTap());
+    unawaited(CoinPouchHaptics.lightTap());
     setState(() {
       _finishing = true;
     });
@@ -445,20 +445,20 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
         backgroundColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(
-          horizontal: LeakGuardSpacing.lg,
-          vertical: LeakGuardSpacing.lg,
+          horizontal: CoinPouchSpacing.lg,
+          vertical: CoinPouchSpacing.lg,
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: GlassSurface(
             key: const Key('voice_listening_dialog'),
             variant: GlassSurfaceVariant.sheet,
-            borderRadius: LeakGuardRadius.heroBorderRadius,
+            borderRadius: CoinPouchRadius.heroBorderRadius,
             padding: const EdgeInsets.fromLTRB(
-              LeakGuardSpacing.lg,
-              LeakGuardSpacing.md,
-              LeakGuardSpacing.lg,
-              LeakGuardSpacing.lg,
+              CoinPouchSpacing.lg,
+              CoinPouchSpacing.md,
+              CoinPouchSpacing.lg,
+              CoinPouchSpacing.lg,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -495,7 +495,7 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
                     ],
                   ),
                 ),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 Text(
                   _initializing
                       ? l10n.voiceListeningLoadingModel
@@ -506,11 +506,11 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 if (_transcript.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      vertical: LeakGuardSpacing.xs,
+                      vertical: CoinPouchSpacing.xs,
                     ),
                     child: Text(
                       l10n.voiceListeningSheetHint,
@@ -524,14 +524,14 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
                   Container(
                     key: const Key('voice_listening_transcript_text'),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: LeakGuardSpacing.md,
-                      vertical: LeakGuardSpacing.sm,
+                      horizontal: CoinPouchSpacing.md,
+                      vertical: CoinPouchSpacing.sm,
                     ),
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerHighest.withValues(
                         alpha: 0.62,
                       ),
-                      borderRadius: LeakGuardRadius.cardBorderRadius,
+                      borderRadius: CoinPouchRadius.cardBorderRadius,
                       border: Border.all(
                         color: colorScheme.outlineVariant.withValues(
                           alpha: 0.45,
@@ -550,7 +550,7 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: LeakGuardSpacing.xxs),
+                        const SizedBox(height: CoinPouchSpacing.xxs),
                         Text(
                           _transcript,
                           style: textTheme.titleMedium?.copyWith(
@@ -561,19 +561,19 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
                           textAlign: TextAlign.center,
                         ),
                         if (parsedPreview != null) ...<Widget>[
-                          const SizedBox(height: LeakGuardSpacing.xs),
+                          const SizedBox(height: CoinPouchSpacing.xs),
                           Center(
                             child: Container(
                               key: const Key('voice_listening_auto_preview'),
                               padding: const EdgeInsets.symmetric(
-                                horizontal: LeakGuardSpacing.sm,
-                                vertical: LeakGuardSpacing.xxs,
+                                horizontal: CoinPouchSpacing.sm,
+                                vertical: CoinPouchSpacing.xxs,
                               ),
                               decoration: BoxDecoration(
                                 color: colorScheme.primaryContainer.withValues(
                                   alpha: 0.85,
                                 ),
-                                borderRadius: LeakGuardRadius.pillBorderRadius,
+                                borderRadius: CoinPouchRadius.pillBorderRadius,
                               ),
                               child: Text(
                                 _buildAutoPreviewSummary(
@@ -594,7 +594,7 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
                       ],
                     ),
                   ),
-                const SizedBox(height: LeakGuardSpacing.lg),
+                const SizedBox(height: CoinPouchSpacing.lg),
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -610,15 +610,15 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(
                             0,
-                            LeakGuardSpacing.minTouchTarget,
+                            CoinPouchSpacing.minTouchTarget,
                           ),
                           shape: const RoundedRectangleBorder(
-                            borderRadius: LeakGuardRadius.cardBorderRadius,
+                            borderRadius: CoinPouchRadius.cardBorderRadius,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: LeakGuardSpacing.sm),
+                    const SizedBox(width: CoinPouchSpacing.sm),
                     Expanded(
                       child: FilledButton.icon(
                         key: const Key('voice_listening_done_button'),
@@ -641,10 +641,10 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(
                             0,
-                            LeakGuardSpacing.minTouchTarget,
+                            CoinPouchSpacing.minTouchTarget,
                           ),
                           shape: const RoundedRectangleBorder(
-                            borderRadius: LeakGuardRadius.cardBorderRadius,
+                            borderRadius: CoinPouchRadius.cardBorderRadius,
                           ),
                         ),
                       ),
@@ -702,15 +702,15 @@ class _VoiceGuideSheetBody extends StatelessWidget {
     return GlassSurface(
       key: const Key('voice_guide_sheet'),
       variant: GlassSurfaceVariant.sheet,
-      borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+      borderRadius: CoinPouchRadius.sheetTopBorderRadius,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
-            LeakGuardSpacing.lg,
-            LeakGuardSpacing.xs,
-            LeakGuardSpacing.lg,
-            LeakGuardSpacing.lg,
+            CoinPouchSpacing.lg,
+            CoinPouchSpacing.xs,
+            CoinPouchSpacing.lg,
+            CoinPouchSpacing.lg,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -720,10 +720,10 @@ class _VoiceGuideSheetBody extends StatelessWidget {
                 child: Container(
                   width: 36,
                   height: 4,
-                  margin: const EdgeInsets.only(bottom: LeakGuardSpacing.sm),
+                  margin: const EdgeInsets.only(bottom: CoinPouchSpacing.sm),
                   decoration: BoxDecoration(
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                    borderRadius: LeakGuardRadius.pillBorderRadius,
+                    borderRadius: CoinPouchRadius.pillBorderRadius,
                   ),
                 ),
               ),
@@ -735,7 +735,7 @@ class _VoiceGuideSheetBody extends StatelessWidget {
                     iconOverride: Icons.mic_rounded,
                     size: CategorySquircleSize.standard,
                   ),
-                  const SizedBox(width: LeakGuardSpacing.sm),
+                  const SizedBox(width: CoinPouchSpacing.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -766,34 +766,34 @@ class _VoiceGuideSheetBody extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: statusBadge,
               ),
-              const SizedBox(height: LeakGuardSpacing.md),
+              const SizedBox(height: CoinPouchSpacing.md),
               _VoiceGuideStepCard(
                 stepNumber: 1,
                 title: l10n.voiceGuideStep1Title,
                 body: l10n.voiceGuideStep1Body,
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               _VoiceGuideStepCard(
                 stepNumber: 2,
                 title: l10n.voiceGuideStep2Title,
                 body: l10n.voiceGuideStep2Body,
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               _VoiceGuideStepCard(
                 stepNumber: 3,
                 title: l10n.voiceGuideStep3Title,
                 body: l10n.voiceGuideStep3Body,
               ),
-              const SizedBox(height: LeakGuardSpacing.lg),
+              const SizedBox(height: CoinPouchSpacing.lg),
               FilledButton.icon(
                 key: const Key('voice_guide_open_settings'),
                 onPressed: () {
-                  unawaited(LeakGuardHaptics.lightTap());
+                  unawaited(CoinPouchHaptics.lightTap());
                   onOpenSettings();
                 },
                 icon: const Icon(Icons.settings_rounded, size: 18),
@@ -801,19 +801,19 @@ class _VoiceGuideSheetBody extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(
                     double.infinity,
-                    LeakGuardSpacing.minTouchTarget,
+                    CoinPouchSpacing.minTouchTarget,
                   ),
                   shape: const RoundedRectangleBorder(
-                    borderRadius: LeakGuardRadius.cardBorderRadius,
+                    borderRadius: CoinPouchRadius.cardBorderRadius,
                   ),
                 ),
               ),
               if (onUseKeyboardVoice != null) ...<Widget>[
-                const SizedBox(height: LeakGuardSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.xs),
                 OutlinedButton.icon(
                   key: const Key('voice_guide_keyboard_fallback'),
                   onPressed: () {
-                    unawaited(LeakGuardHaptics.lightTap());
+                    unawaited(CoinPouchHaptics.lightTap());
                     Navigator.of(context).pop();
                     onUseKeyboardVoice!();
                   },
@@ -822,10 +822,10 @@ class _VoiceGuideSheetBody extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(
                       double.infinity,
-                      LeakGuardSpacing.minTouchTarget,
+                      CoinPouchSpacing.minTouchTarget,
                     ),
                     shape: const RoundedRectangleBorder(
-                      borderRadius: LeakGuardRadius.cardBorderRadius,
+                      borderRadius: CoinPouchRadius.cardBorderRadius,
                     ),
                   ),
                 ),
@@ -856,8 +856,8 @@ class _VoiceGuideStepCard extends StatelessWidget {
     final textTheme = theme.textTheme;
 
     return ElevatedSurfaceCard(
-      borderRadius: LeakGuardRadius.md,
-      padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+      borderRadius: CoinPouchRadius.md,
+      padding: const EdgeInsets.all(CoinPouchSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -877,7 +877,7 @@ class _VoiceGuideStepCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.sm),
+          const SizedBox(width: CoinPouchSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

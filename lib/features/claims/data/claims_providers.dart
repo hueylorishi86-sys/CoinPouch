@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
 
 import '../domain/claims_repository.dart';
 import '../domain/default_receipt_parser.dart';

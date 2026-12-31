@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../ledger/data/v3_insights_providers.dart';
@@ -87,7 +87,7 @@ class ThermalReceiptCard extends StatelessWidget {
 
     final period =
         '${snapshot.year.toString().padLeft(4, '0')}-${snapshot.month.toString().padLeft(2, '0')}';
-    final monoStyle = LeakGuardTypography.invoiceCode(context).copyWith(
+    final monoStyle = CoinPouchTypography.invoiceCode(context).copyWith(
       color: inkSecondary,
       fontSize: 11,
       letterSpacing: 0.7,
@@ -110,9 +110,9 @@ class ThermalReceiptCard extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            LeakGuardSpacing.md,
+            CoinPouchSpacing.md,
             verticalPad,
-            LeakGuardSpacing.md,
+            CoinPouchSpacing.md,
             verticalPad,
           ),
           child: Column(
@@ -132,7 +132,7 @@ class ThermalReceiptCard extends StatelessWidget {
               const SizedBox(height: 6),
               Wrap(
                 alignment: WrapAlignment.center,
-                spacing: LeakGuardSpacing.sm,
+                spacing: CoinPouchSpacing.sm,
                 runSpacing: 4,
                 children: <Widget>[
                   Text(
@@ -146,9 +146,9 @@ class ThermalReceiptCard extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               _DottedReceiptDivider(color: dividerColor),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               _ReceiptMoneyRow(
                 label: l10n.receiptCardRowPersonalNet,
                 money: snapshot.personalNetExpense,
@@ -201,7 +201,7 @@ class ThermalReceiptCard extends StatelessWidget {
               ),
               if (snapshot.transactionCount == 0 &&
                   snapshot.totalValueRescued.isZero) ...<Widget>[
-                const SizedBox(height: LeakGuardSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.xs),
                 Text(
                   l10n.receiptCardEmptyNote,
                   textAlign: TextAlign.center,
@@ -210,9 +210,9 @@ class ThermalReceiptCard extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               _DottedReceiptDivider(color: dividerColor),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
@@ -226,7 +226,7 @@ class ThermalReceiptCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Flexible(
                     child: _ReceiptAmountDisplay(
                       money: snapshot.totalValueRescued,
@@ -239,7 +239,7 @@ class ThermalReceiptCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: LeakGuardSpacing.xs),
+              const SizedBox(height: CoinPouchSpacing.xs),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
@@ -251,7 +251,7 @@ class ThermalReceiptCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Flexible(
                     child: StatusBadge(
                       label: guardRatingGradeLabel(l10n, snapshot.grade),
@@ -263,9 +263,9 @@ class ThermalReceiptCard extends StatelessWidget {
                 ],
               ),
               if (!compact) ...<Widget>[
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 _DottedReceiptDivider(color: dividerColor),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 SizedBox(
                   height: 22,
                   child: ExcludeSemantics(
@@ -280,7 +280,7 @@ class ThermalReceiptCard extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: LeakGuardSpacing.xs),
+              const SizedBox(height: CoinPouchSpacing.xs),
               Text(
                 l10n.receiptCardFooterMotto,
                 textAlign: TextAlign.center,
@@ -303,13 +303,13 @@ Future<void> showThermalReceiptSheet(
   BuildContext context, {
   required ThermalReceiptSnapshot snapshot,
 }) {
-  final enterDuration = LeakGuardMotion.resolveDuration(
+  final enterDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetEnter,
+    CoinPouchMotion.sheetEnter,
   );
-  final exitDuration = LeakGuardMotion.resolveDuration(
+  final exitDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetExit,
+    CoinPouchMotion.sheetExit,
   );
 
   return showModalBottomSheet<void>(
@@ -322,7 +322,7 @@ Future<void> showThermalReceiptSheet(
     sheetAnimationStyle: AnimationStyle(
       duration: enterDuration,
       reverseDuration: exitDuration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
     ),
     builder: (sheetContext) {
       return _ThermalReceiptSheetContent(snapshot: snapshot);
@@ -348,7 +348,7 @@ class _ThermalReceiptSheetContentState
 
   void _toggleMask(bool next) {
     if (_maskAmounts == next) return;
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     setState(() {
       _maskAmounts = next;
     });
@@ -360,7 +360,7 @@ class _ThermalReceiptSheetContentState
     final messenger = ScaffoldMessenger.maybeOf(context);
     final shareHandler = ref.read(receiptImageShareHandlerProvider);
 
-    unawaited(LeakGuardHaptics.confirm());
+    unawaited(CoinPouchHaptics.confirm());
     setState(() {
       _isSharing = true;
     });
@@ -385,12 +385,12 @@ class _ThermalReceiptSheetContentState
 
       await shareHandler(
         pngBytes: pngBytes,
-        filename: 'leakguard_receipt_$period.png',
+        filename: 'coinpouch_receipt_$period.png',
         subject: l10n.receiptCardShareSubject(period),
       );
     } catch (_) {
-      unawaited(LeakGuardHaptics.error());
-      showLeakGuardSnackBarWithMessenger(
+      unawaited(CoinPouchHaptics.error());
+      showCoinPouchSnackBarWithMessenger(
         messenger,
         message: l10n.receiptCardShareError,
       );
@@ -413,19 +413,19 @@ class _ThermalReceiptSheetContentState
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: maxHeight,
-        maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+        maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
       ),
       child: GlassSurface(
         variant: GlassSurfaceVariant.sheet,
-        borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+        borderRadius: CoinPouchRadius.sheetTopBorderRadius,
         child: SafeArea(
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              LeakGuardSpacing.md,
-              LeakGuardSpacing.xs,
-              LeakGuardSpacing.md,
-              LeakGuardSpacing.md,
+              CoinPouchSpacing.md,
+              CoinPouchSpacing.xs,
+              CoinPouchSpacing.md,
+              CoinPouchSpacing.md,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -435,10 +435,10 @@ class _ThermalReceiptSheetContentState
                   child: Container(
                     width: 36,
                     height: 4,
-                    margin: const EdgeInsets.only(bottom: LeakGuardSpacing.sm),
+                    margin: const EdgeInsets.only(bottom: CoinPouchSpacing.sm),
                     decoration: BoxDecoration(
                       color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                      borderRadius: LeakGuardRadius.pillBorderRadius,
+                      borderRadius: CoinPouchRadius.pillBorderRadius,
                     ),
                   ),
                 ),
@@ -457,12 +457,12 @@ class _ThermalReceiptSheetContentState
                     ),
                   ],
                 ),
-                const SizedBox(height: LeakGuardSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.xs),
                 Flexible(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 2,
-                      vertical: LeakGuardSpacing.xxs,
+                      vertical: CoinPouchSpacing.xxs,
                     ),
                     child: ThermalReceiptCard(
                       snapshot: widget.snapshot,
@@ -471,22 +471,22 @@ class _ThermalReceiptSheetContentState
                     ),
                   ),
                 ),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: colorScheme.surfaceContainerLowest.withValues(alpha: 0.8),
-                    borderRadius: LeakGuardRadius.cardBorderRadius,
+                    borderRadius: CoinPouchRadius.cardBorderRadius,
                     border: Border.all(
                       color: colorScheme.outlineVariant.withValues(alpha: 0.65),
                     ),
                   ),
                   child: InkWell(
                     onTap: () => _toggleMask(!_maskAmounts),
-                    borderRadius: LeakGuardRadius.cardBorderRadius,
+                    borderRadius: CoinPouchRadius.cardBorderRadius,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: LeakGuardSpacing.sm,
-                        vertical: LeakGuardSpacing.xxs,
+                        horizontal: CoinPouchSpacing.sm,
+                        vertical: CoinPouchSpacing.xxs,
                       ),
                       child: Row(
                         children: <Widget>[
@@ -497,7 +497,7 @@ class _ThermalReceiptSheetContentState
                             size: 20,
                             color: colorScheme.primary,
                           ),
-                          const SizedBox(width: LeakGuardSpacing.xs),
+                          const SizedBox(width: CoinPouchSpacing.xs),
                           Expanded(
                             child: Text(
                               l10n.receiptCardMaskToggle,
@@ -514,7 +514,7 @@ class _ThermalReceiptSheetContentState
                     ),
                   ),
                 ),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
@@ -575,7 +575,7 @@ class _ReceiptMoneyRow extends StatelessWidget {
             style: textTheme.bodySmall?.copyWith(color: inkSecondary),
           ),
         ),
-        const SizedBox(width: LeakGuardSpacing.xs),
+        const SizedBox(width: CoinPouchSpacing.xs),
         Flexible(
           child: _ReceiptAmountDisplay(
             money: money,
@@ -618,7 +618,7 @@ class _ReceiptTextRow extends StatelessWidget {
             style: textTheme.bodySmall?.copyWith(color: inkSecondary),
           ),
         ),
-        const SizedBox(width: LeakGuardSpacing.xs),
+        const SizedBox(width: CoinPouchSpacing.xs),
         Flexible(
           child: Text(
             value,

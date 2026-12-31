@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,6 +51,8 @@ abstract interface class AttachmentVaultPort {
   );
 
   Future<String> resolveAbsolutePath(String localRelPath);
+
+  Future<Uint8List> readDecryptedBytes(String localRelPath);
 
   Future<void> deleteFile(String localRelPath);
 }

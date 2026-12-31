@@ -4,26 +4,26 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Every monetary amount, budget fraction, percentage, exchange rate, invoice
 /// number, and day countdown MUST enable [FontFeature.tabularFigures] and bind
-/// to the bundled offline [LeakGuardTypography.primaryFontFamily] so Android
+/// to the bundled offline [CoinPouchTypography.primaryFontFamily] so Android
 /// OEM handwritten system fonts never hijack currency figures.
 extension TabularTextStyleX on TextStyle {
   TextStyle get tabular => copyWith(
-    fontFamily: fontFamily ?? LeakGuardTypography.primaryFontFamily,
-    fontFamilyFallback: fontFamilyFallback ?? LeakGuardTypography.cjkFallback,
+    fontFamily: fontFamily ?? CoinPouchTypography.primaryFontFamily,
+    fontFamilyFallback: fontFamilyFallback ?? CoinPouchTypography.cjkFallback,
     fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
   );
 }
 
 /// Offline-first bilingual Material 3 typography scale (`docs/UI_V3_SPEC.md` §1).
-abstract final class LeakGuardTypography {
+abstract final class CoinPouchTypography {
   /// Primary offline geometric sans + tabular numeral family (Inter, 4 weights).
-  static const String primaryFontFamily = 'LeakGuardNum';
+  static const String primaryFontFamily = 'CoinPouchNum';
 
-  /// Offline-first CJK fallback chain: bundled Noto Sans SC (`LeakGuardSans`)
+  /// Offline-first CJK fallback chain: bundled Noto Sans SC (`CoinPouchSans`)
   /// resolves BEFORE any OEM system font, eliminating handwritten OEM font
   /// hijack completely.
   static const List<String> cjkFallback = <String>[
-    'LeakGuardSans',
+    'CoinPouchSans',
     'Noto Sans CJK SC',
     'PingFang SC',
     'Roboto',
@@ -31,8 +31,8 @@ abstract final class LeakGuardTypography {
   ];
 
   static const List<String> monoFallback = <String>[
-    'LeakGuardNum',
-    'LeakGuardSans',
+    'CoinPouchNum',
+    'CoinPouchSans',
     'Roboto Mono',
     'monospace',
   ];

@@ -294,7 +294,7 @@ final class PdfPackagerImpl implements PdfPackager {
     final document = pw.Document(
       theme: pdfTheme,
       title: request.project.title,
-      creator: 'LeakGuard',
+      creator: 'CoinPouch',
     );
 
     var coverPages = 0;
@@ -673,7 +673,7 @@ final class PdfPackagerImpl implements PdfPackager {
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
             pw.Text(
-              isZh ? '报账卫士 LeakGuard · 离线报销单' : 'LeakGuard · Offline Reimbursement Pack',
+              isZh ? '报账卫士 CoinPouch · 离线报销单' : 'CoinPouch · Offline Reimbursement Pack',
               style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
             ),
             pw.Text(

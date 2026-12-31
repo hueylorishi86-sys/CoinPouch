@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/leakguard_glass_tokens.dart';
+import '../../app/theme/coinpouch_glass_tokens.dart';
 
 /// Whole-screen living Liquid Glass aurora mesh canvas painted inside an
 /// isolated [RepaintBoundary] behind the active route.

@@ -1,24 +1,26 @@
+import 'dart:typed_data';
+
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/router/app_router.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/data/claims_repository_impl.dart';
+import 'package:coinpouch/features/dashboard/dashboard.dart';
+import 'package:coinpouch/features/dashboard/presentation/thermal_receipt_sheet.dart';
+import 'package:coinpouch/features/ledger/data/drift_ledger_repository.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/domain/ledger_repository.dart';
+import 'package:coinpouch/features/piggy_bank/piggy_bank.dart';
+import 'package:coinpouch/features/settlements/settlements.dart';
+import 'package:coinpouch/features/subscriptions/data/drift_subscription_repository.dart';
+import 'package:coinpouch/features/subscriptions/domain/subscription_repository.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/router/app_router.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/data/claims_repository_impl.dart';
-import 'package:leakguard/features/dashboard/dashboard.dart';
-import 'package:leakguard/features/dashboard/presentation/thermal_receipt_sheet.dart';
-import 'package:leakguard/features/ledger/data/drift_ledger_repository.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/ledger/domain/ledger_repository.dart';
-import 'package:leakguard/features/piggy_bank/piggy_bank.dart';
-import 'package:leakguard/features/settlements/settlements.dart';
-import 'package:leakguard/features/subscriptions/data/drift_subscription_repository.dart';
-import 'package:leakguard/features/subscriptions/domain/subscription_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _FakeVaultPort implements AttachmentVaultPort {
@@ -37,6 +39,9 @@ class _FakeVaultPort implements AttachmentVaultPort {
 
   @override
   Future<String> resolveAbsolutePath(String localRelPath) async => localRelPath;
+
+  @override
+  Future<Uint8List> readDecryptedBytes(String localRelPath) async => Uint8List(0);
 
   @override
   Future<void> deleteFile(String localRelPath) async {}
@@ -110,8 +115,8 @@ void main() {
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        theme: LeakGuardTheme.light,
-        darkTheme: LeakGuardTheme.dark,
+        theme: CoinPouchTheme.light,
+        darkTheme: CoinPouchTheme.dark,
         themeMode: themeMode,
         builder: (context, widget) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
@@ -1110,7 +1115,7 @@ void main() {
                 locale: const Locale('zh'),
                 supportedLocales: AppLocalizations.supportedLocales,
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
-                theme: LeakGuardTheme.light,
+                theme: CoinPouchTheme.light,
                 home: const DashboardScreen(),
               ),
             ),

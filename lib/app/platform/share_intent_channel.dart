@@ -166,8 +166,8 @@ class ShareIntentChannel {
   }) : _methodChannel = methodChannel ?? const MethodChannel(methodChannelName),
        _eventChannel = eventChannel ?? const EventChannel(eventChannelName);
 
-  static const String methodChannelName = 'com.leakguard.app/share_intent';
-  static const String eventChannelName = 'com.leakguard.app/share_intent_events';
+  static const String methodChannelName = 'com.hueylorishi.coinpouch/share_intent';
+  static const String eventChannelName = 'com.hueylorishi.coinpouch/share_intent_events';
 
   final MethodChannel _methodChannel;
   final EventChannel _eventChannel;

@@ -1,4 +1,4 @@
-/// Domain + data barrel for LeakGuard's offline 1-tap bill statement import
+/// Domain + data barrel for CoinPouch's offline 1-tap bill statement import
 /// pipeline (`docs/BILL_IMPORT_SPEC.md`).
 library;
 

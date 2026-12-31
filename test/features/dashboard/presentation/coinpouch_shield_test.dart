@@ -1,17 +1,17 @@
 import 'dart:typed_data';
 
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/dashboard/presentation/coinpouch_shield_screen.dart';
+import 'package:coinpouch/features/dashboard/presentation/thermal_receipt_sheet.dart';
+import 'package:coinpouch/features/ledger/data/v3_insights_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/dashboard/presentation/leakguard_shield_screen.dart';
-import 'package:leakguard/features/dashboard/presentation/thermal_receipt_sheet.dart';
-import 'package:leakguard/features/ledger/data/v3_insights_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
-LeakGuardShieldSummary _buildSampleShieldSummary() {
+CoinPouchShieldSummary _buildSampleShieldSummary() {
   final receipt = ThermalReceiptSnapshot(
     year: 2026,
     month: 12,
@@ -31,7 +31,7 @@ LeakGuardShieldSummary _buildSampleShieldSummary() {
     monthReimbursedCount: 2,
   );
 
-  return LeakGuardShieldSummary(
+  return CoinPouchShieldSummary(
     displayCurrency: 'CNY',
     claimsRecoveredTotal: Money(amountMinor: 185000, currencyCode: 'CNY'),
     reimbursedProjectCount: 2,
@@ -87,7 +87,7 @@ LeakGuardShieldSummary _buildSampleShieldSummary() {
 }
 
 Widget _wrapShieldApp({
-  required LeakGuardShieldSummary summary,
+  required CoinPouchShieldSummary summary,
   ReceiptImageShareHandler? shareHandler,
   ThemeData? theme,
   double width = 390,
@@ -100,11 +100,11 @@ Widget _wrapShieldApp({
   return ProviderScope(
     retry: (_, _) => null,
     overrides: [
-      leakGuardShieldSummaryProvider(period).overrideWithValue(
-        AsyncValue<LeakGuardShieldSummary>.data(summary),
+      coinPouchShieldSummaryProvider(period).overrideWithValue(
+        AsyncValue<CoinPouchShieldSummary>.data(summary),
       ),
       currentMonthShieldSummaryProvider.overrideWithValue(
-        AsyncValue<LeakGuardShieldSummary>.data(summary),
+        AsyncValue<CoinPouchShieldSummary>.data(summary),
       ),
       if (shareHandler != null)
         receiptImageShareHandlerProvider.overrideWithValue(shareHandler),
@@ -113,7 +113,7 @@ Widget _wrapShieldApp({
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: theme ?? LeakGuardTheme.light,
+      theme: theme ?? CoinPouchTheme.light,
       builder: (context, home) {
         final base = MediaQuery.of(context);
         return MediaQuery(
@@ -124,7 +124,7 @@ Widget _wrapShieldApp({
           child: home ?? const SizedBox.shrink(),
         );
       },
-      home: const LeakGuardShieldScreen(
+      home: const CoinPouchShieldScreen(
         initialYear: 2026,
         initialMonth: 12,
       ),
@@ -133,7 +133,7 @@ Widget _wrapShieldApp({
 }
 
 void main() {
-  group('LeakGuardShieldScreen & ThermalReceiptSheet', () {
+  group('CoinPouchShieldScreen & ThermalReceiptSheet', () {
     testWidgets(
       'displays total rescued, 3 metric pills, all 6 badges, masks amounts on receipt toggle, and exports valid PNG bytes',
       (tester) async {
@@ -184,7 +184,7 @@ void main() {
         await tester.tap(find.byKey(const Key('shield_open_receipt_button')));
         await tester.pumpAndSettle();
 
-        expect(find.text('LEAKGUARD · LOCAL ENCRYPTED RECEIPT'), findsWidgets);
+        expect(find.text('COINPOUCH · LOCAL ENCRYPTED RECEIPT'), findsWidgets);
         expect(find.text('LG-202612-0042'), findsWidgets);
         expect(find.text('19/24 days'), findsWidgets);
         expect(find.text('Food'), findsWidgets);
@@ -227,7 +227,7 @@ void main() {
         expect(capturedBytes!.length, greaterThan(100));
         // Verify PNG magic signature: 89 50 4E 47
         expect(capturedBytes!.sublist(0, 4), <int>[0x89, 0x50, 0x4E, 0x47]);
-        expect(capturedFilename, 'leakguard_receipt_2026-12.png');
+        expect(capturedFilename, 'coinpouch_receipt_2026-12.png');
         expect(capturedSubject, 'CoinPouch Monthly Receipt (2026-12)');
       },
     );
@@ -278,7 +278,7 @@ void main() {
       (tester) async {
         final summary = _buildSampleShieldSummary();
 
-        for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+        for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
           tester.view.physicalSize = const Size(360, 800);
           tester.view.devicePixelRatio = 1.0;
           addTearDown(tester.view.reset);

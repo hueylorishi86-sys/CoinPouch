@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
-import '../../app/theme/leakguard_semantic_colors.dart';
+import '../../app/theme/coinpouch_semantic_colors.dart';
 import '../money/money.dart';
 
 /// Pure-Flutter data point representing one day inside [SevenDaySparkline].
@@ -88,7 +88,7 @@ class SevenDaySparkline extends StatelessWidget {
       avgMinor = totalMinor ~/ points.length;
     }
 
-    final duration = LeakGuardMotion.resolveDuration(context, _growthDuration);
+    final duration = CoinPouchMotion.resolveDuration(context, _growthDuration);
 
     final chart = TweenAnimationBuilder<double>(
       tween: Tween<double>(
@@ -96,7 +96,7 @@ class SevenDaySparkline extends StatelessWidget {
         end: 1.0,
       ),
       duration: duration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
       builder: (context, growth, _) {
         return RepaintBoundary(
           child: SizedBox(

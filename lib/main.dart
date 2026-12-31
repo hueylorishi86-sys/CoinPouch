@@ -19,7 +19,7 @@ import 'features/subscriptions/presentation/subscription_ui_helpers.dart';
 /// Production Riverpod composition-root overrides wiring SQLCipher DB,
 /// encrypted vault & backup, local notification scheduler, and unified base
 /// currency preferences across Dashboard, Ledger & Subscriptions.
-List<Override> buildLeakGuardProviderOverrides({
+List<Override> buildCoinPouchProviderOverrides({
   required AppDatabase database,
 }) {
   return <Override>[
@@ -48,8 +48,8 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: buildLeakGuardProviderOverrides(database: database),
-      child: const LeakGuardApp(),
+      overrides: buildCoinPouchProviderOverrides(database: database),
+      child: const CoinPouchApp(),
     ),
   );
 }

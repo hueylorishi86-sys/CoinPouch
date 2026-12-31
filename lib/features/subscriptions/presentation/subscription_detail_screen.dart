@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/router/app_router.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -55,14 +55,14 @@ class SubscriptionDetailScreen extends ConsumerWidget {
     await repo.markStatus(sub.id, nextStatus);
     await reconcileSubscriptionRemindersSafely(ref);
     if (nextStatus == SubscriptionStatus.cancelled) {
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
     } else {
-      unawaited(LeakGuardHaptics.selection());
+      unawaited(CoinPouchHaptics.selection());
     }
 
     if (!context.mounted || !offerUndo) return;
     final l10n = context.l10n;
-    showLeakGuardSnackBar(
+    showCoinPouchSnackBar(
       context,
       message: '${sub.name} · ${l10n.statusSubCancelled}',
       action: SnackBarAction(
@@ -78,7 +78,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
   Future<void> _advanceCycle(WidgetRef ref, Subscription sub) async {
     await ref.read(subscriptionRepositoryProvider).advanceBillingCycle(sub.id);
     await reconcileSubscriptionRemindersSafely(ref);
-    unawaited(LeakGuardHaptics.confirm());
+    unawaited(CoinPouchHaptics.confirm());
   }
 
   Future<void> _logAndAdvance(
@@ -98,7 +98,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
         nowUtc: nowUtc,
       );
       await reconcileSubscriptionRemindersSafely(ref);
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
 
       if (!context.mounted) return;
       final l10n = context.l10n;
@@ -108,14 +108,14 @@ class SubscriptionDetailScreen extends ConsumerWidget {
           : l10n.subLedgerLoggedToast(
               result.ledgerTransaction.amount.format(locale: locale),
             );
-      showLeakGuardSnackBar(
+      showCoinPouchSnackBar(
         context,
         message: message,
-        duration: kLeakGuardSnackBarActionDuration,
+        duration: kCoinPouchSnackBarActionDuration,
       );
     } catch (_) {
       if (!context.mounted) return;
-      showLeakGuardSnackBar(context, message: context.l10n.errorUnexpected);
+      showCoinPouchSnackBar(context, message: context.l10n.errorUnexpected);
     }
   }
 
@@ -137,7 +137,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
     final ok = await reconcileSubscriptionRemindersSafely(ref);
     if (!context.mounted) return;
     final l10n = context.l10n;
-    showLeakGuardSnackBar(
+    showCoinPouchSnackBar(
       context,
       message: ok ? l10n.actionDone : l10n.errorNotificationSchedule,
     );
@@ -165,15 +165,15 @@ class SubscriptionDetailScreen extends ConsumerWidget {
         body: SafeArea(
           top: false,
           child: ListView(
-            padding: const EdgeInsets.all(LeakGuardSpacing.md),
+            padding: const EdgeInsets.all(CoinPouchSpacing.md),
             children: [
               for (var i = 0; i < 3; i++) ...[
-                if (i > 0) const SizedBox(height: LeakGuardSpacing.md),
+                if (i > 0) const SizedBox(height: CoinPouchSpacing.md),
                 Container(
                   height: 120,
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: LeakGuardRadius.cardBorderRadius,
+                    borderRadius: CoinPouchRadius.cardBorderRadius,
                   ),
                 ),
               ],
@@ -185,7 +185,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
         appBar: AppBar(title: Text(l10n.subsDetailTitle)),
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(LeakGuardSpacing.md),
+            padding: const EdgeInsets.all(CoinPouchSpacing.md),
             child: EmptyStateCard(
               icon: Icons.error_outline_rounded,
               title: l10n.errorDatabaseLoad,
@@ -204,7 +204,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
             appBar: AppBar(title: Text(l10n.subsDetailTitle)),
             body: Center(
               child: Padding(
-                padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                padding: const EdgeInsets.all(CoinPouchSpacing.md),
                 child: EmptyStateCard(
                   icon: Icons.event_busy_rounded,
                   title: l10n.subsEmptyTitle,
@@ -255,16 +255,16 @@ class SubscriptionDetailScreen extends ConsumerWidget {
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                  maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+                  maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
                 ),
                 child: ListView(
-                  padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                  padding: const EdgeInsets.all(CoinPouchSpacing.md),
                   children: [
                     // 1. Hero Header Card
                     StaggeredEntrance(
                       index: 0,
                       child: ElevatedSurfaceCard(
-                        padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                        padding: const EdgeInsets.all(CoinPouchSpacing.md),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -277,7 +277,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                                     size: CategorySquircleSize.picker,
                                   ),
                                 ),
-                                const SizedBox(width: LeakGuardSpacing.sm),
+                                const SizedBox(width: CoinPouchSpacing.sm),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -297,18 +297,18 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: LeakGuardSpacing.md),
+                            const SizedBox(height: CoinPouchSpacing.md),
                             AnimatedMoneyText(
                               sub.amount,
                               key: const ValueKey('sub_detail_amount'),
-                              style: LeakGuardTypography.heroMoney(context),
+                              style: CoinPouchTypography.heroMoney(context),
                               showCode: true,
                               scaleDown: true,
                             ),
-                          const SizedBox(height: LeakGuardSpacing.xxs),
+                          const SizedBox(height: CoinPouchSpacing.xxs),
                           Wrap(
-                            spacing: LeakGuardSpacing.sm,
-                            runSpacing: LeakGuardSpacing.xxs,
+                            spacing: CoinPouchSpacing.sm,
+                            runSpacing: CoinPouchSpacing.xxs,
                             children: [
                               Text(
                                 billingCycleLabel(
@@ -330,7 +330,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: LeakGuardSpacing.sm),
+                          const SizedBox(height: CoinPouchSpacing.sm),
                           Wrap(
                             spacing: 6,
                             runSpacing: 6,
@@ -343,7 +343,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                             ],
                           ),
                           if (!isCancelled && sub.amount.isPositive) ...[
-                            const SizedBox(height: LeakGuardSpacing.md),
+                            const SizedBox(height: CoinPouchSpacing.md),
                             SizedBox(
                               width: double.infinity,
                               height: 50,
@@ -352,7 +352,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                                 onPressed: () => _logAndAdvance(context, ref, sub),
                                 icon: const Icon(
                                   Icons.add_task_rounded,
-                                  size: LeakGuardIconSize.sm,
+                                  size: CoinPouchIconSize.sm,
                                 ),
                                 label: Text(l10n.subLedgerLogAndAdvance),
                               ),
@@ -362,16 +362,16 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                       ),
                     ),
                     ),
-                    const SizedBox(height: LeakGuardSpacing.md),
+                    const SizedBox(height: CoinPouchSpacing.md),
 
                     // 2. Cancel-Guide Callout Card
                     ElevatedSurfaceCard(
-                      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                      padding: const EdgeInsets.all(CoinPouchSpacing.md),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SectionHeader(title: l10n.subsCancelGuideLabel),
-                          const SizedBox(height: LeakGuardSpacing.sm),
+                          const SizedBox(height: CoinPouchSpacing.sm),
                           if (sub.cancelGuideNote.trim().isNotEmpty)
                             CancelGuideCallout(note: sub.cancelGuideNote.trim())
                           else
@@ -383,7 +383,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                                     style: theme.textTheme.bodyMedium,
                                   ),
                                 ),
-                                const SizedBox(width: LeakGuardSpacing.xs),
+                                const SizedBox(width: CoinPouchSpacing.xs),
                                 OutlinedButton(
                                   onPressed: () => _navigate(
                                     context,
@@ -396,15 +396,15 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: LeakGuardSpacing.md),
+                    const SizedBox(height: CoinPouchSpacing.md),
 
                     // 3. Reactive Logged Ledger History Card
                     _LoggedLedgerHistoryCard(subscriptionId: sub.id),
-                    const SizedBox(height: LeakGuardSpacing.md),
+                    const SizedBox(height: CoinPouchSpacing.md),
 
                     // 4. Billing Metadata Card
                     ElevatedSurfaceCard(
-                      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                      padding: const EdgeInsets.all(CoinPouchSpacing.md),
                       child: Column(
                         children: [
                           _DetailRow(
@@ -413,14 +413,14 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                             tabular: true,
                           ),
                           if (sub.isTrial && sub.trialEndsAtUtc != null) ...[
-                            const Divider(height: LeakGuardSpacing.lg),
+                            const Divider(height: CoinPouchSpacing.lg),
                             _DetailRow(
                               label: l10n.subsTrialEndsLabel,
                               value: formatCalendarDate(sub.trialEndsAtUtc!),
                               tabular: true,
                             ),
                           ],
-                          const Divider(height: LeakGuardSpacing.lg),
+                          const Divider(height: CoinPouchSpacing.lg),
                           _DetailRow(
                             label: l10n.subsBillingCycleLabel,
                             value: billingCycleLabel(
@@ -429,13 +429,13 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                               customDays: sub.customCycleDays,
                             ),
                           ),
-                          const Divider(height: LeakGuardSpacing.lg),
+                          const Divider(height: CoinPouchSpacing.lg),
                           _DetailRow(
                             label: l10n.subsPaymentChannelLabel,
                             value: billingChannelLabel(sub.providerChannel, l10n),
                           ),
                           if (sub.notes.trim().isNotEmpty) ...[
-                            const Divider(height: LeakGuardSpacing.lg),
+                            const Divider(height: CoinPouchSpacing.lg),
                             _DetailRow(
                               label: l10n.fieldNotesLabel,
                               value: sub.notes.trim(),
@@ -444,12 +444,12 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: LeakGuardSpacing.md),
+                    const SizedBox(height: CoinPouchSpacing.md),
 
                     // 5. Upcoming Scheduled Reminders Preview Card
                     ElevatedSurfaceCard(
                       key: const ValueKey('sub_detail_reminders_card'),
-                      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                      padding: const EdgeInsets.all(CoinPouchSpacing.md),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -459,12 +459,12 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                               onPressed: () => _resyncReminders(context, ref),
                               icon: const Icon(
                                 Icons.sync_rounded,
-                                size: LeakGuardIconSize.sm,
+                                size: CoinPouchIconSize.sm,
                               ),
                               label: Text(l10n.subsResyncReminders),
                             ),
                           ),
-                          const SizedBox(height: LeakGuardSpacing.xs),
+                          const SizedBox(height: CoinPouchSpacing.xs),
                           if (upcomingReminders.isEmpty)
                             Text(
                               isCancelled
@@ -474,17 +474,17 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                             )
                           else
                             for (var i = 0; i < upcomingReminders.length; i++) ...[
-                              if (i > 0) const Divider(height: LeakGuardSpacing.md),
+                              if (i > 0) const Divider(height: CoinPouchSpacing.md),
                               Row(
                                 children: [
                                   ExcludeSemantics(
                                     child: Icon(
                                       Icons.notifications_active_outlined,
-                                      size: LeakGuardIconSize.sm,
+                                      size: CoinPouchIconSize.sm,
                                       color: colorScheme.primary,
                                     ),
                                   ),
-                                  const SizedBox(width: LeakGuardSpacing.sm),
+                                  const SizedBox(width: CoinPouchSpacing.sm),
                                   Expanded(
                                     child: Text(
                                       formatLocalWallTime(upcomingReminders[i].fireAtLocal),
@@ -493,7 +493,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: LeakGuardSpacing.xs),
+                                  const SizedBox(width: CoinPouchSpacing.xs),
                                   StatusBadge(
                                     label: remindOffsetLabel(
                                       upcomingReminders[i].offsetDays,
@@ -514,14 +514,14 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: LeakGuardSpacing.md),
+                    const SizedBox(height: CoinPouchSpacing.md),
 
                     // 6. Status & Lifecycle Actions
                     ElevatedSurfaceCard(
-                      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                      padding: const EdgeInsets.all(CoinPouchSpacing.md),
                       child: Wrap(
-                        spacing: LeakGuardSpacing.xs,
-                        runSpacing: LeakGuardSpacing.xs,
+                        spacing: CoinPouchSpacing.xs,
+                        runSpacing: CoinPouchSpacing.xs,
                         children: [
                           if (!isCancelled)
                             OutlinedButton.icon(
@@ -529,7 +529,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                               onPressed: () => _advanceCycle(ref, sub),
                               icon: const Icon(
                                 Icons.update_rounded,
-                                size: LeakGuardIconSize.sm,
+                                size: CoinPouchIconSize.sm,
                               ),
                               label: Text(l10n.subsMarkRenewed),
                             ),
@@ -544,7 +544,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                               ),
                               icon: const Icon(
                                 Icons.pause_circle_outline_rounded,
-                                size: LeakGuardIconSize.sm,
+                                size: CoinPouchIconSize.sm,
                               ),
                               label: Text(l10n.subsMarkPendingCancel),
                             ),
@@ -560,7 +560,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                               ),
                               icon: const Icon(
                                 Icons.cancel_outlined,
-                                size: LeakGuardIconSize.sm,
+                                size: CoinPouchIconSize.sm,
                               ),
                               label: Text(l10n.subsMarkCancelled),
                             ),
@@ -575,7 +575,7 @@ class SubscriptionDetailScreen extends ConsumerWidget {
                               ),
                               icon: const Icon(
                                 Icons.autorenew_rounded,
-                                size: LeakGuardIconSize.sm,
+                                size: CoinPouchIconSize.sm,
                               ),
                               label: Text(l10n.statusSubActive),
                             ),
@@ -609,13 +609,13 @@ class _LoggedLedgerHistoryCard extends ConsumerWidget {
 
     return ElevatedSurfaceCard(
       key: const ValueKey('sub_detail_logged_history_card'),
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: historyAsync.when(
         loading: () => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionHeader(title: l10n.subLedgerHistoryTitle),
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             const LinearProgressIndicator(),
           ],
         ),
@@ -623,7 +623,7 @@ class _LoggedLedgerHistoryCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionHeader(title: l10n.subLedgerHistoryTitle),
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             Text(
               l10n.subLedgerHistoryEmpty,
               style: theme.textTheme.bodyMedium,
@@ -652,7 +652,7 @@ class _LoggedLedgerHistoryCard extends ConsumerWidget {
                       )
                     : null,
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               if (!hasEntries)
                 Text(
                   l10n.subLedgerHistoryEmpty,
@@ -661,7 +661,7 @@ class _LoggedLedgerHistoryCard extends ConsumerWidget {
                 )
               else
                 for (var i = 0; i < history.transactions.length; i++) ...[
-                  if (i > 0) const Divider(height: LeakGuardSpacing.md),
+                  if (i > 0) const Divider(height: CoinPouchSpacing.md),
                   _LoggedHistoryRow(
                     transaction: history.transactions[i],
                     baseCurrency: history.baseCurrency,
@@ -703,7 +703,7 @@ class _LoggedHistoryRow extends StatelessWidget {
           categoryKey: transaction.category.dbValue,
           size: CategorySquircleSize.compact,
         ),
-        const SizedBox(width: LeakGuardSpacing.sm),
+        const SizedBox(width: CoinPouchSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -724,14 +724,14 @@ class _LoggedHistoryRow extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: LeakGuardSpacing.xs),
+        const SizedBox(width: CoinPouchSpacing.xs),
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             MoneyText(
               transaction.amount,
               showCode: isForeign,
-              style: LeakGuardTypography.ledgerMoney(context),
+              style: CoinPouchTypography.ledgerMoney(context),
               textAlign: TextAlign.end,
             ),
             if (isForeign)
@@ -776,7 +776,7 @@ class _DetailRow extends StatelessWidget {
             style: theme.textTheme.bodyMedium,
           ),
         ),
-        const SizedBox(width: LeakGuardSpacing.sm),
+        const SizedBox(width: CoinPouchSpacing.sm),
         Expanded(
           flex: 3,
           child: Text(

@@ -1,7 +1,7 @@
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/features/onboarding/presentation/brand_splash_overlay.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/features/onboarding/presentation/brand_splash_overlay.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -14,7 +14,7 @@ void main() {
       locale: const Locale('zh'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: LeakGuardTheme.light,
+      theme: CoinPouchTheme.light,
       home: BrandSplashOverlay(
         forceShowInTests: forceShowInTests,
         displayDuration: displayDuration,

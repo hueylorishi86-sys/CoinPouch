@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../ledger/data/ledger_providers.dart' show ledgerBaseCurrencyProvider;
@@ -42,7 +42,7 @@ class PiggyBankScreen extends ConsumerWidget {
               key: const Key('piggy_new_jar_button'),
               tooltip: l10n.piggyNewJar,
               onPressed: () {
-                LeakGuardHaptics.selection();
+                CoinPouchHaptics.selection();
                 unawaited(showPiggyJarEditorSheet(context));
               },
               icon: const Icon(Icons.add_rounded),
@@ -55,13 +55,13 @@ class PiggyBankScreen extends ConsumerWidget {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+                maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
               ),
               child: overviewAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, _) => Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(LeakGuardSpacing.lg),
+                    padding: const EdgeInsets.all(CoinPouchSpacing.lg),
                     child: EmptyStateCard(
                       icon: Icons.error_outline_rounded,
                       title: l10n.errorDatabaseLoad,
@@ -108,10 +108,10 @@ class _PiggyBankBody extends StatelessWidget {
     return ListView(
       key: const Key('piggy_bank_list'),
       padding: const EdgeInsets.fromLTRB(
-        LeakGuardSpacing.md,
-        LeakGuardSpacing.sm,
-        LeakGuardSpacing.md,
-        LeakGuardSpacing.xl,
+        CoinPouchSpacing.md,
+        CoinPouchSpacing.sm,
+        CoinPouchSpacing.md,
+        CoinPouchSpacing.xl,
       ),
       children: <Widget>[
         StaggeredEntrance(
@@ -119,7 +119,7 @@ class _PiggyBankBody extends StatelessWidget {
           child: GradientHeroCard(
             key: const Key('piggy_hero_card'),
             variant: GradientHeroVariant.cashflow,
-            padding: const EdgeInsets.all(LeakGuardSpacing.lg),
+            padding: const EdgeInsets.all(CoinPouchSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -151,14 +151,14 @@ class _PiggyBankBody extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: LeakGuardSpacing.xs),
+                    const SizedBox(width: CoinPouchSpacing.xs),
                     ExcludeSemantics(
                       child: Container(
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: LeakGuardRadius.squircleBorderRadius,
+                          borderRadius: CoinPouchRadius.squircleBorderRadius,
                           border: Border.all(color: heroTokens.pillBorder),
                         ),
                         child: Icon(
@@ -171,15 +171,15 @@ class _PiggyBankBody extends StatelessWidget {
                   ],
                 ),
                 if (extraCurrencies.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   Wrap(
-                    spacing: LeakGuardSpacing.xs,
-                    runSpacing: LeakGuardSpacing.xxs,
+                    spacing: CoinPouchSpacing.xs,
+                    runSpacing: CoinPouchSpacing.xxs,
                     children: <Widget>[
                       for (final entry in extraCurrencies)
                         GlassSurface(
                           variant: GlassSurfaceVariant.heroPill,
-                          borderRadius: LeakGuardRadius.pillBorderRadius,
+                          borderRadius: CoinPouchRadius.pillBorderRadius,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 4,
@@ -197,15 +197,15 @@ class _PiggyBankBody extends StatelessWidget {
                     ],
                   ),
                 ],
-                const SizedBox(height: LeakGuardSpacing.md),
+                const SizedBox(height: CoinPouchSpacing.md),
                 Wrap(
-                  spacing: LeakGuardSpacing.xs,
-                  runSpacing: LeakGuardSpacing.xs,
+                  spacing: CoinPouchSpacing.xs,
+                  runSpacing: CoinPouchSpacing.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     GlassSurface(
                       variant: GlassSurfaceVariant.heroPill,
-                      borderRadius: LeakGuardRadius.pillBorderRadius,
+                      borderRadius: CoinPouchRadius.pillBorderRadius,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 8,
@@ -238,14 +238,14 @@ class _PiggyBankBody extends StatelessWidget {
                       pressedScale: 0.97,
                       child: GlassSurface(
                         variant: GlassSurfaceVariant.heroPill,
-                        borderRadius: LeakGuardRadius.pillBorderRadius,
+                        borderRadius: CoinPouchRadius.pillBorderRadius,
                         child: Material(
                           type: MaterialType.transparency,
                           child: InkWell(
                             key: const Key('piggy_hero_new_jar_pill'),
-                            borderRadius: LeakGuardRadius.pillBorderRadius,
+                            borderRadius: CoinPouchRadius.pillBorderRadius,
                             onTap: () {
-                              LeakGuardHaptics.selection();
+                              CoinPouchHaptics.selection();
                               unawaited(showPiggyJarEditorSheet(context));
                             },
                             child: Padding(
@@ -285,7 +285,7 @@ class _PiggyBankBody extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: LeakGuardSpacing.md),
+        const SizedBox(height: CoinPouchSpacing.md),
         if (overview.jars.isEmpty)
           StaggeredEntrance(
             index: 1,
@@ -297,7 +297,7 @@ class _PiggyBankBody extends StatelessWidget {
               primaryActionLabel: l10n.piggyNewJar,
               primaryActionIcon: Icons.add_rounded,
               onPrimaryAction: () {
-                LeakGuardHaptics.selection();
+                CoinPouchHaptics.selection();
                 unawaited(showPiggyJarEditorSheet(context));
               },
             ),
@@ -309,7 +309,7 @@ class _PiggyBankBody extends StatelessWidget {
               child: _PiggyJarCard(summary: overview.jars[i]),
             ),
             if (i < overview.jars.length - 1)
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
           ],
       ],
     );
@@ -349,9 +349,9 @@ class _PiggyJarCard extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       key: Key('piggy_jar_card_${jar.id}'),
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       onTap: () {
-        LeakGuardHaptics.selection();
+        CoinPouchHaptics.selection();
         unawaited(showPiggyJarDetailSheet(context, summary: summary));
       },
       child: Column(
@@ -365,7 +365,7 @@ class _PiggyJarCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: containerColor,
-                  borderRadius: LeakGuardRadius.squircleBorderRadius,
+                  borderRadius: CoinPouchRadius.squircleBorderRadius,
                 ),
                 child: Icon(
                   resolvePiggyJarIcon(jar.iconKey),
@@ -373,7 +373,7 @@ class _PiggyJarCard extends StatelessWidget {
                   size: 22,
                 ),
               ),
-              const SizedBox(width: LeakGuardSpacing.sm),
+              const SizedBox(width: CoinPouchSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,7 +406,7 @@ class _PiggyJarCard extends StatelessWidget {
                 ),
               ),
               if (!isLargeText) ...<Widget>[
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 140),
                   child: AnimatedMoneyText(
@@ -423,7 +423,7 @@ class _PiggyJarCard extends StatelessWidget {
             ],
           ),
           if (isLargeText) ...<Widget>[
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             AnimatedMoneyText(
               summary.balance,
               key: Key('piggy_balance_${jar.id}'),
@@ -434,7 +434,7 @@ class _PiggyJarCard extends StatelessWidget {
             ),
           ],
           if (summary.hasGoal) ...<Widget>[
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             _LiquidProgressBar(
               fraction: fillFraction,
               fillColor: summary.isGoalReached ? semantic.success : accentColor,
@@ -443,14 +443,14 @@ class _PiggyJarCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           LayoutBuilder(
             builder: (context, constraints) {
               final stackButtons = constraints.maxWidth < 260 || isLargeText;
               final depositBtn = FilledButton.tonalIcon(
                 key: Key('piggy_deposit_${jar.id}'),
                 onPressed: () {
-                  LeakGuardHaptics.selection();
+                  CoinPouchHaptics.selection();
                   unawaited(showPiggyDepositSheet(context, summary: summary));
                 },
                 icon: const Icon(Icons.add_rounded, size: 18),
@@ -463,7 +463,7 @@ class _PiggyJarCard extends StatelessWidget {
               final spendBtn = OutlinedButton.icon(
                 key: Key('piggy_spend_${jar.id}'),
                 onPressed: () {
-                  LeakGuardHaptics.selection();
+                  CoinPouchHaptics.selection();
                   unawaited(
                     showPiggySpendWithdrawSheet(context, summary: summary),
                   );
@@ -481,7 +481,7 @@ class _PiggyJarCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     depositBtn,
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     spendBtn,
                   ],
                 );
@@ -489,7 +489,7 @@ class _PiggyJarCard extends StatelessWidget {
               return Row(
                 children: <Widget>[
                   Expanded(child: depositBtn),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Expanded(child: spendBtn),
                 ],
               );
@@ -515,7 +515,7 @@ class _LiquidProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = LeakGuardMotion.resolveDuration(
+    final duration = CoinPouchMotion.resolveDuration(
       context,
       const Duration(milliseconds: 320),
     );
@@ -533,7 +533,7 @@ class _LiquidProgressBar extends StatelessWidget {
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0.0, end: fraction.clamp(0.0, 1.0)),
               duration: duration,
-              curve: LeakGuardMotion.emphasizedDecel,
+              curve: CoinPouchMotion.emphasizedDecel,
               builder: (context, animatedFraction, _) {
                 return FractionallySizedBox(
                   widthFactor: animatedFraction.clamp(0.0, 1.0),

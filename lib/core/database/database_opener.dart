@@ -14,10 +14,58 @@ typedef DatabaseHexKeyProvider = Future<String> Function();
 /// Async callback returning the absolute filesystem path for the SQLite DB.
 typedef DatabasePathProvider = Future<String> Function();
 
-const String defaultDatabaseFilename = 'leakguard_v1.db';
-const String defaultDatabaseKeyStorageName = 'leakguard_sqlcipher_key_v1';
+const String defaultDatabaseFilename = 'coinpouch_v1.db';
+const String legacyDatabaseFilename = 'leakguard_v1.db';
+const String defaultDatabaseKeyStorageName = 'coinpouch_sqlcipher_key_v1';
+const String legacyDatabaseKeyStorageName = 'leakguard_sqlcipher_key_v1';
 
 final RegExp _hexKey256Pattern = RegExp(r'^[0-9a-fA-F]{64}$');
+
+/// Migrates the legacy `leakguard_v1.db` (and its `-wal`/`-shm` sidecars) to
+/// `coinpouch_v1.db` when the new file does not yet exist.
+Future<void> migrateLegacyDatabaseFileIfNeeded(Directory dir) async {
+  final targetFile = File(p.join(dir.path, defaultDatabaseFilename));
+  final legacyFile = File(p.join(dir.path, legacyDatabaseFilename));
+  if (targetFile.existsSync() || !legacyFile.existsSync()) {
+    return;
+  }
+  await legacyFile.rename(targetFile.path);
+  for (final suffix in const ['-wal', '-shm']) {
+    final legacySidecar = File('${legacyFile.path}$suffix');
+    final targetSidecar = File('${targetFile.path}$suffix');
+    if (legacySidecar.existsSync() && !targetSidecar.existsSync()) {
+      await legacySidecar.rename(targetSidecar.path);
+    }
+  }
+}
+
+/// Verifies that the active SQLite handle is backed by SQLCipher encryption.
+///
+/// Queries `PRAGMA cipher_version;` (SQLCipher's official runtime check; this
+/// native build does not expose a `sqlcipher_version()` SQL function).
+/// Throws [StateError] if the pragma fails or returns an empty/null value,
+/// refusing to open a plaintext database.
+String verifySqlCipherActive(Database rawDb) {
+  try {
+    final rows = rawDb.select('PRAGMA cipher_version;');
+    if (rows.isNotEmpty && rows.first.values.isNotEmpty) {
+      final value = rows.first.values.first;
+      if (value is String && value.trim().isNotEmpty) {
+        return value.trim();
+      }
+      if (value != null && value.toString().trim().isNotEmpty) {
+        return value.toString().trim();
+      }
+    }
+  } catch (error) {
+    throw StateError(
+      'SQLCipher encryption is not active — refusing to open plaintext database ($error).',
+    );
+  }
+  throw StateError(
+    'SQLCipher encryption is not active — refusing to open plaintext database.',
+  );
+}
 
 /// Generates a cryptographically secure 256-bit key as 64 lowercase hex chars.
 String generateRandomHexKey256() {
@@ -39,6 +87,14 @@ Future<String> defaultSecureHexKeyProvider({
   if (existing != null && _hexKey256Pattern.hasMatch(existing)) {
     return existing;
   }
+  final legacy = await secureStorage.read(key: legacyDatabaseKeyStorageName);
+  if (legacy != null && _hexKey256Pattern.hasMatch(legacy)) {
+    await secureStorage.write(
+      key: defaultDatabaseKeyStorageName,
+      value: legacy,
+    );
+    return legacy;
+  }
   final generated = generateRandomHexKey256();
   await secureStorage.write(
     key: defaultDatabaseKeyStorageName,
@@ -50,6 +106,7 @@ Future<String> defaultSecureHexKeyProvider({
 /// Default app-private encrypted database file location.
 Future<String> defaultDatabasePathProvider() async {
   final dir = await getApplicationDocumentsDirectory();
+  await migrateLegacyDatabaseFileIfNeeded(dir);
   return p.join(dir.path, defaultDatabaseFilename);
 }
 
@@ -58,7 +115,8 @@ Future<String> defaultDatabasePathProvider() async {
 /// Order per `docs/DOMAIN_CONTRACTS.md` R-07 & §2.5:
 /// 1. `PRAGMA key = "x'<hexKey256>'";`
 /// 2. `PRAGMA cipher_compatibility = 4;`
-/// 3. `PRAGMA foreign_keys = ON;`
+/// 3. `verifySqlCipherActive(rawDb);`
+/// 4. `PRAGMA foreign_keys = ON;`
 void configureSqlCipherRawDb(Database rawDb, String hexKey256) {
   if (!_hexKey256Pattern.hasMatch(hexKey256)) {
     throw ArgumentError(
@@ -67,6 +125,7 @@ void configureSqlCipherRawDb(Database rawDb, String hexKey256) {
   }
   rawDb.execute("PRAGMA key = \"x'$hexKey256'\";");
   rawDb.execute('PRAGMA cipher_compatibility = 4;');
+  verifySqlCipherActive(rawDb);
   rawDb.execute('PRAGMA foreign_keys = ON;');
 }
 

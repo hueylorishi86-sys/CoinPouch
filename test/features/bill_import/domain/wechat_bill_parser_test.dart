@@ -1,12 +1,11 @@
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/bill_import/domain/bill_import_models.dart';
+import 'package:coinpouch/features/bill_import/domain/bill_parser_registry.dart';
+import 'package:coinpouch/features/bill_import/domain/csv_table_reader.dart';
+import 'package:coinpouch/features/bill_import/domain/wechat_bill_parser.dart';
+import 'package:coinpouch/features/bill_import/domain/xlsx_table_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/bill_import/domain/bill_import_models.dart';
-import 'package:leakguard/features/bill_import/domain/bill_parser_registry.dart';
-import 'package:leakguard/features/bill_import/domain/csv_table_reader.dart';
-import 'package:leakguard/features/bill_import/domain/wechat_bill_parser.dart';
-import 'package:leakguard/features/bill_import/domain/xlsx_table_reader.dart';
 
 import '../fixtures/bill_test_fixtures.dart';
 

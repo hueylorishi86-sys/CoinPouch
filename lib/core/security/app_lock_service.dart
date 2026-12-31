@@ -86,6 +86,7 @@ enum AppLockAuthStatus {
   authenticatedPin,
   requiresPinFallback,
   biometricUnavailable,
+  lockedOut,
   failed,
 }
 
@@ -94,10 +95,12 @@ final class AppLockAuthResult {
   const AppLockAuthResult({
     required this.status,
     this.errorCode,
+    this.lockoutRemaining,
   });
 
   final AppLockAuthStatus status;
   final String? errorCode;
+  final Duration? lockoutRemaining;
 
   bool get isAuthenticated =>
       status == AppLockAuthStatus.authenticatedBiometric ||
@@ -106,25 +109,32 @@ final class AppLockAuthResult {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is AppLockAuthResult && other.status == status && other.errorCode == errorCode;
+      other is AppLockAuthResult &&
+          other.status == status &&
+          other.errorCode == errorCode &&
+          other.lockoutRemaining == lockoutRemaining;
 
   @override
-  int get hashCode => Object.hash(status, errorCode);
+  int get hashCode => Object.hash(status, errorCode, lockoutRemaining);
 
   @override
-  String toString() => 'AppLockAuthResult(status: $status, errorCode: $errorCode)';
+  String toString() =>
+      'AppLockAuthResult(status: $status, errorCode: $errorCode, lockoutRemaining: $lockoutRemaining)';
 }
 
 /// Application privacy lock service supporting biometric unlock via `local_auth`
 /// with graceful fallback on unsupported platforms plus an optional 6-digit PIN
-/// stored exclusively as a salted PBKDF2-HMAC-SHA256 digest in secure storage.
+/// or 8..64-character passcode stored exclusively as a salted PBKDF2-HMAC-SHA256
+/// digest in secure storage, with persistent exponential lockout backoff.
 class AppLockService {
   AppLockService({
     SecureKeyValueStore? secureStore,
     BiometricAuthAdapter? biometricAdapter,
+    DateTime Function()? clockUtc,
     int pbkdf2Iterations = defaultPbkdf2Iterations,
   }) : _secureStore = secureStore ?? const FlutterSecureKeyValueStore(),
        _biometricAdapter = biometricAdapter ?? LocalAuthBiometricAdapter(),
+       _clockUtc = clockUtc ?? (() => DateTime.now().toUtc()),
        _pbkdf2Iterations = pbkdf2Iterations {
     if (pbkdf2Iterations < 1000) {
       throw ArgumentError.value(
@@ -135,23 +145,93 @@ class AppLockService {
     }
   }
 
-  static const int defaultPbkdf2Iterations = 50000;
+  static const int defaultPbkdf2Iterations = 600000;
   static const int _saltBytes = 16;
   static const int _derivedKeyBytes = 32;
   static const String _digestVersion = 'v1';
 
-  static const String _lockEnabledKey = 'leakguard_app_lock_enabled_v1';
-  static const String _pinDigestKey = 'leakguard_app_lock_pin_digest_v1';
+  static const String _lockEnabledKey = 'coinpouch_app_lock_enabled_v1';
+  static const String _legacyLockEnabledKey = 'leakguard_app_lock_enabled_v1';
+  static const String _pinDigestKey = 'coinpouch_app_lock_pin_digest_v1';
+  static const String _legacyPinDigestKey = 'leakguard_app_lock_pin_digest_v1';
+  static const String _failedAttemptsKey = 'coinpouch_app_lock_failed_attempts_v1';
+  static const String _lockedUntilMsKey = 'coinpouch_app_lock_locked_until_ms_v1';
   static final RegExp _sixDigitPinPattern = RegExp(r'^\d{6}$');
+  static final RegExp _strongPasscodePattern = RegExp(r'^[\x21-\x7E]{8,64}$');
 
   final SecureKeyValueStore _secureStore;
   final BiometricAuthAdapter _biometricAdapter;
+  final DateTime Function() _clockUtc;
   final int _pbkdf2Iterations;
+
+  /// Returns whether [value] is a valid 6-digit PIN or an 8..64-char printable
+  /// non-whitespace ASCII passcode.
+  static bool isValidPinOrPasscode(String value) {
+    return _sixDigitPinPattern.hasMatch(value) || _strongPasscodePattern.hasMatch(value);
+  }
+
+  static Duration? _lockoutDurationForFailures(int failureCount) {
+    if (failureCount < 5) {
+      return null;
+    }
+    return switch (failureCount) {
+      5 => const Duration(seconds: 30),
+      6 => const Duration(seconds: 60),
+      7 => const Duration(minutes: 5),
+      8 => const Duration(minutes: 15),
+      9 => const Duration(minutes: 30),
+      _ => const Duration(minutes: 60),
+    };
+  }
+
+  /// Returns remaining persistent PIN lockout duration, or `null` when unlocked.
+  Future<Duration?> getRemainingLockout() async {
+    final raw = await _secureStore.read(_lockedUntilMsKey);
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    final lockedUntilMs = int.tryParse(raw);
+    if (lockedUntilMs == null) {
+      return null;
+    }
+    final nowMs = _clockUtc().toUtc().millisecondsSinceEpoch;
+    final remainingMs = lockedUntilMs - nowMs;
+    if (remainingMs <= 0) {
+      return null;
+    }
+    return Duration(milliseconds: remainingMs);
+  }
+
+  Future<void> _recordFailedAttempt() async {
+    final rawCount = await _secureStore.read(_failedAttemptsKey);
+    final current = rawCount == null ? 0 : (int.tryParse(rawCount) ?? 0);
+    final next = current + 1;
+    await _secureStore.write(_failedAttemptsKey, next.toString());
+
+    final backoff = _lockoutDurationForFailures(next);
+    if (backoff != null) {
+      final lockedUntilMs = _clockUtc().toUtc().millisecondsSinceEpoch + backoff.inMilliseconds;
+      await _secureStore.write(_lockedUntilMsKey, lockedUntilMs.toString());
+    }
+  }
+
+  Future<void> _resetLockoutState() async {
+    await _secureStore.delete(_failedAttemptsKey);
+    await _secureStore.delete(_lockedUntilMsKey);
+  }
 
   /// Whether the user has enabled app lock in settings.
   Future<bool> isLockEnabled() async {
     final raw = await _secureStore.read(_lockEnabledKey);
-    return raw == 'true';
+    if (raw != null) {
+      return raw == 'true';
+    }
+    final legacy = await _secureStore.read(_legacyLockEnabledKey);
+    if (legacy != null) {
+      await _secureStore.write(_lockEnabledKey, legacy);
+      return legacy == 'true';
+    }
+    return false;
   }
 
   /// Persists the app lock preference flag in secure storage.
@@ -159,21 +239,35 @@ class AppLockService {
     await _secureStore.write(_lockEnabledKey, enabled ? 'true' : 'false');
   }
 
+  Future<String?> _readPinDigestWithLegacyFallback() async {
+    final stored = await _secureStore.read(_pinDigestKey);
+    if (stored != null && stored.isNotEmpty) {
+      return stored;
+    }
+    final legacy = await _secureStore.read(_legacyPinDigestKey);
+    if (legacy != null && legacy.isNotEmpty) {
+      await _secureStore.write(_pinDigestKey, legacy);
+      return legacy;
+    }
+    return null;
+  }
+
   /// Whether a 6-digit fallback PIN is currently configured.
   Future<bool> hasPin() async {
-    final stored = await _secureStore.read(_pinDigestKey);
+    final stored = await _readPinDigestWithLegacyFallback();
     return stored != null && stored.isNotEmpty;
   }
 
-  /// Validates and stores a 6-digit PIN as a salted PBKDF2-HMAC-SHA256 digest.
+  /// Validates and stores a 6-digit PIN or 8..64-char passcode as a salted
+  /// PBKDF2-HMAC-SHA256 digest.
   ///
-  /// Throws [ArgumentError] if [pin] is not exactly 6 ASCII digits (`0-9`).
+  /// Throws [ArgumentError] if [pin] does not satisfy [isValidPinOrPasscode].
   Future<void> setPin(String pin) async {
-    if (!_sixDigitPinPattern.hasMatch(pin)) {
+    if (!isValidPinOrPasscode(pin)) {
       throw ArgumentError.value(
         '<redacted>',
         'pin',
-        'PIN must consist of exactly 6 ASCII digits.',
+        'PIN must be 6 ASCII digits or an 8..64-character non-whitespace ASCII passcode.',
       );
     }
 
@@ -186,14 +280,19 @@ class AppLockService {
     );
     final serialized = '$_digestVersion:$_pbkdf2Iterations:${bytesToHex(salt)}:${bytesToHex(hash)}';
     await _secureStore.write(_pinDigestKey, serialized);
+    await _resetLockoutState();
   }
 
-  /// Verifies a candidate 6-digit PIN in constant time against the stored digest.
+  /// Verifies a candidate PIN or passcode in constant time against the stored
+  /// digest, respecting persistent lockout backoff BEFORE running PBKDF2.
   Future<bool> verifyPin(String pin) async {
-    if (!_sixDigitPinPattern.hasMatch(pin)) {
+    if (await getRemainingLockout() != null) {
       return false;
     }
-    final stored = await _secureStore.read(_pinDigestKey);
+    if (!isValidPinOrPasscode(pin)) {
+      return false;
+    }
+    final stored = await _readPinDigestWithLegacyFallback();
     if (stored == null || stored.isEmpty) {
       return false;
     }
@@ -216,11 +315,21 @@ class AppLockService {
       iterations: iterations,
       keyLength: expectedHash.length,
     );
-    return constantTimeEquals(actualHash, expectedHash);
+    final matches = constantTimeEquals(actualHash, expectedHash);
+    if (matches) {
+      await _resetLockoutState();
+    } else {
+      await _recordFailedAttempt();
+    }
+    return matches;
   }
 
-  /// Removes the configured 6-digit PIN digest from secure storage.
-  Future<void> clearPin() => _secureStore.delete(_pinDigestKey);
+  /// Removes the configured PIN digest and resets any lockout state.
+  Future<void> clearPin() async {
+    await _secureStore.delete(_pinDigestKey);
+    await _secureStore.delete(_legacyPinDigestKey);
+    await _resetLockoutState();
+  }
 
   /// Safely checks whether biometric or device-credential authentication is
   /// supported on the current host, returning `false` on unsupported platforms.
@@ -286,10 +395,25 @@ class AppLockService {
     bool biometricOnly = false,
   }) async {
     if (pin != null) {
+      final remainingBefore = await getRemainingLockout();
+      if (remainingBefore != null) {
+        return AppLockAuthResult(
+          status: AppLockAuthStatus.lockedOut,
+          lockoutRemaining: remainingBefore,
+        );
+      }
       final pinValid = await verifyPin(pin);
-      return AppLockAuthResult(
-        status: pinValid ? AppLockAuthStatus.authenticatedPin : AppLockAuthStatus.failed,
-      );
+      if (pinValid) {
+        return const AppLockAuthResult(status: AppLockAuthStatus.authenticatedPin);
+      }
+      final remainingAfter = await getRemainingLockout();
+      if (remainingAfter != null) {
+        return AppLockAuthResult(
+          status: AppLockAuthStatus.lockedOut,
+          lockoutRemaining: remainingAfter,
+        );
+      }
+      return const AppLockAuthResult(status: AppLockAuthStatus.failed);
     }
 
     final biometricAvailable = await isBiometricAvailable();
@@ -308,6 +432,7 @@ class AppLockService {
         biometricOnly: biometricOnly,
       );
       if (succeeded) {
+        await _resetLockoutState();
         return const AppLockAuthResult(
           status: AppLockAuthStatus.authenticatedBiometric,
         );

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Spacing tokens from `docs/UI_SPECS.md` §4.1.
-abstract final class LeakGuardSpacing {
+abstract final class CoinPouchSpacing {
   static const double xxs = 4;
   static const double xs = 8;
   static const double sm = 12;
@@ -19,7 +19,7 @@ abstract final class LeakGuardSpacing {
 }
 
 /// Responsive layout breakpoints from `docs/UI_SPECS.md` §4.1.
-abstract final class LeakGuardBreakpoints {
+abstract final class CoinPouchBreakpoints {
   static const double compactMax = 600;
   static const double expandedMin = 840;
   static const double tabletContentMaxWidth = 720;
@@ -27,7 +27,7 @@ abstract final class LeakGuardBreakpoints {
 }
 
 /// Corner radius tokens from `docs/UI_SPECS.md` §4.2 & `docs/UI_V2_UPGRADE_SPEC.md` §1.2.
-abstract final class LeakGuardRadius {
+abstract final class CoinPouchRadius {
   static const double xs = 6;
   static const double sm = 8;
   static const double md = 12;
@@ -53,7 +53,7 @@ abstract final class LeakGuardRadius {
 }
 
 /// Layered surface elevation & diffuse shadow tokens (`docs/UI_V2_UPGRADE_SPEC.md` §1.2 & V3).
-abstract final class LeakGuardElevation {
+abstract final class CoinPouchElevation {
   static const List<BoxShadow> lightCardShadows = <BoxShadow>[
     BoxShadow(
       color: Color(0x0A0F172A),
@@ -109,7 +109,7 @@ abstract final class LeakGuardElevation {
 }
 
 /// Vector icon size tokens from `docs/UI_SPECS.md` §4.4.
-abstract final class LeakGuardIconSize {
+abstract final class CoinPouchIconSize {
   static const double xs = 16;
   static const double sm = 20;
   static const double md = 24;
@@ -121,7 +121,7 @@ abstract final class LeakGuardIconSize {
 /// All steady-state animations MUST remain strictly bounded one-shot
 /// (`<= 450ms`, zero infinite `repeat()` loops on main screens) and route
 /// durations through [resolveDuration].
-abstract final class LeakGuardMotion {
+abstract final class CoinPouchMotion {
   static const Duration tapFeedback = Duration(milliseconds: 100);
   static const Duration stateChange = Duration(milliseconds: 240);
   static const Duration enterStandard = Duration(milliseconds: 260);
@@ -153,8 +153,8 @@ abstract final class LeakGuardMotion {
 
 /// Named haptic intent slots mapped to calibrated [HapticFeedback] intensities.
 ///
-/// [LeakGuardHapticSlot.none] represents a deliberate declared silence.
-enum LeakGuardHapticSlot {
+/// [CoinPouchHapticSlot.none] represents a deliberate declared silence.
+enum CoinPouchHapticSlot {
   none,
   selection,
   light,
@@ -169,18 +169,18 @@ enum LeakGuardHapticSlot {
 /// - Gated by a single global toggle ([enabled]).
 /// - Swallows platform exceptions safely on unsupported hosts/tests.
 /// - Rejection/error uses [HapticFeedback.lightImpact] (never `heavyImpact`).
-abstract final class LeakGuardHaptics {
+abstract final class CoinPouchHaptics {
   /// Single central gate controlling all app haptics (celebrations included).
   static bool enabled = true;
 
-  static Future<void> trigger(LeakGuardHapticSlot slot) {
+  static Future<void> trigger(CoinPouchHapticSlot slot) {
     return switch (slot) {
-      LeakGuardHapticSlot.none => Future<void>.value(),
-      LeakGuardHapticSlot.selection => selection(),
-      LeakGuardHapticSlot.light => lightTap(),
-      LeakGuardHapticSlot.confirm => confirm(),
-      LeakGuardHapticSlot.error => error(),
-      LeakGuardHapticSlot.heavy => heavy(),
+      CoinPouchHapticSlot.none => Future<void>.value(),
+      CoinPouchHapticSlot.selection => selection(),
+      CoinPouchHapticSlot.light => lightTap(),
+      CoinPouchHapticSlot.confirm => confirm(),
+      CoinPouchHapticSlot.error => error(),
+      CoinPouchHapticSlot.heavy => heavy(),
     };
   }
 

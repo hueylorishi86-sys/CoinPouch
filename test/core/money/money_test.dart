@@ -1,5 +1,5 @@
+import 'package:coinpouch/core/money/money.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/money/money.dart';
 
 void main() {
   group('CurrencyRegistry', () {

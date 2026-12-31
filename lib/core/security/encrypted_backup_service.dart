@@ -3,7 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart' as crypto_pkg;
 import 'package:drift/drift.dart' show Value;
+import 'package:path/path.dart' as p;
 
 import '../database/app_database.dart';
 import '../domain/enums.dart';
@@ -15,7 +17,16 @@ import 'pbkdf2.dart';
 /// Pure-Dart passphrase-encrypted local backup exporter & restorer implementing
 /// [BackupPort].
 ///
-/// Container format (`LGBK` v1):
+/// Container format (`LGBK` v2, default export):
+/// - `[0..3]`   Magic ASCII `'LGBK'`
+/// - `[4]`      Format version (`0x02`)
+/// - `[5..8]`   PBKDF2-HMAC-SHA256 iteration count (uint32 big-endian)
+/// - `[9..24]`  128-bit random salt
+/// - `[25..36]` 96-bit random AES-GCM nonce
+/// - `[37..N-17]` AES-256-GCM ciphertext of gzip-compressed JSON (AAD = `[0..36]`)
+/// - `[N-16..N-1]` 128-bit AES-GCM authentication tag
+///
+/// Legacy container format (`LGBK` v1, decrypt-only compatibility):
 /// - `[0..3]`   Magic ASCII `'LGBK'`
 /// - `[4]`      Format version (`0x01`)
 /// - `[5..8]`   PBKDF2-HMAC-SHA256 iteration count (uint32 big-endian)
@@ -42,17 +53,34 @@ class EncryptedBackupService implements BackupPort {
     }
   }
 
-  static const int defaultPbkdf2Iterations = 60000;
+  static const int defaultPbkdf2Iterations = 600000;
   static const int minPbkdf2Iterations = 1000;
   static const int maxPbkdf2Iterations = 2000000;
 
+  static const Set<String> _supportedBackupFormats = <String>{
+    'coinpouch_backup_v2',
+    'coinpouch_backup_v1',
+    'leakguard_backup_v1',
+  };
+
   static const List<int> _magic = <int>[0x4C, 0x47, 0x42, 0x4B]; // 'LGBK'
-  static const int _formatVersion = 1;
+  static const int _formatVersionV1 = 1;
+  static const int _formatVersionV2 = 2;
   static const int _saltLength = 16;
-  static const int _nonceLength = 16;
-  static const int _macLength = 32;
-  static const int _headerLength = 4 + 1 + 4 + _saltLength + _nonceLength; // 41 bytes
-  static const int _minArchiveLength = _headerLength + _macLength; // 73 bytes
+
+  // v2 AES-256-GCM constants
+  static const int _v2NonceLength = 12;
+  static const int _v2TagLength = 16;
+  static const int _v2HeaderLength = 4 + 1 + 4 + _saltLength + _v2NonceLength; // 37 bytes
+  static const int _v2MinArchiveLength = _v2HeaderLength + _v2TagLength; // 53 bytes
+
+  // v1 legacy CTR+HMAC constants
+  static const int _v1NonceLength = 16;
+  static const int _v1MacLength = 32;
+  static const int _v1HeaderLength = 4 + 1 + 4 + _saltLength + _v1NonceLength; // 41 bytes
+  static const int _v1MinArchiveLength = _v1HeaderLength + _v1MacLength; // 73 bytes
+
+  static final crypto_pkg.AesGcm _aesGcm = crypto_pkg.AesGcm.with256bits();
 
   final AppDatabase _database;
   final AttachmentVaultPort _attachmentVault;
@@ -73,7 +101,7 @@ class EncryptedBackupService implements BackupPort {
     final payload = await _buildBackupPayload(nowUtc);
     final plaintextJson = utf8.encode(jsonEncode(payload.json));
     final compressedBytes = Uint8List.fromList(gzip.encode(plaintextJson));
-    final encryptedArchive = _encryptContainer(passphrase, compressedBytes);
+    final encryptedArchive = await _encryptContainerV2(passphrase, compressedBytes);
 
     final targetFile = File(outputPath);
     final tempFile = File('$outputPath.tmp');
@@ -99,8 +127,9 @@ class EncryptedBackupService implements BackupPort {
   @override
   Future<BackupRestoreResult> restoreEncryptedBackup(
     String passphrase,
-    String backupFilePath,
-  ) async {
+    String backupFilePath, {
+    String? preRestoreSnapshotPath,
+  }) async {
     _validatePassphrase(passphrase);
     if (backupFilePath.trim().isEmpty) {
       throw const BackupException('Backup file path must not be empty.');
@@ -118,8 +147,8 @@ class EncryptedBackupService implements BackupPort {
       throw BackupException('Failed to read backup file.', cause: error);
     }
 
-    // Verify header & Encrypt-then-MAC authentication tag BEFORE modifying DB or vault.
-    final compressedPayload = _decryptAndAuthenticateContainer(passphrase, archiveBytes);
+    // Verify header & authentication tag BEFORE modifying DB or vault.
+    final compressedPayload = await _decryptAndAuthenticateContainer(passphrase, archiveBytes);
 
     final Map<String, Object?> root;
     try {
@@ -133,6 +162,11 @@ class EncryptedBackupService implements BackupPort {
       rethrow;
     } catch (error) {
       throw BackupException('Backup payload is corrupted or unreadable.', cause: error);
+    }
+
+    final format = _optionalString(root, 'format');
+    if (format != null && !_supportedBackupFormats.contains(format)) {
+      throw BackupException('Unsupported backup format identifier: "$format".');
     }
 
     final schemaVersion = _requireInt(root, 'schemaVersion');
@@ -190,6 +224,42 @@ class EncryptedBackupService implements BackupPort {
           : _optionalList(tables, 'settlement_payments'),
     );
     final parsedBlobs = await _parseAndValidateAttachmentBlobs(_requireList(root, 'attachments'));
+
+    // Best-effort pre-restore safety snapshot before mutating DB or vault.
+    await _writePreRestoreSnapshotIfNeeded(passphrase, preRestoreSnapshotPath);
+
+    final vault = _attachmentVault;
+    Directory? baseDir;
+    Directory? stagingDir;
+    Directory? liveVaultDir;
+    Directory? backupVaultDir;
+    if (vault is AttachmentVaultImpl) {
+      baseDir = await vault.getVaultBaseDirectory();
+      final ts = _clockUtc().toUtc().microsecondsSinceEpoch;
+      stagingDir = Directory(p.join(baseDir.path, 'vault_staging_$ts'));
+      liveVaultDir = Directory(p.join(baseDir.path, AttachmentVaultImpl.vaultDirName));
+      backupVaultDir = Directory(p.join(baseDir.path, 'vault_backup_$ts'));
+      try {
+        await stagingDir.create(recursive: true);
+        for (final blob in parsedBlobs) {
+          final normalizedRel = vault.normalizeAndValidateRelativePath(blob.localRelPath);
+          final segments = normalizedRel.split('/');
+          final stagedPath = p.joinAll([stagingDir.path, ...segments.sublist(1)]);
+          final stagedFile = File(stagedPath);
+          if (!stagedFile.parent.existsSync()) {
+            await stagedFile.parent.create(recursive: true);
+          }
+          final encryptedBytes = await vault.encryptBytesForRelativePath(normalizedRel, blob.bytes);
+          await stagedFile.writeAsBytes(encryptedBytes, flush: true);
+        }
+      } catch (error) {
+        await _safeDeleteDirectory(stagingDir);
+        if (error is BackupException) {
+          rethrow;
+        }
+        throw BackupException('Failed to stage restored attachment files.', cause: error);
+      }
+    }
 
     // Replace all 14 tables atomically within a single SQLite transaction.
     try {
@@ -269,25 +339,43 @@ class EncryptedBackupService implements BackupPort {
         );
       }
     } on BackupException {
+      if (stagingDir != null) {
+        await _safeDeleteDirectory(stagingDir);
+      }
       rethrow;
     } catch (error) {
+      if (stagingDir != null) {
+        await _safeDeleteDirectory(stagingDir);
+      }
       throw BackupException('Failed to restore database tables from backup.', cause: error);
     }
 
-    // Restore vault files atomically and remove obsolete vault files.
-    final restoredPaths = <String>{};
-    for (final blob in parsedBlobs) {
-      await _writeVaultBlob(blob.localRelPath, blob.bytes);
-      restoredPaths.add(blob.localRelPath);
-    }
-
-    final vault = _attachmentVault;
-    if (vault is AttachmentVaultImpl) {
-      final existingPaths = await vault.listRelativePaths();
-      for (final existing in existingPaths) {
-        if (!restoredPaths.contains(existing)) {
-          await vault.deleteFile(existing);
+    // Atomically swap staged vault directory into place (or write directly for custom ports).
+    if (stagingDir != null && liveVaultDir != null && backupVaultDir != null) {
+      var movedLive = false;
+      try {
+        if (liveVaultDir.existsSync()) {
+          await liveVaultDir.rename(backupVaultDir.path);
+          movedLive = true;
         }
+        await stagingDir.rename(liveVaultDir.path);
+      } on FileSystemException catch (error) {
+        if (movedLive && !liveVaultDir.existsSync() && backupVaultDir.existsSync()) {
+          try {
+            await backupVaultDir.rename(liveVaultDir.path);
+          } on FileSystemException {
+            // Best-effort rollback.
+          }
+        }
+        await _safeDeleteDirectory(stagingDir);
+        throw BackupException('Failed to swap restored attachment vault directory.', cause: error);
+      }
+      if (movedLive) {
+        await _safeDeleteDirectory(backupVaultDir);
+      }
+    } else {
+      for (final blob in parsedBlobs) {
+        await _writeVaultBlob(blob.localRelPath, blob.bytes);
       }
     }
 
@@ -298,46 +386,116 @@ class EncryptedBackupService implements BackupPort {
     );
   }
 
+  Future<bool> _hasAnyDatabaseRows() async {
+    const tables = <String>[
+      'reimbursement_projects',
+      'expense_items',
+      'ledger_transactions',
+      'subscriptions',
+      'savings_jars',
+      'settlement_records',
+      'monthly_budgets',
+      'custom_sub_categories',
+      'exchange_rates',
+    ];
+    for (final table in tables) {
+      final rows = await _database.customSelect('SELECT 1 FROM $table LIMIT 1;').get();
+      if (rows.isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<void> _writePreRestoreSnapshotIfNeeded(
+    String passphrase,
+    String? preRestoreSnapshotPath,
+  ) async {
+    if (!await _hasAnyDatabaseRows()) {
+      return;
+    }
+
+    String? targetPath =
+        (preRestoreSnapshotPath != null && preRestoreSnapshotPath.trim().isNotEmpty)
+            ? preRestoreSnapshotPath.trim()
+            : null;
+    final isImplicitPath = targetPath == null;
+    if (targetPath == null) {
+      final vault = _attachmentVault;
+      if (vault is AttachmentVaultImpl) {
+        try {
+          final baseDir = await vault.getVaultBaseDirectory();
+          targetPath = p.join(baseDir.path, 'backups', 'pre-restore.lgbk');
+        } catch (_) {
+          return;
+        }
+      } else {
+        return;
+      }
+    }
+
+    try {
+      await exportEncryptedBackup(passphrase, targetPath);
+    } catch (_) {
+      if (!isImplicitPath) {
+        rethrow;
+      }
+    }
+  }
+
   void _validatePassphrase(String passphrase) {
     if (passphrase.trim().isEmpty) {
       throw const BackupException('Backup passphrase must not be empty.');
     }
   }
 
-  Uint8List _encryptContainer(String passphrase, Uint8List plaintext) {
+  Future<Uint8List> _encryptContainerV2(String passphrase, Uint8List plaintext) async {
     final salt = generateSecureRandomBytes(_saltLength);
-    final nonce = generateSecureRandomBytes(_nonceLength);
-    final derived = pbkdf2HmacSha256(
-      password: utf8.encode(passphrase),
-      salt: salt,
+    final nonce = generateSecureRandomBytes(_v2NonceLength);
+    final pbkdf2 = crypto_pkg.Pbkdf2(
+      macAlgorithm: crypto_pkg.Hmac.sha256(),
       iterations: _pbkdf2Iterations,
-      keyLength: 64,
+      bits: 256,
     );
-    final encKey = derived.sublist(0, 32);
-    final macKey = derived.sublist(32, 64);
+    final secretKey = await pbkdf2.deriveKeyFromPassword(
+      password: passphrase,
+      nonce: salt,
+    );
 
-    final ciphertext = ctrHmacSha256Transform(
-      encKey: encKey,
+    final header = Uint8List(_v2HeaderLength);
+    header.setRange(0, 4, _magic);
+    header[4] = _formatVersionV2;
+    ByteData.sublistView(header, 5, 9).setUint32(0, _pbkdf2Iterations, Endian.big);
+    header.setRange(9, 9 + _saltLength, salt);
+    header.setRange(9 + _saltLength, _v2HeaderLength, nonce);
+
+    final secretBox = await _aesGcm.encrypt(
+      plaintext,
+      secretKey: secretKey,
       nonce: nonce,
-      input: plaintext,
+      aad: header,
     );
 
-    final authenticatedLen = _headerLength + ciphertext.length;
-    final output = Uint8List(authenticatedLen + _macLength);
-    output.setRange(0, 4, _magic);
-    output[4] = _formatVersion;
-    ByteData.sublistView(output, 5, 9).setUint32(0, _pbkdf2Iterations, Endian.big);
-    output.setRange(9, 9 + _saltLength, salt);
-    output.setRange(9 + _saltLength, _headerLength, nonce);
-    output.setRange(_headerLength, authenticatedLen, ciphertext);
-
-    final tag = Hmac(sha256, macKey).convert(Uint8List.sublistView(output, 0, authenticatedLen));
-    output.setRange(authenticatedLen, output.length, tag.bytes);
+    final output = Uint8List(_v2HeaderLength + secretBox.cipherText.length + _v2TagLength);
+    output.setRange(0, _v2HeaderLength, header);
+    output.setRange(
+      _v2HeaderLength,
+      _v2HeaderLength + secretBox.cipherText.length,
+      secretBox.cipherText,
+    );
+    output.setRange(
+      _v2HeaderLength + secretBox.cipherText.length,
+      output.length,
+      secretBox.mac.bytes,
+    );
     return output;
   }
 
-  Uint8List _decryptAndAuthenticateContainer(String passphrase, Uint8List archiveBytes) {
-    if (archiveBytes.length < _minArchiveLength) {
+  Future<Uint8List> _decryptAndAuthenticateContainer(
+    String passphrase,
+    Uint8List archiveBytes,
+  ) async {
+    if (archiveBytes.length < _v2MinArchiveLength) {
       throw const BackupException('Backup archive is truncated or invalid.');
     }
 
@@ -348,8 +506,63 @@ class EncryptedBackupService implements BackupPort {
     }
 
     final version = archiveBytes[4];
-    if (version != _formatVersion) {
-      throw BackupException('Unsupported encrypted backup format version: $version.');
+    if (version == _formatVersionV2) {
+      return _decryptContainerV2(passphrase, archiveBytes);
+    }
+    if (version == _formatVersionV1) {
+      return _decryptContainerV1(passphrase, archiveBytes);
+    }
+    throw BackupException('Unsupported encrypted backup format version: $version.');
+  }
+
+  Future<Uint8List> _decryptContainerV2(String passphrase, Uint8List archiveBytes) async {
+    if (archiveBytes.length < _v2MinArchiveLength) {
+      throw const BackupException('Backup archive is truncated or invalid.');
+    }
+
+    final iterations = ByteData.sublistView(archiveBytes, 5, 9).getUint32(0, Endian.big);
+    if (iterations < minPbkdf2Iterations || iterations > maxPbkdf2Iterations) {
+      throw BackupException('Unsupported PBKDF2 iteration count in backup header: $iterations.');
+    }
+
+    final header = Uint8List.sublistView(archiveBytes, 0, _v2HeaderLength);
+    final salt = Uint8List.sublistView(archiveBytes, 9, 9 + _saltLength);
+    final nonce = Uint8List.sublistView(archiveBytes, 9 + _saltLength, _v2HeaderLength);
+    final tagStart = archiveBytes.length - _v2TagLength;
+    final cipherText = Uint8List.sublistView(archiveBytes, _v2HeaderLength, tagStart);
+    final macBytes = Uint8List.sublistView(archiveBytes, tagStart, archiveBytes.length);
+
+    final pbkdf2 = crypto_pkg.Pbkdf2(
+      macAlgorithm: crypto_pkg.Hmac.sha256(),
+      iterations: iterations,
+      bits: 256,
+    );
+    final secretKey = await pbkdf2.deriveKeyFromPassword(
+      password: passphrase,
+      nonce: salt,
+    );
+
+    try {
+      final plaintext = await _aesGcm.decrypt(
+        crypto_pkg.SecretBox(
+          cipherText,
+          nonce: nonce,
+          mac: crypto_pkg.Mac(macBytes),
+        ),
+        secretKey: secretKey,
+        aad: header,
+      );
+      return Uint8List.fromList(plaintext);
+    } on crypto_pkg.SecretBoxAuthenticationError {
+      throw const BackupException('Invalid backup passphrase or tampered backup archive.');
+    } catch (error) {
+      throw BackupException('Invalid backup passphrase or tampered backup archive.', cause: error);
+    }
+  }
+
+  Uint8List _decryptContainerV1(String passphrase, Uint8List archiveBytes) {
+    if (archiveBytes.length < _v1MinArchiveLength) {
+      throw const BackupException('Backup archive is truncated or invalid.');
     }
 
     final iterations = ByteData.sublistView(archiveBytes, 5, 9).getUint32(0, Endian.big);
@@ -358,8 +571,8 @@ class EncryptedBackupService implements BackupPort {
     }
 
     final salt = archiveBytes.sublist(9, 9 + _saltLength);
-    final nonce = archiveBytes.sublist(9 + _saltLength, _headerLength);
-    final authenticatedLen = archiveBytes.length - _macLength;
+    final nonce = archiveBytes.sublist(9 + _saltLength, _v1HeaderLength);
+    final authenticatedLen = archiveBytes.length - _v1MacLength;
     final storedTag = archiveBytes.sublist(authenticatedLen);
 
     final derived = pbkdf2HmacSha256(
@@ -380,7 +593,7 @@ class EncryptedBackupService implements BackupPort {
       throw const BackupException('Invalid backup passphrase or tampered backup archive.');
     }
 
-    final ciphertext = Uint8List.sublistView(archiveBytes, _headerLength, authenticatedLen);
+    final ciphertext = Uint8List.sublistView(archiveBytes, _v1HeaderLength, authenticatedLen);
     return ctrHmacSha256Transform(
       encKey: encKey,
       nonce: nonce,
@@ -417,12 +630,12 @@ class EncryptedBackupService implements BackupPort {
     final sortedRelPaths = relPaths.toList()..sort();
     final exportedBlobs = <Map<String, Object?>>[];
     for (final relPath in sortedRelPaths) {
-      final absPath = await _attachmentVault.resolveAbsolutePath(relPath);
-      final file = File(absPath);
-      if (!file.existsSync()) {
+      final Uint8List bytes;
+      try {
+        bytes = await _attachmentVault.readDecryptedBytes(relPath);
+      } on VaultStorageException {
         continue;
       }
-      final bytes = await file.readAsBytes();
       exportedBlobs.add(<String, Object?>{
         'localRelPath': relPath,
         'sha256': sha256.convert(bytes).toString(),
@@ -431,7 +644,7 @@ class EncryptedBackupService implements BackupPort {
     }
 
     final payload = <String, Object?>{
-      'format': 'leakguard_backup_v1',
+      'format': 'coinpouch_backup_v2',
       'schemaVersion': _database.schemaVersion,
       'exportedAtUtcMs': exportedAtUtc.millisecondsSinceEpoch,
       'tables': <String, Object?>{
@@ -1100,6 +1313,17 @@ class EncryptedBackupService implements BackupPort {
     }
     try {
       await file.delete();
+    } on FileSystemException {
+      // Best-effort cleanup.
+    }
+  }
+
+  Future<void> _safeDeleteDirectory(Directory dir) async {
+    if (!dir.existsSync()) {
+      return;
+    }
+    try {
+      await dir.delete(recursive: true);
     } on FileSystemException {
       // Best-effort cleanup.
     }

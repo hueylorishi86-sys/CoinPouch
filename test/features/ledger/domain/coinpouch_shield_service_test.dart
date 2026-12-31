@@ -1,17 +1,17 @@
 import 'dart:async';
 
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/bill_import/data/bill_import_providers.dart';
+import 'package:coinpouch/features/claims/data/claims_providers.dart';
+import 'package:coinpouch/features/claims/domain/claims_repository.dart';
+import 'package:coinpouch/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/data/v3_insights_providers.dart';
+import 'package:coinpouch/features/settlements/settlements.dart';
+import 'package:coinpouch/features/subscriptions/data/subscription_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/bill_import/data/bill_import_providers.dart';
-import 'package:leakguard/features/claims/data/claims_providers.dart';
-import 'package:leakguard/features/claims/domain/claims_repository.dart';
-import 'package:leakguard/features/dashboard/presentation/dashboard_providers.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/ledger/data/v3_insights_providers.dart';
-import 'package:leakguard/features/settlements/settlements.dart';
-import 'package:leakguard/features/subscriptions/data/subscription_providers.dart';
 
 LedgerTransaction _tx({
   required String id,
@@ -166,9 +166,9 @@ ExchangeRate? _fixedRates(String from, String to) {
 }
 
 void main() {
-  const service = LeakGuardShieldService();
+  const service = CoinPouchShieldService();
 
-  group('LeakGuardShieldService — empty state sanity', () {
+  group('CoinPouchShieldService — empty state sanity', () {
     test('returns zeroed totals, starter grade, 6 locked badges, and clean receipt on empty data', () {
       final summary = service.compute(
         receiptYear: 2026,
@@ -214,7 +214,7 @@ void main() {
     });
   });
 
-  group('LeakGuardShieldService — cancelled subscriptions annualization & FX', () {
+  group('CoinPouchShieldService — cancelled subscriptions annualization & FX', () {
     test('annualizes all 5 billing cycles strictly in integer minor units and ignores active/pendingCancel', () {
       final subs = [
         // weekly: 1000 * 52 = 52000
@@ -356,7 +356,7 @@ void main() {
     });
   });
 
-  group('LeakGuardShieldService — budget savings clamp', () {
+  group('CoinPouchShieldService — budget savings clamp', () {
     test('counts positive remaining budget and clamps over-budget strictly to 0', () {
       final underBudget = service.compute(
         receiptYear: 2026,
@@ -422,7 +422,7 @@ void main() {
     });
   });
 
-  group('LeakGuardShieldService — all 6 badges & guard rating grades', () {
+  group('CoinPouchShieldService — all 6 badges & guard rating grades', () {
     test('verifies exact unlock boundaries, progress caps, and grade progression', () {
       // 1) Alert grade: 1 income transaction, 0 rescued, 0 badges unlocked (today = Dec 6 -> 6 noSpend days < 7)
       final alertSummary = service.compute(
@@ -601,7 +601,7 @@ void main() {
     });
   });
 
-  group('LeakGuardShieldService — ThermalReceiptSnapshot top-3 & deterministic serial', () {
+  group('CoinPouchShieldService — ThermalReceiptSnapshot top-3 & deterministic serial', () {
     test('populates top-3 personal categories sorted desc and deterministic serial', () {
       final txs = [
         _tx(
@@ -810,7 +810,7 @@ void main() {
       final shieldReady = Completer<void>();
       final receiptReady = Completer<void>();
       final shieldSub = container.listen(
-        leakGuardShieldProvider,
+        coinPouchShieldProvider,
         (_, next) {
           if (next.hasValue && !shieldReady.isCompleted) {
             shieldReady.complete();

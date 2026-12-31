@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -22,13 +22,13 @@ Future<SettlementRecord?> showSettlementPaymentSheet(
   BuildContext context, {
   required SettlementRecord record,
 }) {
-  final enterDuration = LeakGuardMotion.resolveDuration(
+  final enterDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetEnter,
+    CoinPouchMotion.sheetEnter,
   );
-  final exitDuration = LeakGuardMotion.resolveDuration(
+  final exitDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetExit,
+    CoinPouchMotion.sheetExit,
   );
   return showModalBottomSheet<SettlementRecord>(
     context: context,
@@ -40,7 +40,7 @@ Future<SettlementRecord?> showSettlementPaymentSheet(
     sheetAnimationStyle: AnimationStyle(
       duration: enterDuration,
       reverseDuration: exitDuration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
     ),
     builder: (sheetContext) {
       return SettlementPaymentSheet(record: record);
@@ -138,7 +138,7 @@ class _SettlementPaymentSheetState
       amountMinor: targetMinor,
       currencyCode: record.amount.currencyCode,
     );
-    unawaited(LeakGuardHaptics.selection());
+    unawaited(CoinPouchHaptics.selection());
     setState(() {
       _paymentAmountController.text = targetMoney.toDecimalString();
       _paymentError = null;
@@ -158,7 +158,7 @@ class _SettlementPaymentSheetState
       lastDate: DateTime(2100),
     );
     if (picked != null && mounted) {
-      unawaited(LeakGuardHaptics.selection());
+      unawaited(CoinPouchHaptics.selection());
       setState(() {
         _occurredAtUtc = toUtcCalendarDate(
           DateTime.utc(picked.year, picked.month, picked.day),
@@ -182,12 +182,12 @@ class _SettlementPaymentSheetState
     );
 
     if (parsed == null || !parsed.isPositive) {
-      unawaited(LeakGuardHaptics.error());
+      unawaited(CoinPouchHaptics.error());
       setState(() => _paymentError = l10n.errorAmountRequired);
       return;
     }
     if (parsed.amountMinor > remaining.amountMinor) {
-      unawaited(LeakGuardHaptics.error());
+      unawaited(CoinPouchHaptics.error());
       setState(() => _paymentError = l10n.settlementErrorExceedsRemaining);
       return;
     }
@@ -207,8 +207,8 @@ class _SettlementPaymentSheetState
         occurredAtUtc: _occurredAtUtc,
         notes: _paymentNotesController.text.trim(),
       );
-      unawaited(LeakGuardHaptics.confirm());
-      showLeakGuardSnackBarWithMessenger(
+      unawaited(CoinPouchHaptics.confirm());
+      showCoinPouchSnackBarWithMessenger(
         messenger,
         message: l10n.settlementPaymentSavedToast(
           parsed.format(locale: locale),
@@ -234,7 +234,7 @@ class _SettlementPaymentSheetState
         return;
       }
       setState(() => _saving = false);
-      showLeakGuardSnackBarWithMessenger(
+      showCoinPouchSnackBarWithMessenger(
         messenger,
         message: l10n.errorUnexpected,
       );
@@ -271,7 +271,7 @@ class _SettlementPaymentSheetState
     }
 
     if (totalErr != null || settledErr != null) {
-      unawaited(LeakGuardHaptics.error());
+      unawaited(CoinPouchHaptics.error());
       setState(() {
         _adjustTotalError = totalErr;
         _adjustSettledError = settledErr;
@@ -299,8 +299,8 @@ class _SettlementPaymentSheetState
           settledAmount: parsedSettled,
         );
       }
-      unawaited(LeakGuardHaptics.confirm());
-      showLeakGuardSnackBarWithMessenger(
+      unawaited(CoinPouchHaptics.confirm());
+      showCoinPouchSnackBarWithMessenger(
         messenger,
         message: l10n.settlementAdjustedToast,
       );
@@ -322,7 +322,7 @@ class _SettlementPaymentSheetState
         return;
       }
       setState(() => _saving = false);
-      showLeakGuardSnackBarWithMessenger(
+      showCoinPouchSnackBarWithMessenger(
         messenger,
         message: l10n.errorUnexpected,
       );
@@ -339,7 +339,7 @@ class _SettlementPaymentSheetState
     try {
       final repo = ref.read(settlementRepositoryProvider);
       final updated = await repo.deletePayment(payment.id);
-      unawaited(LeakGuardHaptics.selection());
+      unawaited(CoinPouchHaptics.selection());
       if (!mounted) {
         return;
       }
@@ -350,7 +350,7 @@ class _SettlementPaymentSheetState
         _paymentError = null;
         _adjustSettledError = null;
       });
-      showLeakGuardSnackBarWithMessenger(
+      showCoinPouchSnackBarWithMessenger(
         messenger,
         message: l10n.settlementPaymentDeletedToast,
       );
@@ -359,7 +359,7 @@ class _SettlementPaymentSheetState
         return;
       }
       setState(() => _deletingPaymentId = null);
-      showLeakGuardSnackBarWithMessenger(
+      showCoinPouchSnackBarWithMessenger(
         messenger,
         message: l10n.errorUnexpected,
       );
@@ -425,20 +425,20 @@ class _SettlementPaymentSheetState
     return GlassSurface(
       key: const ValueKey('settlement_payment_glass_sheet'),
       variant: GlassSurfaceVariant.sheet,
-      borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+      borderRadius: CoinPouchRadius.sheetTopBorderRadius,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.xs,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.xs,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
           ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+                maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -449,13 +449,13 @@ class _SettlementPaymentSheetState
                       width: 36,
                       height: 4,
                       margin: const EdgeInsets.only(
-                        bottom: LeakGuardSpacing.xs,
+                        bottom: CoinPouchSpacing.xs,
                       ),
                       decoration: BoxDecoration(
                         color: colorScheme.onSurfaceVariant.withValues(
                           alpha: 0.35,
                         ),
-                        borderRadius: LeakGuardRadius.pillBorderRadius,
+                        borderRadius: CoinPouchRadius.pillBorderRadius,
                       ),
                     ),
                   ),
@@ -511,7 +511,7 @@ class _SettlementPaymentSheetState
                       ),
                     ],
                   ),
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
                   _buildProgressSummaryCard(
                     context,
                     record: record,
@@ -520,7 +520,7 @@ class _SettlementPaymentSheetState
                         : accentColor,
                     progressRatio: progressRatio,
                   ),
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
                   AnimatedPillToggle<_PaymentSheetTab>(
                     key: const ValueKey('settlement_payment_mode_toggle'),
                     selected: _activeTab,
@@ -556,13 +556,13 @@ class _SettlementPaymentSheetState
                       });
                     },
                   ),
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
                   AnimatedSize(
-                    duration: LeakGuardMotion.resolveDuration(
+                    duration: CoinPouchMotion.resolveDuration(
                       context,
-                      LeakGuardMotion.stateChange,
+                      CoinPouchMotion.stateChange,
                     ),
-                    curve: LeakGuardMotion.fluidSpring,
+                    curve: CoinPouchMotion.fluidSpring,
                     alignment: Alignment.topCenter,
                     child: _activeTab == _PaymentSheetTab.partial
                         ? _buildPartialTab(
@@ -580,7 +580,7 @@ class _SettlementPaymentSheetState
                             locale: locale,
                           ),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.lg),
+                  const SizedBox(height: CoinPouchSpacing.lg),
                   _buildPaymentsHistory(context, paymentsAsync),
                 ],
               ),
@@ -620,10 +620,10 @@ class _SettlementPaymentSheetState
     );
 
     return Container(
-      padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+      padding: const EdgeInsets.all(CoinPouchSpacing.sm),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow.withValues(alpha: 0.72),
-        borderRadius: LeakGuardRadius.cardBorderRadius,
+        borderRadius: CoinPouchRadius.cardBorderRadius,
         border: Border.all(
           color: colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
@@ -633,30 +633,30 @@ class _SettlementPaymentSheetState
         children: [
           if (isLargeText) ...[
             totalCol,
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             paidCol,
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             remainingCol,
           ] else
             Row(
               children: [
                 Expanded(child: totalCol),
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 Expanded(child: paidCol),
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 Expanded(child: remainingCol),
               ],
             ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           ClipRRect(
-            borderRadius: LeakGuardRadius.pillBorderRadius,
+            borderRadius: CoinPouchRadius.pillBorderRadius,
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(end: progressRatio),
-              duration: LeakGuardMotion.resolveDuration(
+              duration: CoinPouchMotion.resolveDuration(
                 context,
-                LeakGuardMotion.counterRoll,
+                CoinPouchMotion.counterRoll,
               ),
-              curve: LeakGuardMotion.fluidSpring,
+              curve: CoinPouchMotion.fluidSpring,
               builder: (context, animatedValue, _) => LinearProgressIndicator(
                 value: animatedValue.clamp(0.0, 1.0),
                 minHeight: 7,
@@ -741,14 +741,14 @@ class _SettlementPaymentSheetState
               currencyInfo.minorUnits > 0 ? RegExp(r'[\d.,]') : RegExp(r'[\d,]'),
             ),
           ],
-          style: LeakGuardTypography.ledgerMoney(
+          style: CoinPouchTypography.ledgerMoney(
             context,
             color: colorScheme.onSurface,
           ).copyWith(fontSize: 22),
           decoration: InputDecoration(
             labelText: l10n.settlementThisPaymentLabel,
             prefixText: '${currencyInfo.symbol} ',
-            prefixStyle: LeakGuardTypography.ledgerMoney(
+            prefixStyle: CoinPouchTypography.ledgerMoney(
               context,
               color: accentColor,
             ).copyWith(fontSize: 20),
@@ -756,10 +756,10 @@ class _SettlementPaymentSheetState
           ),
           onChanged: (_) => setState(() => _paymentError = null),
         ),
-        const SizedBox(height: LeakGuardSpacing.xs),
+        const SizedBox(height: CoinPouchSpacing.xs),
         Wrap(
-          spacing: LeakGuardSpacing.xs,
-          runSpacing: LeakGuardSpacing.xs,
+          spacing: CoinPouchSpacing.xs,
+          runSpacing: CoinPouchSpacing.xs,
           children: [
             ActionChip(
               key: const ValueKey('settlement_quick_pay_quarter'),
@@ -785,10 +785,10 @@ class _SettlementPaymentSheetState
           ],
         ),
         if (previewWidget != null) ...[
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           previewWidget,
         ],
-        const SizedBox(height: LeakGuardSpacing.sm),
+        const SizedBox(height: CoinPouchSpacing.sm),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: ActionChip(
@@ -805,7 +805,7 @@ class _SettlementPaymentSheetState
             onPressed: hasRemaining && !_saving ? _pickDate : null,
           ),
         ),
-        const SizedBox(height: LeakGuardSpacing.sm),
+        const SizedBox(height: CoinPouchSpacing.sm),
         TextField(
           key: const ValueKey('settlement_payment_notes_field'),
           controller: _paymentNotesController,
@@ -819,7 +819,7 @@ class _SettlementPaymentSheetState
             labelText: l10n.settlementNotesLabel,
           ),
         ),
-        const SizedBox(height: LeakGuardSpacing.md),
+        const SizedBox(height: CoinPouchSpacing.md),
         FilledButton.icon(
           key: const ValueKey('settlement_payment_save_button'),
           onPressed: hasRemaining && !_saving
@@ -910,7 +910,7 @@ class _SettlementPaymentSheetState
             decimal: currencyInfo.minorUnits > 0,
           ),
           inputFormatters: inputFormatters,
-          style: LeakGuardTypography.ledgerMoney(
+          style: CoinPouchTypography.ledgerMoney(
             context,
             color: colorScheme.onSurface,
           ).copyWith(fontSize: 20),
@@ -924,7 +924,7 @@ class _SettlementPaymentSheetState
             _adjustSettledError = null;
           }),
         ),
-        const SizedBox(height: LeakGuardSpacing.sm),
+        const SizedBox(height: CoinPouchSpacing.sm),
         TextField(
           key: const ValueKey('settlement_adjust_settled_field'),
           controller: _adjustSettledController,
@@ -933,7 +933,7 @@ class _SettlementPaymentSheetState
             decimal: currencyInfo.minorUnits > 0,
           ),
           inputFormatters: inputFormatters,
-          style: LeakGuardTypography.ledgerMoney(
+          style: CoinPouchTypography.ledgerMoney(
             context,
             color: accentColor,
           ).copyWith(fontSize: 20),
@@ -945,10 +945,10 @@ class _SettlementPaymentSheetState
           onChanged: (_) => setState(() => _adjustSettledError = null),
         ),
         if (previewWidget != null) ...[
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           previewWidget,
         ],
-        const SizedBox(height: LeakGuardSpacing.md),
+        const SizedBox(height: CoinPouchSpacing.md),
         FilledButton.icon(
           key: const ValueKey('settlement_adjust_save_button'),
           onPressed: _saving ? null : () => _saveAdjustment(record),
@@ -998,10 +998,10 @@ class _SettlementPaymentSheetState
               ),
           ],
         ),
-        const SizedBox(height: LeakGuardSpacing.xs),
+        const SizedBox(height: CoinPouchSpacing.xs),
         if (paymentsAsync.isLoading && payments.isEmpty)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: LeakGuardSpacing.md),
+            padding: EdgeInsets.symmetric(vertical: CoinPouchSpacing.md),
             child: Center(
               child: SizedBox(
                 width: 20,
@@ -1012,10 +1012,10 @@ class _SettlementPaymentSheetState
           )
         else if (payments.isEmpty)
           Container(
-            padding: const EdgeInsets.all(LeakGuardSpacing.md),
+            padding: const EdgeInsets.all(CoinPouchSpacing.md),
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerLow.withValues(alpha: 0.6),
-              borderRadius: LeakGuardRadius.cardBorderRadius,
+              borderRadius: CoinPouchRadius.cardBorderRadius,
               border: Border.all(
                 color: colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
@@ -1032,7 +1032,7 @@ class _SettlementPaymentSheetState
           Container(
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
-              borderRadius: LeakGuardRadius.cardBorderRadius,
+              borderRadius: CoinPouchRadius.cardBorderRadius,
               border: Border.all(
                 color: colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
@@ -1043,8 +1043,8 @@ class _SettlementPaymentSheetState
                   if (i > 0)
                     Divider(
                       height: 1,
-                      indent: LeakGuardSpacing.md,
-                      endIndent: LeakGuardSpacing.md,
+                      indent: CoinPouchSpacing.md,
+                      endIndent: CoinPouchSpacing.md,
                       color: colorScheme.outlineVariant.withValues(alpha: 0.35),
                     ),
                   _PaymentHistoryRow(
@@ -1091,7 +1091,7 @@ class _CompactSummaryMetric extends StatelessWidget {
         MoneyText(
           money,
           scaleDown: true,
-          style: LeakGuardTypography.ledgerMoney(
+          style: CoinPouchTypography.ledgerMoney(
             context,
             color: valueColor,
           ).copyWith(fontSize: 15),
@@ -1118,19 +1118,19 @@ class _PreviewBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: LeakGuardSpacing.sm,
-        vertical: LeakGuardSpacing.xs,
+        horizontal: CoinPouchSpacing.sm,
+        vertical: CoinPouchSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: LeakGuardRadius.cardBorderRadius,
+        borderRadius: CoinPouchRadius.cardBorderRadius,
       ),
       child: Row(
         children: [
           ExcludeSemantics(
             child: Icon(icon, size: 16, color: foregroundColor),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           Expanded(
             child: Text(
               text,
@@ -1168,10 +1168,10 @@ class _PaymentHistoryRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        LeakGuardSpacing.md,
-        LeakGuardSpacing.xs,
-        LeakGuardSpacing.xs,
-        LeakGuardSpacing.xs,
+        CoinPouchSpacing.md,
+        CoinPouchSpacing.xs,
+        CoinPouchSpacing.xs,
+        CoinPouchSpacing.xs,
       ),
       child: Row(
         children: [
@@ -1181,7 +1181,7 @@ class _PaymentHistoryRow extends StatelessWidget {
               children: [
                 MoneyText(
                   payment.amount,
-                  style: LeakGuardTypography.ledgerMoney(
+                  style: CoinPouchTypography.ledgerMoney(
                     context,
                     color: semantic.success,
                   ).copyWith(fontSize: 15),

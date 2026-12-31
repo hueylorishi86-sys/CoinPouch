@@ -1,8 +1,8 @@
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/claims/domain/default_receipt_parser.dart';
+import 'package:coinpouch/features/claims/domain/receipt_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/claims/domain/default_receipt_parser.dart';
-import 'package:leakguard/features/claims/domain/receipt_parser.dart';
 
 import '../fixtures/receipt_ocr_fixtures.dart';
 

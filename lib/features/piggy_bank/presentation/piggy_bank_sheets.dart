@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -21,13 +21,13 @@ Future<T?> _showFrostedPiggySheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
-  final enterDuration = LeakGuardMotion.resolveDuration(
+  final enterDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetEnter,
+    CoinPouchMotion.sheetEnter,
   );
-  final exitDuration = LeakGuardMotion.resolveDuration(
+  final exitDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetExit,
+    CoinPouchMotion.sheetExit,
   );
 
   return showModalBottomSheet<T>(
@@ -40,7 +40,7 @@ Future<T?> _showFrostedPiggySheet<T>(
     sheetAnimationStyle: AnimationStyle(
       duration: enterDuration,
       reverseDuration: exitDuration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
     ),
     builder: builder,
   );
@@ -142,19 +142,19 @@ class _FrostedSheetFrame extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: maxHeight,
-            maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+            maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
           ),
           child: GlassSurface(
             variant: GlassSurfaceVariant.sheet,
-            borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+            borderRadius: CoinPouchRadius.sheetTopBorderRadius,
             child: SafeArea(
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  LeakGuardSpacing.md,
-                  LeakGuardSpacing.xs,
-                  LeakGuardSpacing.md,
-                  LeakGuardSpacing.md,
+                  CoinPouchSpacing.md,
+                  CoinPouchSpacing.xs,
+                  CoinPouchSpacing.md,
+                  CoinPouchSpacing.md,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -165,13 +165,13 @@ class _FrostedSheetFrame extends StatelessWidget {
                         width: 36,
                         height: 4,
                         margin: const EdgeInsets.only(
-                          bottom: LeakGuardSpacing.sm,
+                          bottom: CoinPouchSpacing.sm,
                         ),
                         decoration: BoxDecoration(
                           color: colorScheme.onSurfaceVariant.withValues(
                             alpha: 0.35,
                           ),
-                          borderRadius: LeakGuardRadius.pillBorderRadius,
+                          borderRadius: CoinPouchRadius.pillBorderRadius,
                         ),
                       ),
                     ),
@@ -210,7 +210,7 @@ class _FrostedSheetFrame extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: LeakGuardSpacing.sm),
+                    const SizedBox(height: CoinPouchSpacing.sm),
                     Flexible(child: child),
                   ],
                 ),
@@ -329,7 +329,7 @@ class _PiggyJarEditorSheetState extends ConsumerState<_PiggyJarEditorSheet> {
           currency: currencyCode,
         );
       }
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       if (!mounted) {
         return;
       }
@@ -380,7 +380,7 @@ class _PiggyJarEditorSheetState extends ConsumerState<_PiggyJarEditorSheet> {
                 }
               },
             ),
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             TextField(
               key: const Key('piggy_jar_target_field'),
               controller: _targetController,
@@ -401,10 +401,10 @@ class _PiggyJarEditorSheetState extends ConsumerState<_PiggyJarEditorSheet> {
               },
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
             Wrap(
-              spacing: LeakGuardSpacing.xs,
-              runSpacing: LeakGuardSpacing.xs,
+              spacing: CoinPouchSpacing.xs,
+              runSpacing: CoinPouchSpacing.xs,
               children: <Widget>[
                 for (final option in kPiggyJarIconOptions)
                   _SelectableIconChip(
@@ -414,16 +414,16 @@ class _PiggyJarEditorSheetState extends ConsumerState<_PiggyJarEditorSheet> {
                     accentColor: selectedColor.accentFor(brightness),
                     containerColor: selectedColor.containerFor(brightness),
                     onTap: () {
-                      LeakGuardHaptics.selection();
+                      CoinPouchHaptics.selection();
                       setState(() => _iconKey = option.key);
                     },
                   ),
               ],
             ),
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             Wrap(
-              spacing: LeakGuardSpacing.xs,
-              runSpacing: LeakGuardSpacing.xs,
+              spacing: CoinPouchSpacing.xs,
+              runSpacing: CoinPouchSpacing.xs,
               children: <Widget>[
                 for (final option in kPiggyJarColorOptions)
                   _SelectableColorSwatch(
@@ -432,13 +432,13 @@ class _PiggyJarEditorSheetState extends ConsumerState<_PiggyJarEditorSheet> {
                     selected: _colorKey == option.key,
                     ringColor: colorScheme.onSurface,
                     onTap: () {
-                      LeakGuardHaptics.selection();
+                      CoinPouchHaptics.selection();
                       setState(() => _colorKey = option.key);
                     },
                   ),
               ],
             ),
-            const SizedBox(height: LeakGuardSpacing.lg),
+            const SizedBox(height: CoinPouchSpacing.lg),
             FilledButton.icon(
               key: const Key('piggy_jar_save_button'),
               onPressed: _saving ? null : _submit,
@@ -529,9 +529,9 @@ class _SelectableColorSwatch extends StatelessWidget {
         height: 48,
         child: Center(
           child: AnimatedContainer(
-            duration: LeakGuardMotion.resolveDuration(
+            duration: CoinPouchMotion.resolveDuration(
               context,
-              LeakGuardMotion.stateChange,
+              CoinPouchMotion.stateChange,
             ),
             width: 30,
             height: 30,
@@ -621,12 +621,12 @@ class _PiggyDepositSheetState extends ConsumerState<_PiggyDepositSheet> {
         title: _noteController.text.trim(),
         notes: _noteController.text.trim(),
       );
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       if (!mounted) {
         return;
       }
       Navigator.of(context).pop(true);
-      showLeakGuardSnackBarWithMessenger(
+      showCoinPouchSnackBarWithMessenger(
         widget.messenger,
         message: l10n.piggyDepositSuccess(formattedAmount, jar.name),
       );
@@ -678,7 +678,7 @@ class _PiggyDepositSheetState extends ConsumerState<_PiggyDepositSheet> {
                 }
               },
             ),
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             TextField(
               key: const Key('piggy_deposit_note_field'),
               controller: _noteController,
@@ -690,7 +690,7 @@ class _PiggyDepositSheetState extends ConsumerState<_PiggyDepositSheet> {
               ),
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: LeakGuardSpacing.lg),
+            const SizedBox(height: CoinPouchSpacing.lg),
             FilledButton.icon(
               key: const Key('piggy_deposit_submit_button'),
               onPressed: _saving ? null : _submit,
@@ -805,12 +805,12 @@ class _PiggySpendWithdrawSheetState
         toastMessage = l10n.piggyWithdrawSuccess(formattedAmount, jar.name);
       }
 
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       if (!mounted) {
         return;
       }
       Navigator.of(context).pop(true);
-      showLeakGuardSnackBarWithMessenger(
+      showCoinPouchSnackBarWithMessenger(
         widget.messenger,
         message: toastMessage,
       );
@@ -870,14 +870,14 @@ class _PiggySpendWithdrawSheetState
                 if (selection.isEmpty) {
                   return;
                 }
-                LeakGuardHaptics.selection();
+                CoinPouchHaptics.selection();
                 setState(() {
                   _mode = selection.first;
                   _amountError = null;
                 });
               },
             ),
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
             TextField(
               key: const Key('piggy_spend_amount_field'),
               controller: _amountController,
@@ -898,7 +898,7 @@ class _PiggySpendWithdrawSheetState
                 }
               },
             ),
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             TextField(
               key: const Key('piggy_spend_note_field'),
               controller: _noteController,
@@ -910,13 +910,13 @@ class _PiggySpendWithdrawSheetState
               ),
             ),
             if (isSpend) ...<Widget>[
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               Material(
                 color: colorScheme.surfaceContainerLowest.withValues(
                   alpha: 0.72,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: LeakGuardRadius.cardBorderRadius,
+                  borderRadius: CoinPouchRadius.cardBorderRadius,
                   side: BorderSide(
                     color: colorScheme.outlineVariant.withValues(alpha: 0.65),
                   ),
@@ -926,11 +926,11 @@ class _PiggySpendWithdrawSheetState
                   key: const Key('piggy_also_log_expense_switch'),
                   value: _alsoLogExpense,
                   onChanged: (value) {
-                    LeakGuardHaptics.selection();
+                    CoinPouchHaptics.selection();
                     setState(() => _alsoLogExpense = value);
                   },
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: LeakGuardSpacing.sm,
+                    horizontal: CoinPouchSpacing.sm,
                   ),
                   title: Text(
                     l10n.piggyAlsoLogExpense,
@@ -941,7 +941,7 @@ class _PiggySpendWithdrawSheetState
                 ),
               ),
               if (_alsoLogExpense) ...<Widget>[
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 Text(
                   l10n.piggyCategoryLabel,
                   style: theme.textTheme.labelLarge?.copyWith(
@@ -949,7 +949,7 @@ class _PiggySpendWithdrawSheetState
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: LeakGuardSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.xs),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -959,7 +959,7 @@ class _PiggySpendWithdrawSheetState
                         i < LedgerCategory.expenseCategories.length;
                         i++
                       ) ...<Widget>[
-                        if (i > 0) const SizedBox(width: LeakGuardSpacing.xs),
+                        if (i > 0) const SizedBox(width: CoinPouchSpacing.xs),
                         ChoiceChip(
                           key: ValueKey<String>(
                             'piggy_spend_cat_${LedgerCategory.expenseCategories[i].dbValue}',
@@ -974,7 +974,7 @@ class _PiggySpendWithdrawSheetState
                               _selectedCategory ==
                               LedgerCategory.expenseCategories[i],
                           onSelected: (_) {
-                            LeakGuardHaptics.selection();
+                            CoinPouchHaptics.selection();
                             setState(
                               () => _selectedCategory =
                                   LedgerCategory.expenseCategories[i],
@@ -987,7 +987,7 @@ class _PiggySpendWithdrawSheetState
                 ),
               ],
             ],
-            const SizedBox(height: LeakGuardSpacing.lg),
+            const SizedBox(height: CoinPouchSpacing.lg),
             FilledButton.icon(
               key: const Key('piggy_spend_submit_button'),
               onPressed: _saving ? null : _submit,
@@ -1077,7 +1077,7 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
         return;
       }
       await ref.read(piggyBankServiceProvider).deleteJar(jar.id);
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       if (context.mounted) {
         Navigator.of(context).pop();
       }
@@ -1092,7 +1092,7 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
             key: const Key('piggy_detail_edit_button'),
             tooltip: l10n.piggyEditJar,
             onPressed: () {
-              LeakGuardHaptics.selection();
+              CoinPouchHaptics.selection();
               Navigator.of(context).pop();
               if (parentContext.mounted) {
                 unawaited(
@@ -1116,7 +1116,7 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             ElevatedSurfaceCard(
-              padding: const EdgeInsets.all(LeakGuardSpacing.md),
+              padding: const EdgeInsets.all(CoinPouchSpacing.md),
               child: Row(
                 children: <Widget>[
                   Container(
@@ -1124,7 +1124,7 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: jarColor.containerFor(brightness),
-                      borderRadius: LeakGuardRadius.squircleBorderRadius,
+                      borderRadius: CoinPouchRadius.squircleBorderRadius,
                     ),
                     child: Icon(
                       resolvePiggyJarIcon(jar.iconKey),
@@ -1132,7 +1132,7 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
                       size: 22,
                     ),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.sm),
+                  const SizedBox(width: CoinPouchSpacing.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1157,14 +1157,14 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             Wrap(
-              spacing: LeakGuardSpacing.xs,
-              runSpacing: LeakGuardSpacing.xs,
+              spacing: CoinPouchSpacing.xs,
+              runSpacing: CoinPouchSpacing.xs,
               children: <Widget>[
                 FilledButton.tonalIcon(
                   onPressed: () {
-                    LeakGuardHaptics.selection();
+                    CoinPouchHaptics.selection();
                     Navigator.of(context).pop();
                     if (parentContext.mounted) {
                       unawaited(
@@ -1180,7 +1180,7 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
                 ),
                 OutlinedButton.icon(
                   onPressed: () {
-                    LeakGuardHaptics.selection();
+                    CoinPouchHaptics.selection();
                     Navigator.of(context).pop();
                     if (parentContext.mounted) {
                       unawaited(
@@ -1198,17 +1198,17 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
             Text(
               l10n.piggyHistoryTitle,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             entriesAsync.when(
               loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: LeakGuardSpacing.md),
+                padding: EdgeInsets.symmetric(vertical: CoinPouchSpacing.md),
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (_, _) => Text(
@@ -1219,7 +1219,7 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
                 if (entries.isEmpty) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(
-                      vertical: LeakGuardSpacing.md,
+                      vertical: CoinPouchSpacing.md,
                     ),
                     child: Text(
                       l10n.piggyNoGoalSet,
@@ -1235,7 +1235,7 @@ class _PiggyJarDetailSheet extends ConsumerWidget {
                   children: <Widget>[
                     for (final entry in entries) ...<Widget>[
                       _JarActivityTile(entry: entry, semantic: semantic),
-                      const SizedBox(height: LeakGuardSpacing.xs),
+                      const SizedBox(height: CoinPouchSpacing.xs),
                     ],
                   ],
                 );
@@ -1255,7 +1255,7 @@ class _JarActivityTile extends StatelessWidget {
   });
 
   final SavingsJarEntry entry;
-  final LeakGuardSemanticColors semantic;
+  final CoinPouchSemanticColors semantic;
 
   @override
   Widget build(BuildContext context) {
@@ -1295,8 +1295,8 @@ class _JarActivityTile extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       padding: const EdgeInsets.symmetric(
-        horizontal: LeakGuardSpacing.sm,
-        vertical: LeakGuardSpacing.xs,
+        horizontal: CoinPouchSpacing.sm,
+        vertical: CoinPouchSpacing.xs,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1307,8 +1307,8 @@ class _JarActivityTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Wrap(
-                  spacing: LeakGuardSpacing.xs,
-                  runSpacing: LeakGuardSpacing.xxs,
+                  spacing: CoinPouchSpacing.xs,
+                  runSpacing: CoinPouchSpacing.xxs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     StatusBadge(
@@ -1349,7 +1349,7 @@ class _JarActivityTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 120),
             child: MoneyText(

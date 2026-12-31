@@ -7,11 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/router/app_router.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import 'onboarding_providers.dart';
 
 /// First-launch & replayable 4-step interactive onboarding tutorial for
-/// LeakGuard (报账卫士), adhering to `docs/UI_SPECS.md` Material 3 Swiss
+/// CoinPouch (报账卫士), adhering to `docs/UI_SPECS.md` Material 3 Swiss
 /// minimalist finance styling, WCAG AA/AAA Light & Dark contrast, rounded
 /// vector iconography (zero emojis), and 2.0x text-scale resilience.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -61,8 +61,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     unawaited(
       _pageController.animateToPage(
         target,
-        duration: LeakGuardMotion.enterStandard,
-        curve: LeakGuardMotion.enterCurve,
+        duration: CoinPouchMotion.enterStandard,
+        curve: CoinPouchMotion.enterCurve,
       ),
     );
   }
@@ -133,7 +133,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+                maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,10 +141,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   // Top progress pill & Skip button
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      LeakGuardSpacing.md,
-                      LeakGuardSpacing.sm,
-                      LeakGuardSpacing.sm,
-                      LeakGuardSpacing.xs,
+                      CoinPouchSpacing.md,
+                      CoinPouchSpacing.sm,
+                      CoinPouchSpacing.sm,
+                      CoinPouchSpacing.xs,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -152,13 +152,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         Flexible(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: LeakGuardSpacing.sm,
-                              vertical: LeakGuardSpacing.xs,
+                              horizontal: CoinPouchSpacing.sm,
+                              vertical: CoinPouchSpacing.xs,
                             ),
                             decoration: BoxDecoration(
                               color: colorScheme.surfaceContainerLow,
                               borderRadius: const BorderRadius.all(
-                                Radius.circular(LeakGuardRadius.pill),
+                                Radius.circular(CoinPouchRadius.pill),
                               ),
                               border: Border.all(
                                 color: colorScheme.outlineVariant,
@@ -178,7 +178,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: LeakGuardSpacing.xs),
+                        const SizedBox(width: CoinPouchSpacing.xs),
                         Visibility(
                           visible: !isLastPage || widget.isReplay,
                           maintainSize: true,
@@ -215,7 +215,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   // Animated Page Indicator Dots
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      vertical: LeakGuardSpacing.sm,
+                      vertical: CoinPouchSpacing.sm,
                     ),
                     child: Semantics(
                       label: l10n.onboardingA11yPageIndicator(
@@ -228,11 +228,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         children: List<Widget>.generate(slides.length, (index) {
                           final isActive = index == _currentPage;
                           return AnimatedContainer(
-                            duration: LeakGuardMotion.resolveDuration(
+                            duration: CoinPouchMotion.resolveDuration(
                               context,
-                              LeakGuardMotion.stateChange,
+                              CoinPouchMotion.stateChange,
                             ),
-                            curve: LeakGuardMotion.enterCurve,
+                            curve: CoinPouchMotion.enterCurve,
                             margin: const EdgeInsets.symmetric(horizontal: 4),
                             width: isActive ? 24 : 8,
                             height: 8,
@@ -241,7 +241,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   ? colorScheme.primary
                                   : colorScheme.outlineVariant,
                               borderRadius: const BorderRadius.all(
-                                Radius.circular(LeakGuardRadius.pill),
+                                Radius.circular(CoinPouchRadius.pill),
                               ),
                             ),
                           );
@@ -259,10 +259,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(
-                        LeakGuardSpacing.md,
-                        LeakGuardSpacing.sm,
-                        LeakGuardSpacing.md,
-                        LeakGuardSpacing.md,
+                        CoinPouchSpacing.md,
+                        CoinPouchSpacing.sm,
+                        CoinPouchSpacing.md,
+                        CoinPouchSpacing.md,
                       ),
                       child: _buildFooterActions(
                         l10n: l10n,
@@ -291,7 +291,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             onPressed: _finishing ? null : _finish,
             icon: const Icon(
               Icons.check_rounded,
-              size: LeakGuardIconSize.sm,
+              size: CoinPouchIconSize.sm,
             ),
             label: Text(
               widget.isReplay
@@ -304,7 +304,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             onPressed: _finishing ? null : () => _goToPage(_currentPage + 1),
             icon: const Icon(
               Icons.arrow_forward_rounded,
-              size: LeakGuardIconSize.sm,
+              size: CoinPouchIconSize.sm,
             ),
             iconAlignment: IconAlignment.end,
             label: Text(l10n.onboardingNext),
@@ -322,7 +322,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       onPressed: _finishing ? null : () => _goToPage(_currentPage - 1),
       icon: const Icon(
         Icons.arrow_back_rounded,
-        size: LeakGuardIconSize.sm,
+        size: CoinPouchIconSize.sm,
       ),
       label: Text(l10n.onboardingBack),
     );
@@ -333,7 +333,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           primaryButton,
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           backButton,
         ],
       );
@@ -342,7 +342,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Row(
       children: [
         backButton,
-        const SizedBox(width: LeakGuardSpacing.sm),
+        const SizedBox(width: CoinPouchSpacing.sm),
         Expanded(child: primaryButton),
       ],
     );
@@ -352,7 +352,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 List<_OnboardingSlideData> _buildSlides(
   AppLocalizations l10n,
   ColorScheme colorScheme,
-  LeakGuardSemanticColors semantic,
+  CoinPouchSemanticColors semantic,
 ) {
   return <_OnboardingSlideData>[
     _OnboardingSlideData(
@@ -559,10 +559,10 @@ class _OnboardingSlidePage extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
-        LeakGuardSpacing.md,
-        LeakGuardSpacing.xs,
-        LeakGuardSpacing.md,
-        LeakGuardSpacing.md,
+        CoinPouchSpacing.md,
+        CoinPouchSpacing.xs,
+        CoinPouchSpacing.md,
+        CoinPouchSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -570,7 +570,7 @@ class _OnboardingSlidePage extends StatelessWidget {
           // Swiss-style vector illustration header card
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(LeakGuardSpacing.lg),
+              padding: const EdgeInsets.all(CoinPouchSpacing.lg),
               child: Column(
                 children: [
                   Container(
@@ -579,7 +579,7 @@ class _OnboardingSlidePage extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: slide.heroBg,
                       borderRadius: const BorderRadius.all(
-                        Radius.circular(LeakGuardRadius.lg),
+                        Radius.circular(CoinPouchRadius.lg),
                       ),
                     ),
                     child: ExcludeSemantics(
@@ -590,11 +590,11 @@ class _OnboardingSlidePage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
                   Wrap(
                     alignment: WrapAlignment.center,
-                    spacing: LeakGuardSpacing.xs,
-                    runSpacing: LeakGuardSpacing.xs,
+                    spacing: CoinPouchSpacing.xs,
+                    runSpacing: CoinPouchSpacing.xs,
                     children: [
                       for (final chip in slide.previewChips)
                         _PreviewPill(chip: chip),
@@ -604,7 +604,7 @@ class _OnboardingSlidePage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: LeakGuardSpacing.lg),
+          const SizedBox(height: CoinPouchSpacing.lg),
 
           // Category badge pill
           Align(
@@ -616,7 +616,7 @@ class _OnboardingSlidePage extends StatelessWidget {
               ),
               decoration: BoxDecoration(
                 color: slide.badgeBg,
-                borderRadius: LeakGuardRadius.badgeBorderRadius,
+                borderRadius: CoinPouchRadius.badgeBorderRadius,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -624,7 +624,7 @@ class _OnboardingSlidePage extends StatelessWidget {
                   ExcludeSemantics(
                     child: Icon(
                       slide.badgeIcon,
-                      size: LeakGuardIconSize.xs,
+                      size: CoinPouchIconSize.xs,
                       color: slide.badgeFg,
                     ),
                   ),
@@ -642,34 +642,34 @@ class _OnboardingSlidePage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
 
           // Title & concise body
           Text(
             slide.title,
             style: theme.textTheme.headlineSmall,
           ),
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           Text(
             slide.body,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
 
           // 3 Feature Highlights Card
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(LeakGuardSpacing.md),
+              padding: const EdgeInsets.all(CoinPouchSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < slide.bullets.length; i++) ...[
                     if (i > 0) ...[
-                      const SizedBox(height: LeakGuardSpacing.sm),
+                      const SizedBox(height: CoinPouchSpacing.sm),
                       const Divider(),
-                      const SizedBox(height: LeakGuardSpacing.sm),
+                      const SizedBox(height: CoinPouchSpacing.sm),
                     ],
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -680,7 +680,7 @@ class _OnboardingSlidePage extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: colorScheme.surfaceContainerLow,
                             borderRadius: const BorderRadius.all(
-                              Radius.circular(LeakGuardRadius.sm),
+                              Radius.circular(CoinPouchRadius.sm),
                             ),
                           ),
                           child: ExcludeSemantics(
@@ -691,7 +691,7 @@ class _OnboardingSlidePage extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: LeakGuardSpacing.sm),
+                        const SizedBox(width: CoinPouchSpacing.sm),
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.only(top: 4),
@@ -726,7 +726,7 @@ class _PreviewPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: chip.background,
-        borderRadius: LeakGuardRadius.badgeBorderRadius,
+        borderRadius: CoinPouchRadius.badgeBorderRadius,
         border: Border.all(
           color: chip.border.withValues(alpha: chip.borderWidth > 1 ? 1.0 : 0.45),
           width: chip.borderWidth,

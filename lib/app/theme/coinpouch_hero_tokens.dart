@@ -5,8 +5,8 @@ import 'app_tokens.dart';
 /// Signature gradient hero card and elevated layered card visual tokens for
 /// Light & Dark modes (`docs/UI_V2_UPGRADE_SPEC.md` §1.2 & §1.3).
 @immutable
-final class LeakGuardHeroTokens extends ThemeExtension<LeakGuardHeroTokens> {
-  const LeakGuardHeroTokens({
+final class CoinPouchHeroTokens extends ThemeExtension<CoinPouchHeroTokens> {
+  const CoinPouchHeroTokens({
     required this.cashflowGradientColors,
     required this.subscriptionGradientColors,
     required this.orbPrimaryColor,
@@ -49,7 +49,7 @@ final class LeakGuardHeroTokens extends ThemeExtension<LeakGuardHeroTokens> {
   final List<BoxShadow> heroShadows;
 
   /// Light mode: Smooth Cobalt -> Royal Sapphire -> Deep Emerald-Teal glass mesh.
-  static const LeakGuardHeroTokens light = LeakGuardHeroTokens(
+  static const CoinPouchHeroTokens light = CoinPouchHeroTokens(
     cashflowGradientColors: <Color>[
       Color(0xFF1B3B96),
       Color(0xFF1D4ED8),
@@ -75,12 +75,12 @@ final class LeakGuardHeroTokens extends ThemeExtension<LeakGuardHeroTokens> {
     cardSurface: Color(0xFFFFFFFF),
     cardBorder: Color(0x99CBD5E1),
     cardTopSheen: Colors.transparent,
-    cardShadows: LeakGuardElevation.lightCardShadows,
-    heroShadows: LeakGuardElevation.lightHeroShadows,
+    cardShadows: CoinPouchElevation.lightCardShadows,
+    heroShadows: CoinPouchElevation.lightHeroShadows,
   );
 
   /// Dark mode: Deep OLED Midnight Indigo -> Royal Cobalt -> Deep Pine Emerald.
-  static const LeakGuardHeroTokens dark = LeakGuardHeroTokens(
+  static const CoinPouchHeroTokens dark = CoinPouchHeroTokens(
     cashflowGradientColors: <Color>[
       Color(0xFF12204B),
       Color(0xFF1B3886),
@@ -106,8 +106,8 @@ final class LeakGuardHeroTokens extends ThemeExtension<LeakGuardHeroTokens> {
     cardSurface: Color(0xFF141E33),
     cardBorder: Color(0xCC283854),
     cardTopSheen: Color(0x664A638C),
-    cardShadows: LeakGuardElevation.darkCardShadows,
-    heroShadows: LeakGuardElevation.darkHeroShadows,
+    cardShadows: CoinPouchElevation.darkCardShadows,
+    heroShadows: CoinPouchElevation.darkHeroShadows,
   );
 
   LinearGradient get cashflowGradient => LinearGradient(
@@ -125,7 +125,7 @@ final class LeakGuardHeroTokens extends ThemeExtension<LeakGuardHeroTokens> {
   );
 
   @override
-  LeakGuardHeroTokens copyWith({
+  CoinPouchHeroTokens copyWith({
     List<Color>? cashflowGradientColors,
     List<Color>? subscriptionGradientColors,
     Color? orbPrimaryColor,
@@ -146,7 +146,7 @@ final class LeakGuardHeroTokens extends ThemeExtension<LeakGuardHeroTokens> {
     List<BoxShadow>? cardShadows,
     List<BoxShadow>? heroShadows,
   }) {
-    return LeakGuardHeroTokens(
+    return CoinPouchHeroTokens(
       cashflowGradientColors: cashflowGradientColors ?? this.cashflowGradientColors,
       subscriptionGradientColors: subscriptionGradientColors ?? this.subscriptionGradientColors,
       orbPrimaryColor: orbPrimaryColor ?? this.orbPrimaryColor,
@@ -170,14 +170,14 @@ final class LeakGuardHeroTokens extends ThemeExtension<LeakGuardHeroTokens> {
   }
 
   @override
-  LeakGuardHeroTokens lerp(
-    covariant ThemeExtension<LeakGuardHeroTokens>? other,
+  CoinPouchHeroTokens lerp(
+    covariant ThemeExtension<CoinPouchHeroTokens>? other,
     double t,
   ) {
-    if (other is! LeakGuardHeroTokens) {
+    if (other is! CoinPouchHeroTokens) {
       return this;
     }
-    return LeakGuardHeroTokens(
+    return CoinPouchHeroTokens(
       cashflowGradientColors: _lerpColorList(
         cashflowGradientColors,
         other.cashflowGradientColors,
@@ -218,11 +218,11 @@ final class LeakGuardHeroTokens extends ThemeExtension<LeakGuardHeroTokens> {
   }
 }
 
-/// Convenience accessor for [LeakGuardHeroTokens] on [ThemeData].
-extension LeakGuardHeroTokensThemeX on ThemeData {
-  LeakGuardHeroTokens get heroTokens =>
-      extension<LeakGuardHeroTokens>() ??
+/// Convenience accessor for [CoinPouchHeroTokens] on [ThemeData].
+extension CoinPouchHeroTokensThemeX on ThemeData {
+  CoinPouchHeroTokens get heroTokens =>
+      extension<CoinPouchHeroTokens>() ??
       (brightness == Brightness.dark
-          ? LeakGuardHeroTokens.dark
-          : LeakGuardHeroTokens.light);
+          ? CoinPouchHeroTokens.dark
+          : CoinPouchHeroTokens.light);
 }

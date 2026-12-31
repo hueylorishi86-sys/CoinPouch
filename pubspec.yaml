@@ -1,7 +1,7 @@
-name: leakguard
+name: coinpouch
 description: "CoinPouch (小钱兜) — Offline-first personal bookkeeping, piggy bank, subscription radar & reimbursement manager."
 publish_to: 'none'
-version: 3.2.2+13
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.4
@@ -20,9 +20,9 @@ dependencies:
 
   # Encrypted local database (Drift + SQLite3 native assets with SQLCipher v4)
   drift: ^2.36.0
-  sqlcipher_flutter_libs: ^0.7.0+eol
   sqlite3: ^3.9.4
   flutter_secure_storage: ^11.2.0
+  cryptography: ^2.7.0
 
   # Core domain utilities & localization
   uuid: ^4.7.0
@@ -56,7 +56,6 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.36.0
   build_runner: ^2.17.2
-  mockito: ^5.9.1
 
 hooks:
   user_defines:
@@ -74,7 +73,7 @@ flutter:
   shaders:
     - shaders/liquid_glass.frag
   fonts:
-    - family: LeakGuardNum
+    - family: CoinPouchNum
       fonts:
         - asset: assets/fonts/Inter-Regular.ttf
           weight: 400
@@ -84,7 +83,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
-    - family: LeakGuardSans
+    - family: CoinPouchSans
       fonts:
         - asset: assets/fonts/NotoSansSC-Regular.ttf
           weight: 400

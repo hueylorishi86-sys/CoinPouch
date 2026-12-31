@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
-import '../../app/theme/leakguard_category_colors.dart';
-import '../../app/theme/leakguard_glass_tokens.dart';
+import '../../app/theme/coinpouch_category_colors.dart';
+import '../../app/theme/coinpouch_glass_tokens.dart';
 import '../money/money.dart';
 import 'category_squircle.dart';
 import 'money_text.dart';
@@ -306,7 +306,7 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
     final next = current == key ? null : key;
 
     if (next != current || tappedSlice != null) {
-      LeakGuardHaptics.selection();
+      CoinPouchHaptics.selection();
     }
 
     if (current != null && current == key && tappedSlice != null) {
@@ -442,9 +442,9 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
       (widget.chartSize / 2) - _outerInset - _baseStrokeWidth,
     );
     final hollowContentDiameter = math.max(68.0, (innerRadius * 2) - 10.0);
-    final selectionDuration = LeakGuardMotion.resolveDuration(
+    final selectionDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.stateChange,
+      CoinPouchMotion.stateChange,
     );
     final ringSelectedKey = selectedSlice?.key ?? _animatingSelectedKey;
 
@@ -466,18 +466,18 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
                 children: <Widget>[
                   TweenAnimationBuilder<double>(
                     tween: Tween<double>(begin: 0, end: 1),
-                    duration: LeakGuardMotion.resolveDuration(
+                    duration: CoinPouchMotion.resolveDuration(
                       context,
-                      LeakGuardMotion.chartSweep,
+                      CoinPouchMotion.chartSweep,
                     ),
-                    curve: LeakGuardMotion.emphasizedDecel,
+                    curve: CoinPouchMotion.emphasizedDecel,
                     builder: (context, progress, _) {
                       return TweenAnimationBuilder<double>(
                         tween: Tween<double>(
                           end: selectedSlice != null ? 1.0 : 0.0,
                         ),
                         duration: selectionDuration,
-                        curve: LeakGuardMotion.springPop,
+                        curve: CoinPouchMotion.springPop,
                         builder: (context, selectionEmphasis, _) {
                           return RepaintBoundary(
                             child: CustomPaint(
@@ -509,8 +509,8 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
                         child: Center(
                           child: AnimatedSwitcher(
                             duration: selectionDuration,
-                            switchInCurve: LeakGuardMotion.emphasizedDecel,
-                            switchOutCurve: LeakGuardMotion.exitCurve,
+                            switchInCurve: CoinPouchMotion.emphasizedDecel,
+                            switchOutCurve: CoinPouchMotion.exitCurve,
                             transitionBuilder: (child, animation) {
                               return FadeTransition(
                                 opacity: animation,
@@ -584,14 +584,14 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
           ),
         ),
         if (isEmpty) ...<Widget>[
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Text(
             widget.emptyMessage,
             style: textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
         ] else if (widget.showLegend) ...<Widget>[
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           for (var i = 0; i < activeSlices.length; i++) ...<Widget>[
             _DonutLegendSection(
               slice: activeSlices[i],
@@ -652,9 +652,9 @@ class _DonutLegendSection extends StatelessWidget {
     final glassTokens = theme.glassTokens;
     final isDark = theme.brightness == Brightness.dark;
     final expandable = expandedDetailBuilder != null;
-    final expandDuration = LeakGuardMotion.resolveDuration(
+    final expandDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.enterStandard,
+      CoinPouchMotion.enterStandard,
     );
 
     return Column(
@@ -676,7 +676,7 @@ class _DonutLegendSection extends StatelessWidget {
         if (expandable)
           AnimatedSize(
             duration: expandDuration,
-            curve: LeakGuardMotion.emphasizedDecel,
+            curve: CoinPouchMotion.emphasizedDecel,
             alignment: Alignment.topCenter,
             clipBehavior: Clip.hardEdge,
             child: selected
@@ -686,7 +686,7 @@ class _DonutLegendSection extends StatelessWidget {
                       key: ValueKey<String>('donut_detail_${slice.id}'),
                       decoration: BoxDecoration(
                         borderRadius: const BorderRadius.all(
-                          Radius.circular(LeakGuardRadius.md),
+                          Radius.circular(CoinPouchRadius.md),
                         ),
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
@@ -709,7 +709,7 @@ class _DonutLegendSection extends StatelessWidget {
                       ),
                       child: ClipRRect(
                         borderRadius: const BorderRadius.all(
-                          Radius.circular(LeakGuardRadius.md),
+                          Radius.circular(CoinPouchRadius.md),
                         ),
                         child: Stack(
                           children: <Widget>[
@@ -781,10 +781,10 @@ class _DonutLegendRow extends StatelessWidget {
         maxSliceMinor > 0 && slice.amount.amountMinor > 0
             ? (slice.amount.amountMinor / maxSliceMinor).clamp(0.04, 1.0)
             : 0.0;
-    const rowRadius = BorderRadius.all(Radius.circular(LeakGuardRadius.md));
-    final chevronDuration = LeakGuardMotion.resolveDuration(
+    const rowRadius = BorderRadius.all(Radius.circular(CoinPouchRadius.md));
+    final chevronDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.stateChange,
+      CoinPouchMotion.stateChange,
     );
     final accentTextColor = isTonal
         ? _readableAccentTextColor(
@@ -875,13 +875,13 @@ class _DonutLegendRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: LeakGuardSpacing.xs,
-                vertical: LeakGuardSpacing.xs,
+                horizontal: CoinPouchSpacing.xs,
+                vertical: CoinPouchSpacing.xs,
               ),
               child: Row(
                 children: <Widget>[
                   leading,
-                  const SizedBox(width: LeakGuardSpacing.sm),
+                  const SizedBox(width: CoinPouchSpacing.sm),
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -929,11 +929,11 @@ class _DonutLegendRow extends StatelessWidget {
                               child: Align(
                                 alignment: AlignmentDirectional.centerStart,
                                 child: AnimatedFractionallySizedBox(
-                                  duration: LeakGuardMotion.resolveDuration(
+                                  duration: CoinPouchMotion.resolveDuration(
                                     context,
-                                    LeakGuardMotion.enterStandard,
+                                    CoinPouchMotion.enterStandard,
                                   ),
-                                  curve: LeakGuardMotion.emphasizedDecel,
+                                  curve: CoinPouchMotion.emphasizedDecel,
                                   widthFactor: barFraction,
                                   heightFactor: 1,
                                   child: DecoratedBox(
@@ -952,7 +952,7 @@ class _DonutLegendRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.sm),
+                  const SizedBox(width: CoinPouchSpacing.sm),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 108),
                     child: Column(
@@ -990,7 +990,7 @@ class _DonutLegendRow extends StatelessWidget {
                       child: AnimatedRotation(
                         turns: selected ? 0.5 : 0.0,
                         duration: chevronDuration,
-                        curve: LeakGuardMotion.emphasizedDecel,
+                        curve: CoinPouchMotion.emphasizedDecel,
                         child: Icon(
                           Icons.keyboard_arrow_down_rounded,
                           size: 20,
@@ -1067,7 +1067,7 @@ class MiniCategoryRing extends StatelessWidget {
     }
 
     final innerDiameter = math.max(16.0, size - (strokeWidth * 2) - 8);
-    final duration = LeakGuardMotion.resolveDuration(context, _sweepDuration);
+    final duration = CoinPouchMotion.resolveDuration(context, _sweepDuration);
 
     final ring = SizedBox.square(
       dimension: size,
@@ -1080,7 +1080,7 @@ class MiniCategoryRing extends StatelessWidget {
               end: 1.0,
             ),
             duration: duration,
-            curve: LeakGuardMotion.emphasizedDecel,
+            curve: CoinPouchMotion.emphasizedDecel,
             builder: (context, progress, _) {
               return RepaintBoundary(
                 child: CustomPaint(

@@ -31,8 +31,8 @@ class SectionHeader extends StatelessWidget {
       children: [
         Expanded(
           child: Wrap(
-            spacing: LeakGuardSpacing.xs,
-            runSpacing: LeakGuardSpacing.xxs,
+            spacing: CoinPouchSpacing.xs,
+            runSpacing: CoinPouchSpacing.xxs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
@@ -44,7 +44,7 @@ class SectionHeader extends StatelessWidget {
           ),
         ),
         if (trailing != null) ...[
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           trailing!,
         ],
       ],

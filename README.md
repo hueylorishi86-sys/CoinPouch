@@ -6,12 +6,12 @@
 
   <p>
     <a href="https://github.com/hueylorishi86-sys/CoinPouch/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v3.2.2-0A84FF?style=flat-square&logo=github" alt="Release v3.2.2" />
+      <img src="https://img.shields.io/badge/Release-v1.0.0-0A84FF?style=flat-square&logo=github" alt="Release v1.0.0" />
     </a>
     <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.x" />
     <img src="https://img.shields.io/badge/Android-API%2024%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android API 24+" />
     <img src="https://img.shields.io/badge/Database-SQLCipher%20v4-2E7D32?style=flat-square" alt="SQLCipher v4" />
-    <img src="https://img.shields.io/badge/Privacy-Offline--First-1565C0?style=flat-square" alt="Offline-First" />
+    <img src="https://img.shields.io/badge/Network%20Permission-ZERO-1565C0?style=flat-square" alt="Zero Network Permissions" />
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
     </a>
@@ -64,7 +64,7 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 
 | 维度 | 小钱兜 / CoinPouch | 常见云端记账应用 |
 | :--- | :--- | :--- |
-| **离线优先与本地加密** | 100% 离线可用；Drift + SQLCipher v4 本地加密数据库，`allowBackup="false"` | 强依赖账号与云端同步，账务明文托管于第三方服务器 |
+| **零网络权限与本地加密** | 合并后 APK 零 `INTERNET` / `ACCESS_NETWORK_STATE` / `USE_EXACT_ALARM` 权限；Drift + SQLCipher v4 (`coinpouch_v1.db`) 本地加密，`allowBackup="false"` | 强依赖账号与云端同步，账务明文托管于第三方服务器 |
 | **零广告零导流** | 零广告 SDK、零行为埋点、零理财/借贷导流 | 普遍内置开屏广告、信息流与金融产品推广 |
 | **零浮点整数金额** | 数据库、领域层与导出全链路采用 `amountMinor` 整数与 `BigInt` 定点汇率 | 易用 `double` / 浮点计算导致分角舍入偏差 |
 | **离线语音 + 离线 OCR** | 端侧 `sherpa-onnx` 流式中文语音记账 + Google ML Kit 中文/拉丁离线识别 | 依赖云端语音或云端 OCR 接口，需上传隐私账单与发票 |
@@ -98,7 +98,7 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 
 ### 5. 订阅续费雷达
 - 集中管理视频会员、云服务、软件工具等周期性订阅，在总览展示未来 30 天即将扣款汇总。
-- 基于本地精确闹钟发送续费提醒，提供专属续费日历视图。
+- 基于本地闹钟权限 `SCHEDULE_EXACT_ALARM` 发送续费提醒（不声明 `USE_EXACT_ALARM`），提供专属续费日历视图。
 - 订阅扣费与日常记账自动联动，清晰展示固定订阅在当月支出中的占比。
 
 ### 6. 报销借还与端侧 OCR 报销包
@@ -116,7 +116,7 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 > - **Multi-Currency Piggy Banks**: Auto-detects Alipay/bank savings entries, supports manual deposits/withdrawals, and aggregates balances using fixed-point `BigInt` exchange rates.
 > - **Insights & Visual Analytics**: Collapsible timeline ledger, dual-tone cashflow calendar, seamless flat-cut donut chart with inline drill-down, savings shield, and monthly receipt view.
 > - **Smart Multi-Platform Bill Import**: Parses WeChat Pay, Alipay (UTF-8 & GBK), major bank debit/credit statements (ICBC, Bank of Chengdu, etc.), and generic English statements (CSV / XLSX / multi-page PDF) with manual column mapping and fingerprint deduplication.
-> - **Subscription Renewal Radar**: Recurring cycle tracking, exact local alarm notifications, renewal calendar, and automatic linkage to daily bookkeeping.
+> - **Subscription Renewal Radar**: Recurring cycle tracking, local alarm notifications (`SCHEDULE_EXACT_ALARM`, no `USE_EXACT_ALARM`), renewal calendar, and automatic linkage to daily bookkeeping.
 > - **Reimbursements, IOUs & Offline OCR Packs**: Excluded from daily spending yet aggregated in the global overview; supports partial settlements, live amount editing, Google ML Kit offline OCR (Chinese + Latin), system share-sheet receipt import, and PDF / Excel export.
 > - **Impeller GLSL Liquid Glass UI**: 13-tap GPU frosted blur, micro-etched grain, Fresnel specular highlights, premultiplied alpha zero-flash rendering, and `BouncingScrollPhysics`.
 
@@ -124,10 +124,11 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 
 ## 隐私与工程保障 / Privacy & Engineering Guarantees
 
-- **100% 离线优先**：所有账本记录、票据原件、OCR 与语音识别均在设备本地完成，无广告 SDK、无远程遥测、无金融导流。
-- **SQLCipher v4 本地加密**：通过 Drift + SQLite3 原生资源（SQLCipher v4）加密存储数据库，主密钥由 `flutter_secure_storage` 安全托管。
-- **生物识别应用锁**：支持指纹 / 人脸等系统级生物识别解锁，保护本地财务隐私。
-- **加密备份与恢复**：提供本地加密备份导出与安全恢复能力，换机迁移由用户自主掌控。
+- **零网络权限（可自检验证）**：合并后 APK 不声明 `INTERNET`、`ACCESS_NETWORK_STATE` 或 `USE_EXACT_ALARM` 权限，可用 `aapt2 dump permissions CoinPouch-v1.0.0-arm64-v8a.apk` 亲自核验。
+- **SQLCipher v4 本地加密与运行时自检**：数据库命名为 `coinpouch_v1.db`（启动时自动从旧名 `leakguard_v1.db` 无损重命名迁移），打开时通过 `PRAGMA cipher_version;` 执行 SQLCipher 运行时自检；主密钥由 `flutter_secure_storage` 安全托管。
+- **加密备份 `LGBK` v2 与原子恢复**：导出采用 `LGBK` v2 格式（AES-256-GCM + 600,000 次 PBKDF2 迭代，向后兼容 v1）；恢复前自动创建快照并执行原子保险库切换，降低中断损坏风险。
+- **附件保险库 `CPVF` v1**：票据附件采用逐文件 AES-256-GCM 加密（`CPVF` v1），绑定文件路径作为 AAD，防止密文被跨路径置换。
+- **应用锁与防爆破退避**：支持生物识别解锁及 PIN / 8–64 位混合口令（600,000 次 PBKDF2 派生），并内置持久化指数退避锁定机制。
 - **禁用系统云端备份**：Android 清单显式声明 `android:allowBackup="false"` 与 `android:fullBackupContent="false"`。
 - **金额零浮点误差**：全链路禁用 `double` 存储货币金额，一律使用最小货币单位整数 `amountMinor`（配合 ISO 4217 币种代码与 `BigInt` 定点汇率），并在展示层启用 `FontFeature.tabularFigures()`。
 - **本地时区日期口径**：月度汇总、流水日历与近 7 日趋势均基于设备本地日期提取，避免跨 UTC 边界在凌晨时段出现日期倒退。
@@ -141,29 +142,41 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 
 - **最新版本直达**：[CoinPouch Releases · Latest](https://github.com/hueylorishi86-sys/CoinPouch/releases/latest)
 - **全部历史版本**：[All Releases](https://github.com/hueylorishi86-sys/CoinPouch/releases)
-- **安装包文件名**：`CoinPouch-v3.2.2-arm64-v8a.apk`
+- **安装包文件名**：`CoinPouch-v1.0.0-arm64-v8a.apk`（`100.72 MB`，正式 RSA-4096 Release 签名 `CN=CoinPouch`）
 
-### SHA-256 校验 / Integrity Verification
+### 安装包体积构成 / APK Size Breakdown
 
-下载后建议配合对应 Release 附带的 `SHA256SUMS.txt` 核对文件完整性：
+本安装包仅包含 `arm64-v8a` 架构，体积约 **100.72 MB**（105,614,570 bytes），主要用于实现 100% 离线 AI 识别与加密存储：
+
+- 离线流式中文语音模型 `model.int8.onnx`（25.12 MB）+ `libsherpa-onnx-jni.so`（25.30 MB）≈ **50.4 MB**（注：按完整语音引擎与模型资源计，含解包/运行资源占用约 67 MB 量级）
+- `libapp.so`（Dart AOT，13.44 MB）+ `libflutter.so`（10.82 MB）
+- Google ML Kit 离线 OCR 引擎 `libmlkit_google_ocr_pipeline.so`（10.55 MB）及识别模型
+- 内置离线中文字体 `NotoSansSC-Regular.ttf`（压缩后 6.00 MB / 原始 10.05 MB）
+- `libsqlcipher4.so`（4.64 MB）
+
+### 权限与 SHA-256 自检 / Integrity & Permissions Verification
 
 ```powershell
-# Windows PowerShell
-Get-FileHash .\CoinPouch-v3.2.2-arm64-v8a.apk -Algorithm SHA256
+# Windows PowerShell 校验 SHA-256
+Get-FileHash .\CoinPouch-v1.0.0-arm64-v8a.apk -Algorithm SHA256
 ```
 
 ```bash
-# Linux / macOS
+# Linux / macOS 校验 SHA-256
 sha256sum -c SHA256SUMS.txt
+
+# 使用 aapt2 校验零网络权限（应无 INTERNET / ACCESS_NETWORK_STATE / USE_EXACT_ALARM）
+aapt2 dump permissions CoinPouch-v1.0.0-arm64-v8a.apk
 ```
 
-### 无损覆盖升级 / Lossless In-Place Upgrade
+### 从旧版 debug 签名 `com.leakguard.app` 迁移 / Migrating from Legacy `com.leakguard.app`
 
-```bash
-adb install -r CoinPouch-v3.2.2-arm64-v8a.apk
-```
-
-> **重要提示**：Android 包名固定为 `com.leakguard.app`。已安装旧版本的用户请务必使用 `adb install -r`（或直接覆盖安装）升级，**切勿卸载重装**，以确保本地加密数据库完整保留。
+> **重要提示**：`v1.0.0` 为首个公开正式基线版本，Android 包名已统一为 `com.hueylorishi.coinpouch` 并使用正式 RSA-4096 密钥签名（`CN=CoinPouch`）。因此**无法通过 `adb install -r` 直接覆盖安装**旧版 debug 签名的 `com.leakguard.app`（二者可并存）。
+>
+> 迁移步骤：
+> 1. 打开旧版应用（`com.leakguard.app`），在「设置 → 备份与恢复」中导出加密备份文件（`.lgbk`）。
+> 2. 安装新版 `CoinPouch-v1.0.0-arm64-v8a.apk`（包名 `com.hueylorishi.coinpouch`）。
+> 3. 打开新版小钱兜，在「设置 → 备份与恢复」中导入刚才导出的备份文件（完全兼容 `LGBK` v1 与 v2 格式），核对账本与附件无误后再自行决定是否卸载旧版。
 
 ---
 
@@ -173,25 +186,25 @@ adb install -r CoinPouch-v3.2.2-arm64-v8a.apk
 | :--- | :--- |
 | **UI 框架与图形** | Flutter `3.x` · Impeller GLSL (`shaders/liquid_glass.frag`) · Inter / Noto Sans SC |
 | **状态管理与路由** | `flutter_riverpod` · `go_router` |
-| **本地加密存储** | `drift` · `sqlite3` (SQLCipher v4) · `flutter_secure_storage` |
+| **本地加密存储** | `drift` · `sqlite3` (SQLCipher v4, `coinpouch_v1.db`) · `flutter_secure_storage` |
 | **端侧智能识别** | `k2-fsa/sherpa-onnx`（离线流式中文 ASR）· `google_mlkit_text_recognition`（离线 OCR） |
 | **导出与账单解析** | `pdf` · `printing` · `excel` · `charset`（UTF-8 / GBK）· `share_plus` |
-| **安全与系统能力** | `local_auth` · `flutter_local_notifications` · `timezone` |
+| **安全与系统能力** | `local_auth` · `cryptography`（AES-256-GCM / PBKDF2）· `flutter_local_notifications` · `timezone` |
 | **国际化** | `flutter_localizations` · `intl` · `l10n/` 双语 ARB |
 
 ```text
 CoinPouch/
-├── lib/                 # 应用核心源码
+├── lib/                 # 应用核心源码（全面统一 CoinPouch* 命名）
 │   ├── app/             # 路由、主题、设计令牌与液态玻璃基础组件
-│   ├── core/            # 数据库、金额/汇率、日期、导入导出与工具层
+│   ├── core/            # 数据库、加密备份/附件保险库、金额/汇率、日期与工具层
 │   ├── features/        # 记账、存钱罐、账单导入、订阅雷达、报销借还、总览与设置
 │   └── main.dart        # 应用入口
 ├── shaders/             # Impeller GLSL 着色器（liquid_glass.frag）
 ├── l10n/                # 中英双语 ARB 文案资源（app_zh.arb / app_en.arb）
 ├── assets/              # 内置字体（Inter / Noto Sans SC）与静态图片资源
-├── android/             # Android 工程配置（包名 com.leakguard.app）
+├── android/             # Android 工程配置（包名 com.hueylorishi.coinpouch）
 ├── ios/                 # iOS 工程目录
-└── test/                # 单元测试与 Widget 测试套件
+└── test/                # 单元测试与 Widget 测试套件（508 项用例）
 ```
 
 ---
@@ -220,9 +233,9 @@ flutter test --no-pub -j 1
 flutter build apk --release --split-per-abi --target-platform android-arm64 --no-pub
 ```
 
-> **包名与正式签名提醒**
-> - Android 包名保持 `com.leakguard.app`，用于兼容既有安装的本地加密数据库并实现无损覆盖升级。
-> - `android/app/build.gradle.kts` 当前 `release` 构建配置默认使用 `debug` 签名仅供本地自用测试；**公开发布或上架应用商店前，请务必替换为自有的正式签名 Keystore**，切勿将 `*.jks`、`*.keystore` 或 `key.properties` 提交至版本库。
+> **签名配置提醒**
+> - Android 包名为 `com.hueylorishi.coinpouch`（`namespace` 与 Kotlin 包名已全面统一，`MethodChannel`/`EventChannel` 前缀为 `com.hueylorishi.coinpouch/`）。
+> - 公开发布使用仓库外保管的正式 RSA-4096 Keystore（通过本地 `android/key.properties` 注入）。仓库不包含任何签名密钥；自行构建 Release 包请配置你自己的 `android/key.properties`，切勿将 `*.jks`、`*.keystore` 或 `key.properties` 提交至版本库。
 
 ---
 
@@ -230,7 +243,7 @@ flutter build apk --release --split-per-abi --target-platform android-arm64 --no
 
 - **Bug 反馈与功能建议**：请前往 [GitHub Issues](https://github.com/hueylorishi86-sys/CoinPouch/issues) 提交复现步骤与环境信息（上传截图前请先脱敏真实金额与个人隐私）。
 - **安全漏洞报告**：请勿提交公开 Issue，详见 [SECURITY.md](SECURITY.md) 中的私密反馈指引。
-- **版本更新记录**：查看完整里程碑变化请访问 [CHANGELOG.md](CHANGELOG.md)。
+- **版本更新记录**：查看完整版本变更请访问 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

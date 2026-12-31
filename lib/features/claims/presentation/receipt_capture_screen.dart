@@ -1,20 +1,20 @@
 import 'dart:io';
 
+import 'package:coinpouch/app/l10n/l10n_extensions.dart';
+import 'package:coinpouch/app/platform/share_intent_channel.dart';
+import 'package:coinpouch/app/router/app_router.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/data/claims_providers.dart';
+import 'package:coinpouch/features/claims/domain/duplicate_detector.dart';
+import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:leakguard/app/l10n/l10n_extensions.dart';
-import 'package:leakguard/app/platform/share_intent_channel.dart';
-import 'package:leakguard/app/router/app_router.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/data/claims_providers.dart';
-import 'package:leakguard/features/claims/domain/duplicate_detector.dart';
-import 'package:leakguard/features/settings/presentation/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -80,6 +80,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
 
   // Media / Vault / OCR state
   String? _previewAbsolutePath;
+  Uint8List? _previewBytes;
   String? _originalFilename;
   AttachmentFileType? _attachmentType;
   VaultStoredFile? _pendingStoredFile;
@@ -221,6 +222,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       );
 
       String? previewPath;
+      Uint8List? previewBytes;
       AttachmentFileType? previewType;
       String? originalName;
       if (attachments.isNotEmpty) {
@@ -230,9 +232,19 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
         final vault = tryReadOptionalProvider(ref, attachmentVaultProvider);
         if (vault != null) {
           try {
-            previewPath = await vault.resolveAbsolutePath(first.localRelPath);
+            previewBytes = await vault.readDecryptedBytes(first.localRelPath);
+            if (previewBytes.isEmpty) {
+              previewBytes = null;
+            }
           } catch (_) {
-            previewPath = null;
+            previewBytes = null;
+          }
+          if (previewBytes == null) {
+            try {
+              previewPath = await vault.resolveAbsolutePath(first.localRelPath);
+            } catch (_) {
+              previewPath = null;
+            }
           }
         }
       }
@@ -253,6 +265,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
         _ocrRawText = item.ocrRawText ?? '';
         _duplicateDismissed = item.duplicateWarningDismissed;
         _previewAbsolutePath = previewPath;
+        _previewBytes = previewBytes;
         _attachmentType = previewType;
         _originalFilename = originalName;
         _loadingExisting = false;
@@ -306,16 +319,15 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       _attachmentType = fileType;
       _originalFilename = p.basename(sourcePath);
       _previewAbsolutePath = sourcePath;
+      _previewBytes = null;
       _ocrStatus = _OcrUiStatus.scanning;
     });
 
-    String effectivePath = sourcePath;
     VaultStoredFile? stored;
     final vault = tryReadOptionalProvider(ref, attachmentVaultProvider);
     if (vault != null) {
       try {
         stored = await vault.importFile(sourcePath, fileType);
-        effectivePath = await vault.resolveAbsolutePath(stored.localRelPath);
       } catch (_) {
         // Keep sourcePath for preview/OCR if vault import fails.
       }
@@ -324,14 +336,17 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     if (!mounted) return;
     setState(() {
       _pendingStoredFile = stored;
-      _previewAbsolutePath = effectivePath;
+      _previewAbsolutePath = sourcePath;
+      _previewBytes = null;
     });
 
     try {
+      // Always run OCR directly on the original plaintext sourcePath, never the
+      // encrypted vault blob.
       final ocrEngine = ref.read(ocrEngineProvider);
       final ocrDoc = fileType == AttachmentFileType.pdf
-          ? await ocrEngine.extractFromPdf(effectivePath)
-          : await ocrEngine.recognizeImage(effectivePath);
+          ? await ocrEngine.extractFromPdf(sourcePath)
+          : await ocrEngine.recognizeImage(sourcePath);
       if (!mounted) return;
 
       final parser = ref.read(receiptParserProvider);
@@ -497,10 +512,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            LeakGuardSpacing.lg,
+            CoinPouchSpacing.lg,
             0,
-            LeakGuardSpacing.lg,
-            LeakGuardSpacing.lg,
+            CoinPouchSpacing.lg,
+            CoinPouchSpacing.lg,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -518,7 +533,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                     tooltip: l10n.actionCopy,
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: _ocrRawText));
-                      showLeakGuardSnackBar(
+                      showCoinPouchSnackBar(
                         context,
                         message: l10n.feedbackCopied,
                       );
@@ -532,7 +547,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 360),
                 child: SingleChildScrollView(
@@ -549,8 +564,11 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     );
   }
 
-  void _openFullscreenImagePreview(String absolutePath) {
+  void _openFullscreenImagePreview({String? absolutePath, Uint8List? bytes}) {
     final l10n = context.l10n;
+    final Widget imageWidget = bytes != null
+        ? Image.memory(bytes)
+        : Image.file(File(absolutePath!));
     showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog.fullscreen(
@@ -567,7 +585,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
             minScale: 1.0,
             maxScale: 4.0,
             child: Center(
-              child: Image.file(File(absolutePath)),
+              child: imageWidget,
             ),
           ),
         ),
@@ -760,7 +778,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
         _isDirty = false;
         _allowPopWithoutConfirm = true;
       });
-      showLeakGuardSnackBar(context, message: l10n.receiptSavedFeedback);
+      showCoinPouchSnackBar(context, message: l10n.receiptSavedFeedback);
       widget.onSaved?.call(saved);
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop(saved);
@@ -768,7 +786,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
-        showLeakGuardSnackBar(context, message: l10n.errorUnexpected);
+        showCoinPouchSnackBar(context, message: l10n.errorUnexpected);
       }
     }
   }
@@ -793,7 +811,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     }
 
     final amberBorder = OutlineInputBorder(
-      borderRadius: LeakGuardRadius.cardBorderRadius,
+      borderRadius: CoinPouchRadius.cardBorderRadius,
       borderSide: BorderSide(
         color: semantic.ocrLowConfidenceBorder,
         width: 1.5,
@@ -882,7 +900,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
         bottomNavigationBar: SafeArea(
           top: false,
           child: Container(
-            padding: const EdgeInsets.all(LeakGuardSpacing.md),
+            padding: const EdgeInsets.all(CoinPouchSpacing.md),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               border: Border(
@@ -903,7 +921,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
-                          const SizedBox(width: LeakGuardSpacing.xs),
+                          const SizedBox(width: CoinPouchSpacing.xs),
                           Text(l10n.receiptSavingCta),
                         ],
                       )
@@ -919,14 +937,14 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
-                      maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+                      maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
                     ),
                     child: SingleChildScrollView(
                       padding: EdgeInsets.fromLTRB(
-                        LeakGuardSpacing.md,
-                        LeakGuardSpacing.md,
-                        LeakGuardSpacing.md,
-                        LeakGuardSpacing.xl + MediaQuery.viewInsetsOf(context).bottom,
+                        CoinPouchSpacing.md,
+                        CoinPouchSpacing.md,
+                        CoinPouchSpacing.md,
+                        CoinPouchSpacing.xl + MediaQuery.viewInsetsOf(context).bottom,
                       ),
                       child: Form(
                         key: _formKey,
@@ -937,26 +955,26 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             _buildMediaSection(context),
-                            const SizedBox(height: LeakGuardSpacing.sm),
+                            const SizedBox(height: CoinPouchSpacing.sm),
                             _buildOcrStatusBanner(context),
                             if (_duplicateMatches.isNotEmpty && !_duplicateDismissed) ...[
-                              const SizedBox(height: LeakGuardSpacing.sm),
+                              const SizedBox(height: CoinPouchSpacing.sm),
                               _buildDuplicateBanner(context, _duplicateMatches.first),
                             ],
                             if (_validationErrors.length >= 2) ...[
-                              const SizedBox(height: LeakGuardSpacing.sm),
+                              const SizedBox(height: CoinPouchSpacing.sm),
                               _buildErrorSummaryBanner(context),
                             ],
-                            const SizedBox(height: LeakGuardSpacing.md),
+                            const SizedBox(height: CoinPouchSpacing.md),
                             _buildAmountRow(context, selectedProject),
                             if (selectedProject != null &&
                                 selectedProject.baseCurrency != _currency) ...[
-                              const SizedBox(height: LeakGuardSpacing.sm),
+                              const SizedBox(height: CoinPouchSpacing.sm),
                               _buildExchangeRateRow(context, selectedProject),
                             ],
-                            const SizedBox(height: LeakGuardSpacing.md),
+                            const SizedBox(height: CoinPouchSpacing.md),
                             _buildDateSection(context),
-                            const SizedBox(height: LeakGuardSpacing.md),
+                            const SizedBox(height: CoinPouchSpacing.md),
                             TextFormField(
                               key: const ValueKey('receipt_merchant_field'),
                               controller: _merchantController,
@@ -976,15 +994,15 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                                 _checkDuplicates();
                               },
                             ),
-                            const SizedBox(height: LeakGuardSpacing.md),
+                            const SizedBox(height: CoinPouchSpacing.md),
                             _buildCategorySection(context),
-                            const SizedBox(height: LeakGuardSpacing.md),
+                            const SizedBox(height: CoinPouchSpacing.md),
                             _buildProjectSelector(context, projects),
-                            const SizedBox(height: LeakGuardSpacing.md),
+                            const SizedBox(height: CoinPouchSpacing.md),
                             TextFormField(
                               key: const ValueKey('receipt_invoice_field'),
                               controller: _invoiceNoController,
-                              style: LeakGuardTypography.invoiceCode(context),
+                              style: CoinPouchTypography.invoiceCode(context),
                               textInputAction: TextInputAction.next,
                               decoration: _buildReviewAwareDecoration(
                                 context,
@@ -1001,7 +1019,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                                 _checkDuplicates();
                               },
                             ),
-                            const SizedBox(height: LeakGuardSpacing.md),
+                            const SizedBox(height: CoinPouchSpacing.md),
                             TextFormField(
                               key: const ValueKey('receipt_notes_field'),
                               controller: _notesController,
@@ -1027,10 +1045,11 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
 
-    if (_previewAbsolutePath == null || _attachmentType == null) {
+    if ((_previewAbsolutePath == null && _previewBytes == null) ||
+        _attachmentType == null) {
       return Card(
         child: Padding(
-          padding: const EdgeInsets.all(LeakGuardSpacing.md),
+          padding: const EdgeInsets.all(CoinPouchSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1040,7 +1059,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                     Icons.add_a_photo_outlined,
                     color: colorScheme.primary,
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Expanded(
                     child: Text(
                       l10n.receiptAttachBanner,
@@ -1049,10 +1068,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               Wrap(
-                spacing: LeakGuardSpacing.xs,
-                runSpacing: LeakGuardSpacing.xs,
+                spacing: CoinPouchSpacing.xs,
+                runSpacing: CoinPouchSpacing.xs,
                 children: [
                   FilledButton.tonalIcon(
                     key: const ValueKey('capture_camera_button'),
@@ -1081,7 +1100,9 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
     }
 
     final isPdf = _attachmentType == AttachmentFileType.pdf;
-    final fileExists = File(_previewAbsolutePath!).existsSync();
+    final hasMemoryPreview = _previewBytes != null && _previewBytes!.isNotEmpty;
+    final hasFilePreview =
+        _previewAbsolutePath != null && File(_previewAbsolutePath!).existsSync();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1091,7 +1112,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
           decoration: BoxDecoration(
             color: colorScheme.surfaceDim,
             borderRadius: const BorderRadius.all(
-              Radius.circular(LeakGuardRadius.lg),
+              Radius.circular(CoinPouchRadius.lg),
             ),
             border: Border.all(color: colorScheme.outlineVariant),
           ),
@@ -1099,7 +1120,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
           child: isPdf
               ? Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                    padding: const EdgeInsets.all(CoinPouchSpacing.md),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1108,7 +1129,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                           size: 48,
                           color: colorScheme.primary,
                         ),
-                        const SizedBox(height: LeakGuardSpacing.xs),
+                        const SizedBox(height: CoinPouchSpacing.xs),
                         Text(
                           _originalFilename ?? l10n.claimAttachmentPdf,
                           style: Theme.of(context).textTheme.titleSmall,
@@ -1120,9 +1141,26 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                     ),
                   ),
                 )
-              : fileExists
+              : hasMemoryPreview
               ? InkWell(
-                  onTap: () => _openFullscreenImagePreview(_previewAbsolutePath!),
+                  onTap: () => _openFullscreenImagePreview(bytes: _previewBytes),
+                  child: Image.memory(
+                    _previewBytes!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => Center(
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        size: 40,
+                        color: colorScheme.error,
+                      ),
+                    ),
+                  ),
+                )
+              : hasFilePreview
+              ? InkWell(
+                  onTap: () => _openFullscreenImagePreview(
+                    absolutePath: _previewAbsolutePath,
+                  ),
                   child: Image.file(
                     File(_previewAbsolutePath!),
                     fit: BoxFit.contain,
@@ -1144,7 +1182,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                         size: 40,
                         color: colorScheme.error,
                       ),
-                      const SizedBox(height: LeakGuardSpacing.xs),
+                      const SizedBox(height: CoinPouchSpacing.xs),
                       Text(
                         l10n.claimAttachmentMissingFile,
                         style: Theme.of(context).textTheme.bodySmall,
@@ -1153,10 +1191,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                   ),
                 ),
         ),
-        const SizedBox(height: LeakGuardSpacing.xs),
+        const SizedBox(height: CoinPouchSpacing.xs),
         Wrap(
-          spacing: LeakGuardSpacing.xs,
-          runSpacing: LeakGuardSpacing.xs,
+          spacing: CoinPouchSpacing.xs,
+          runSpacing: CoinPouchSpacing.xs,
           children: [
             OutlinedButton.icon(
               key: const ValueKey('receipt_retake_button'),
@@ -1165,7 +1203,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
               ),
               icon: Icon(
                 isPdf ? Icons.picture_as_pdf_rounded : Icons.camera_alt_outlined,
-                size: LeakGuardIconSize.sm,
+                size: CoinPouchIconSize.sm,
               ),
               label: Text(l10n.receiptRetake),
             ),
@@ -1175,7 +1213,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                 onPressed: _showRawOcrSheet,
                 icon: const Icon(
                   Icons.text_snippet_outlined,
-                  size: LeakGuardIconSize.sm,
+                  size: CoinPouchIconSize.sm,
                 ),
                 label: Text(l10n.receiptRawOcr),
               ),
@@ -1193,10 +1231,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       _OcrUiStatus.idle => const SizedBox.shrink(),
       _OcrUiStatus.scanning => Container(
         key: const ValueKey('ocr_scanning_banner'),
-        padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+        padding: const EdgeInsets.all(CoinPouchSpacing.sm),
         decoration: BoxDecoration(
           color: semantic.infoContainer,
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
           border: Border.all(color: semantic.infoBorder),
         ),
         child: Column(
@@ -1208,27 +1246,27 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                 color: semantic.onInfoContainer,
               ),
             ),
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             const LinearProgressIndicator(),
           ],
         ),
       ),
       _OcrUiStatus.autoFilled => Container(
         key: const ValueKey('ocr_autofilled_banner'),
-        padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+        padding: const EdgeInsets.all(CoinPouchSpacing.sm),
         decoration: BoxDecoration(
           color: semantic.infoContainer,
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
           border: Border.all(color: semantic.infoBorder),
         ),
         child: Row(
           children: [
             Icon(
               Icons.auto_fix_high_rounded,
-              size: LeakGuardIconSize.sm,
+              size: CoinPouchIconSize.sm,
               color: semantic.onInfoContainer,
             ),
-            const SizedBox(width: LeakGuardSpacing.xs),
+            const SizedBox(width: CoinPouchSpacing.xs),
             Expanded(
               child: Text(
                 l10n.receiptAutoFilledBanner(_ocrFilledCount),
@@ -1242,20 +1280,20 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       ),
       _OcrUiStatus.failed => Container(
         key: const ValueKey('ocr_failed_banner'),
-        padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+        padding: const EdgeInsets.all(CoinPouchSpacing.sm),
         decoration: BoxDecoration(
           color: semantic.warningContainer,
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
           border: Border.all(color: semantic.warningBorder),
         ),
         child: Row(
           children: [
             Icon(
               Icons.warning_amber_rounded,
-              size: LeakGuardIconSize.sm,
+              size: CoinPouchIconSize.sm,
               color: semantic.onWarningContainer,
             ),
-            const SizedBox(width: LeakGuardSpacing.xs),
+            const SizedBox(width: CoinPouchSpacing.xs),
             Expanded(
               child: Text(
                 l10n.receiptOcrFailedBanner,
@@ -1282,10 +1320,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
 
     return Container(
       key: const ValueKey('receipt_duplicate_banner'),
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       decoration: BoxDecoration(
         color: semantic.warningContainer,
-        borderRadius: LeakGuardRadius.cardBorderRadius,
+        borderRadius: CoinPouchRadius.cardBorderRadius,
         border: Border.all(color: semantic.warningBorder, width: 1.5),
       ),
       child: Column(
@@ -1295,10 +1333,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
             children: [
               Icon(
                 Icons.content_copy_rounded,
-                size: LeakGuardIconSize.sm,
+                size: CoinPouchIconSize.sm,
                 color: semantic.onWarningContainer,
               ),
-              const SizedBox(width: LeakGuardSpacing.xs),
+              const SizedBox(width: CoinPouchSpacing.xs),
               Expanded(
                 child: Text(
                   l10n.receiptDuplicateTitle,
@@ -1309,7 +1347,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
               ),
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.xxs),
+          const SizedBox(height: CoinPouchSpacing.xxs),
           Text(
             l10n.receiptDuplicateBody(
               displayMerchant,
@@ -1321,10 +1359,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
               color: semantic.onWarningContainer,
             ),
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Wrap(
-            spacing: LeakGuardSpacing.xs,
-            runSpacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.xs,
+            runSpacing: CoinPouchSpacing.xs,
             children: [
               OutlinedButton(
                 key: const ValueKey('receipt_duplicate_view_button'),
@@ -1360,10 +1398,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       focusNode: _errorSummaryFocusNode,
       child: Container(
         key: const ValueKey('receipt_error_summary'),
-        padding: const EdgeInsets.all(LeakGuardSpacing.md),
+        padding: const EdgeInsets.all(CoinPouchSpacing.md),
         decoration: BoxDecoration(
           color: semantic.dangerContainer,
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
           border: Border.all(color: semantic.dangerBorder, width: 1.5),
         ),
         child: Column(
@@ -1373,10 +1411,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
               children: [
                 Icon(
                   Icons.error_outline_rounded,
-                  size: LeakGuardIconSize.sm,
+                  size: CoinPouchIconSize.sm,
                   color: semantic.onDangerContainer,
                 ),
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 Expanded(
                   child: Text(
                     l10n.errorSummaryTitle,
@@ -1387,7 +1425,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             for (final error in _validationErrors)
               Text(
                 '• $error',
@@ -1440,13 +1478,13 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
             },
           ),
         ),
-        const SizedBox(width: LeakGuardSpacing.xs),
+        const SizedBox(width: CoinPouchSpacing.xs),
         Expanded(
           child: TextFormField(
             key: const ValueKey('receipt_amount_field'),
             controller: _amountController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: LeakGuardTypography.kpiMoney(context),
+            style: CoinPouchTypography.kpiMoney(context),
             decoration: _buildReviewAwareDecoration(
               context,
               labelText: l10n.fieldAmountLabel,
@@ -1511,7 +1549,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
           ),
         ),
         if (previewConverted != null) ...[
-          const SizedBox(width: LeakGuardSpacing.sm),
+          const SizedBox(width: CoinPouchSpacing.sm),
           Text(
             l10n.receiptConvertedPreview(
               previewConverted.format(),
@@ -1540,7 +1578,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       children: [
         InkWell(
           key: const ValueKey('receipt_date_picker_field'),
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
           onTap: _pickDate,
           child: InputDecorator(
             decoration: _buildReviewAwareDecoration(
@@ -1556,10 +1594,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
             ),
           ),
         ),
-        const SizedBox(height: LeakGuardSpacing.xs),
+        const SizedBox(height: CoinPouchSpacing.xs),
         Wrap(
-          spacing: LeakGuardSpacing.xs,
-          runSpacing: LeakGuardSpacing.xs,
+          spacing: CoinPouchSpacing.xs,
+          runSpacing: CoinPouchSpacing.xs,
           children: [
             ChoiceChip(
               label: Text(l10n.commonToday),
@@ -1597,12 +1635,12 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
 
     return Container(
       padding: _categoryNeedsReview
-          ? const EdgeInsets.all(LeakGuardSpacing.sm)
+          ? const EdgeInsets.all(CoinPouchSpacing.sm)
           : EdgeInsets.zero,
       decoration: _categoryNeedsReview
           ? BoxDecoration(
               color: semantic.ocrLowConfidenceFill,
-              borderRadius: LeakGuardRadius.cardBorderRadius,
+              borderRadius: CoinPouchRadius.cardBorderRadius,
               border: Border.all(
                 color: semantic.ocrLowConfidenceBorder,
                 width: 1.5,
@@ -1619,13 +1657,13 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                 style: Theme.of(context).textTheme.labelLarge,
               ),
               if (_categoryNeedsReview) ...[
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 Icon(
                   Icons.auto_fix_high_rounded,
                   size: 16,
                   color: semantic.ocrLowConfidenceText,
                 ),
-                const SizedBox(width: LeakGuardSpacing.xxs),
+                const SizedBox(width: CoinPouchSpacing.xxs),
                 Text(
                   l10n.receiptVerifyOcrHelper,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -1635,10 +1673,10 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
               ],
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           Wrap(
-            spacing: LeakGuardSpacing.xs,
-            runSpacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.xs,
+            runSpacing: CoinPouchSpacing.xs,
             children: [
               for (final cat in ExpenseCategory.values)
                 ChoiceChip(
@@ -1705,13 +1743,13 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
             await _refreshExchangeRateIfNeeded();
           },
         ),
-        const SizedBox(height: LeakGuardSpacing.xs),
+        const SizedBox(height: CoinPouchSpacing.xs),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             key: const ValueKey('receipt_create_project_inline'),
             onPressed: _createInlineProject,
-            icon: const Icon(Icons.add_rounded, size: LeakGuardIconSize.sm),
+            icon: const Icon(Icons.add_rounded, size: CoinPouchIconSize.sm),
             label: Text(l10n.receiptCreateProjectOption),
           ),
         ),

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/exchange_rate_repository.dart';
 import '../../../core/money/money.dart';
@@ -253,7 +253,7 @@ class CancelGuideCallout extends StatelessWidget {
     final l10n = context.l10n;
     await Clipboard.setData(ClipboardData(text: note));
     if (!context.mounted) return;
-    showLeakGuardSnackBar(
+    showCoinPouchSnackBar(
       context,
       message: l10n.feedbackCopied,
       duration: const Duration(seconds: 2),
@@ -269,14 +269,14 @@ class CancelGuideCallout extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(
-        LeakGuardSpacing.sm,
-        LeakGuardSpacing.xs,
-        LeakGuardSpacing.xxs,
-        LeakGuardSpacing.xs,
+        CoinPouchSpacing.sm,
+        CoinPouchSpacing.xs,
+        CoinPouchSpacing.xxs,
+        CoinPouchSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: const BorderRadius.all(Radius.circular(LeakGuardRadius.sm)),
+        borderRadius: const BorderRadius.all(Radius.circular(CoinPouchRadius.sm)),
         border: isDark ? Border.all(color: colorScheme.outlineVariant) : null,
       ),
       child: Row(
@@ -285,11 +285,11 @@ class CancelGuideCallout extends StatelessWidget {
           ExcludeSemantics(
             child: Icon(
               Icons.route_rounded,
-              size: LeakGuardIconSize.xs,
+              size: CoinPouchIconSize.xs,
               color: colorScheme.secondary,
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,7 +319,7 @@ class CancelGuideCallout extends StatelessWidget {
             onPressed: () => _copyNote(context),
             icon: Icon(
               Icons.copy_rounded,
-              size: LeakGuardIconSize.sm,
+              size: CoinPouchIconSize.sm,
               color: colorScheme.onSurfaceVariant,
             ),
           ),

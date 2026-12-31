@@ -1,30 +1,30 @@
 import 'dart:async';
 
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/platform/speech_input_channel.dart';
+import 'package:coinpouch/app/router/app_router.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/security/app_lock_service.dart'
+    show SecureKeyValueStore;
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/data/claims_repository_impl.dart';
+import 'package:coinpouch/features/ledger/data/drift_ledger_repository.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/domain/ledger_repository.dart';
+import 'package:coinpouch/features/ledger/domain/ledger_subscription_bridge.dart';
+import 'package:coinpouch/features/ledger/presentation/presentation.dart';
+import 'package:coinpouch/features/ledger/presentation/radar_calendar_view.dart';
+import 'package:coinpouch/features/piggy_bank/piggy_bank.dart';
+import 'package:coinpouch/features/subscriptions/data/drift_subscription_repository.dart';
+import 'package:coinpouch/features/subscriptions/domain/renewal_scheduler.dart';
+import 'package:coinpouch/features/subscriptions/domain/subscription_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/platform/speech_input_channel.dart';
-import 'package:leakguard/app/router/app_router.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/security/app_lock_service.dart'
-    show SecureKeyValueStore;
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/data/claims_repository_impl.dart';
-import 'package:leakguard/features/ledger/data/drift_ledger_repository.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/ledger/domain/ledger_repository.dart';
-import 'package:leakguard/features/ledger/domain/ledger_subscription_bridge.dart';
-import 'package:leakguard/features/ledger/presentation/presentation.dart';
-import 'package:leakguard/features/ledger/presentation/radar_calendar_view.dart';
-import 'package:leakguard/features/piggy_bank/piggy_bank.dart';
-import 'package:leakguard/features/subscriptions/data/drift_subscription_repository.dart';
-import 'package:leakguard/features/subscriptions/domain/renewal_scheduler.dart';
-import 'package:leakguard/features/subscriptions/domain/subscription_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 // -----------------------------------------------------------------------------
@@ -84,8 +84,8 @@ Widget _wrapLedgerApp({
       ...extraOverrides,
     ],
     child: MaterialApp(
-      theme: LeakGuardTheme.light,
-      darkTheme: LeakGuardTheme.dark,
+      theme: CoinPouchTheme.light,
+      darkTheme: CoinPouchTheme.dark,
       themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,

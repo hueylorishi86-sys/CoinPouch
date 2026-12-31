@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/l10n/app_localizations.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
-import '../../app/theme/leakguard_semantic_colors.dart';
+import '../../app/theme/coinpouch_semantic_colors.dart';
 import '../domain/enums.dart';
 
-/// Semantic color tiers mapped to [LeakGuardSemanticColors] (`docs/UI_SPECS.md` §6.1).
+/// Semantic color tiers mapped to [CoinPouchSemanticColors] (`docs/UI_SPECS.md` §6.1).
 enum StatusBadgeTone {
   neutral,
   info,
@@ -272,7 +272,7 @@ class StatusBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: borderRadius ?? LeakGuardRadius.pillBorderRadius,
+        borderRadius: borderRadius ?? CoinPouchRadius.pillBorderRadius,
         border: Border.all(
           color: highContrast ? border : border.withValues(alpha: 0.24),
         ),
@@ -287,7 +287,7 @@ class StatusBadge extends StatelessWidget {
               color: fg,
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xxs),
+          const SizedBox(width: CoinPouchSpacing.xxs),
           Flexible(
             child: Text(
               label,

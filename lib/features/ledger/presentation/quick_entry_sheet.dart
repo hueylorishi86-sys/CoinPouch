@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/router/app_router.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -31,13 +31,13 @@ Future<LedgerTransaction?> showQuickEntryCalculatorSheet(
   ValueChanged<SubscriptionPrefillFromLedger>? onPromoteToSubscription,
   void Function(String location, {bool push, Object? extra})? onNavigate,
 }) {
-  final enterDuration = LeakGuardMotion.resolveDuration(
+  final enterDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetEnter,
+    CoinPouchMotion.sheetEnter,
   );
-  final exitDuration = LeakGuardMotion.resolveDuration(
+  final exitDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetExit,
+    CoinPouchMotion.sheetExit,
   );
   return showModalBottomSheet<LedgerTransaction?>(
     context: context,
@@ -49,10 +49,10 @@ Future<LedgerTransaction?> showQuickEntryCalculatorSheet(
     sheetAnimationStyle: AnimationStyle(
       duration: enterDuration,
       reverseDuration: exitDuration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
     ),
     constraints: const BoxConstraints(
-      maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+      maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
     ),
     builder: (sheetContext) => QuickEntryCalculatorSheet(
       editing: editing,
@@ -178,11 +178,11 @@ class _QuickEntryCalculatorSheetState
   }
 
   void _triggerErrorShake() {
-    LeakGuardHaptics.error();
+    CoinPouchHaptics.error();
     if (!mounted) {
       return;
     }
-    final resolved = LeakGuardMotion.resolveDuration(
+    final resolved = CoinPouchMotion.resolveDuration(
       context,
       const Duration(milliseconds: 280),
     );
@@ -229,7 +229,7 @@ class _QuickEntryCalculatorSheetState
   }
 
   void _onCategoryTapped(LedgerCategory cat) {
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     final hasSubs = CategoryCatalog.defaultSubCategoriesFor(cat).isNotEmpty;
     setState(() {
       if (cat != _category) {
@@ -269,7 +269,7 @@ class _QuickEntryCalculatorSheetState
     }
 
     if (mounted) {
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       setState(() {
         _category = category;
         _subCategory = createdName;
@@ -278,7 +278,7 @@ class _QuickEntryCalculatorSheetState
   }
 
   void _onDigitPressed(String digit) {
-    LeakGuardHaptics.lightTap();
+    CoinPouchHaptics.lightTap();
     final evaluator = ref.read(arithmeticInputEvaluatorProvider);
     setState(() {
       _expression = evaluator.appendDigit(
@@ -292,7 +292,7 @@ class _QuickEntryCalculatorSheetState
   }
 
   void _onDecimalPressed() {
-    LeakGuardHaptics.lightTap();
+    CoinPouchHaptics.lightTap();
     final evaluator = ref.read(arithmeticInputEvaluatorProvider);
     setState(() {
       _expression = evaluator.appendDecimalPoint(
@@ -305,7 +305,7 @@ class _QuickEntryCalculatorSheetState
   }
 
   void _onOperatorPressed(String op) {
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     final evaluator = ref.read(arithmeticInputEvaluatorProvider);
     setState(() {
       _expression = evaluator.appendOperator(_expression, op);
@@ -315,7 +315,7 @@ class _QuickEntryCalculatorSheetState
   }
 
   void _onBackspacePressed() {
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     final evaluator = ref.read(arithmeticInputEvaluatorProvider);
     setState(() {
       _expression = evaluator.backspace(_expression);
@@ -324,7 +324,7 @@ class _QuickEntryCalculatorSheetState
   }
 
   void _onClearPressed() {
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     final evaluator = ref.read(arithmeticInputEvaluatorProvider);
     setState(() {
       _expression = evaluator.clear();
@@ -337,7 +337,7 @@ class _QuickEntryCalculatorSheetState
     final eval = evaluator.evaluate(_expression, currencyCode: _currencyCode);
     if (eval.hasPendingOperator) {
       if (eval.isValidPositive) {
-        LeakGuardHaptics.confirm();
+        CoinPouchHaptics.confirm();
         setState(() {
           _expression = evaluator.collapseEquals(
             _expression,
@@ -455,7 +455,7 @@ class _QuickEntryCalculatorSheetState
     );
 
     if (picked != null && mounted) {
-      unawaited(LeakGuardHaptics.selection());
+      unawaited(CoinPouchHaptics.selection());
       setState(() => _account = picked);
       ref.read(lastUsedPaymentAccountProvider.notifier).setAccount(picked);
     }
@@ -474,7 +474,7 @@ class _QuickEntryCalculatorSheetState
       lastDate: DateTime(today.year + 2, 12, 31),
     );
     if (picked != null && mounted) {
-      unawaited(LeakGuardHaptics.selection());
+      unawaited(CoinPouchHaptics.selection());
       setState(() {
         _occurredAtUtc = DateTime.utc(picked.year, picked.month, picked.day);
       });
@@ -585,7 +585,7 @@ class _QuickEntryCalculatorSheetState
         return;
       }
 
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
 
       if (keepOpen && !_isEditing) {
         final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
@@ -727,7 +727,7 @@ class _QuickEntryCalculatorSheetState
               onTap: _submitting || (widget.editing?.isLinkedToClaim ?? false)
                   ? null
                   : () {
-                      LeakGuardHaptics.selection();
+                      CoinPouchHaptics.selection();
                       setState(() {
                         _isReimbursable = !_isReimbursable;
                         if (!_isReimbursable) {
@@ -747,7 +747,7 @@ class _QuickEntryCalculatorSheetState
                 onTap: _submitting
                     ? null
                     : () {
-                        LeakGuardHaptics.selection();
+                        CoinPouchHaptics.selection();
                         setState(() => _makeSubscription = !_makeSubscription);
                       },
               ),
@@ -779,7 +779,7 @@ class _QuickEntryCalculatorSheetState
                 ),
               ),
             if (compactHeader) ...<Widget>[
-              const SizedBox(width: LeakGuardSpacing.xs),
+              const SizedBox(width: CoinPouchSpacing.xs),
               Expanded(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -794,7 +794,7 @@ class _QuickEntryCalculatorSheetState
                 ),
               ),
             ] else
-              const SizedBox(width: LeakGuardSpacing.xs),
+              const SizedBox(width: CoinPouchSpacing.xs),
             if (_isEditing)
               IconButton(
                 key: const ValueKey('quick_entry_delete'),
@@ -840,20 +840,20 @@ class _QuickEntryCalculatorSheetState
 
         if (_type == LedgerTransactionType.expense)
           AnimatedSize(
-            duration: LeakGuardMotion.resolveDuration(
+            duration: CoinPouchMotion.resolveDuration(
               context,
-              LeakGuardMotion.stateChange,
+              CoinPouchMotion.stateChange,
             ),
-            curve: LeakGuardMotion.emphasizedDecel,
+            curve: CoinPouchMotion.emphasizedDecel,
             alignment: Alignment.topCenter,
             child: _isReimbursable && !(widget.editing?.isLinkedToClaim ?? false)
                 ? Padding(
-                    padding: const EdgeInsets.only(top: LeakGuardSpacing.xs),
+                    padding: const EdgeInsets.only(top: CoinPouchSpacing.xs),
                     child: _InlineClaimProjectSelector(
                       projects: availableProjects,
                       selectedProjectId: _selectedClaimProjectId,
                       onSelected: (projectId) {
-                        LeakGuardHaptics.selection();
+                        CoinPouchHaptics.selection();
                         setState(() {
                           _selectedClaimProjectId = projectId;
                         });
@@ -863,7 +863,7 @@ class _QuickEntryCalculatorSheetState
                 : const SizedBox.shrink(),
           ),
 
-        const SizedBox(height: LeakGuardSpacing.xs),
+        const SizedBox(height: CoinPouchSpacing.xs),
 
         // Amount row: selected category icon + currency selector + tabular readout
         AnimatedBuilder(
@@ -881,8 +881,8 @@ class _QuickEntryCalculatorSheetState
           child: Container(
             key: const ValueKey('quick_entry_display'),
             padding: const EdgeInsets.symmetric(
-              horizontal: LeakGuardSpacing.sm,
-              vertical: LeakGuardSpacing.xs,
+              horizontal: CoinPouchSpacing.sm,
+              vertical: CoinPouchSpacing.xs,
             ),
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerLow,
@@ -909,12 +909,12 @@ class _QuickEntryCalculatorSheetState
                         alpha: 0.65,
                       ),
                       borderRadius: const BorderRadius.all(
-                        Radius.circular(LeakGuardRadius.sm),
+                        Radius.circular(CoinPouchRadius.sm),
                       ),
                       child: InkWell(
                         key: const ValueKey('quick_entry_currency_button'),
                         borderRadius: const BorderRadius.all(
-                          Radius.circular(LeakGuardRadius.sm),
+                          Radius.circular(CoinPouchRadius.sm),
                         ),
                         onTap: _submitting ? null : _pickCurrency,
                         child: Padding(
@@ -955,7 +955,7 @@ class _QuickEntryCalculatorSheetState
                     ],
                   ],
                 ),
-                const SizedBox(width: LeakGuardSpacing.sm),
+                const SizedBox(width: CoinPouchSpacing.sm),
                 Expanded(
                   child: _ExpressionReadout(
                     expression: _expression,
@@ -970,15 +970,15 @@ class _QuickEntryCalculatorSheetState
         ),
 
         AnimatedSize(
-          duration: LeakGuardMotion.resolveDuration(
+          duration: CoinPouchMotion.resolveDuration(
             context,
-            LeakGuardMotion.stateChange,
+            CoinPouchMotion.stateChange,
           ),
-          curve: LeakGuardMotion.emphasizedDecel,
+          curve: CoinPouchMotion.emphasizedDecel,
           alignment: Alignment.topCenter,
           child: inlineError != null
               ? Padding(
-                  padding: const EdgeInsets.only(top: LeakGuardSpacing.xxs),
+                  padding: const EdgeInsets.only(top: CoinPouchSpacing.xxs),
                   child: Text(
                     inlineError,
                     key: const ValueKey('quick_entry_error_text'),
@@ -992,15 +992,15 @@ class _QuickEntryCalculatorSheetState
         ),
 
         AnimatedSize(
-          duration: LeakGuardMotion.resolveDuration(
+          duration: CoinPouchMotion.resolveDuration(
             context,
-            LeakGuardMotion.stateChange,
+            CoinPouchMotion.stateChange,
           ),
-          curve: LeakGuardMotion.emphasizedDecel,
+          curve: CoinPouchMotion.emphasizedDecel,
           alignment: Alignment.topCenter,
           child: _savedFlashText != null
               ? Padding(
-                  padding: const EdgeInsets.only(top: LeakGuardSpacing.xxs),
+                  padding: const EdgeInsets.only(top: CoinPouchSpacing.xxs),
                   child: Container(
                     key: const ValueKey('quick_entry_saved_flash'),
                     padding: const EdgeInsets.symmetric(
@@ -1009,7 +1009,7 @@ class _QuickEntryCalculatorSheetState
                     ),
                     decoration: BoxDecoration(
                       color: semantic.successContainer,
-                      borderRadius: LeakGuardRadius.badgeBorderRadius,
+                      borderRadius: CoinPouchRadius.badgeBorderRadius,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1049,7 +1049,7 @@ class _QuickEntryCalculatorSheetState
       disabled: _submitting,
       onCategoryTap: _onCategoryTapped,
       onSubCategoryTap: (sub) {
-        LeakGuardHaptics.selection();
+        CoinPouchHaptics.selection();
         setState(() {
           _subCategory = _subCategory == sub ? '' : sub;
         });
@@ -1065,7 +1065,7 @@ class _QuickEntryCalculatorSheetState
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const SizedBox(height: LeakGuardSpacing.xs),
+        const SizedBox(height: CoinPouchSpacing.xs),
         TextField(
           key: const ValueKey('quick_entry_note_field'),
           controller: _noteController,
@@ -1083,15 +1083,15 @@ class _QuickEntryCalculatorSheetState
               vertical: 10,
             ),
             border: OutlineInputBorder(
-              borderRadius: LeakGuardRadius.pillBorderRadius,
+              borderRadius: CoinPouchRadius.pillBorderRadius,
               borderSide: BorderSide(color: colorScheme.outlineVariant),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: LeakGuardRadius.pillBorderRadius,
+              borderRadius: CoinPouchRadius.pillBorderRadius,
               borderSide: BorderSide(color: colorScheme.outlineVariant),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: LeakGuardRadius.pillBorderRadius,
+              borderRadius: CoinPouchRadius.pillBorderRadius,
               borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
             ),
             prefixIcon: const Icon(Icons.edit_note_rounded, size: 20),
@@ -1104,7 +1104,7 @@ class _QuickEntryCalculatorSheetState
           ),
         ),
         if (!_noteHasFocus) ...<Widget>[
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           RepaintBoundary(
             child: _ArithmeticNumpad(
               allowDecimal: currencyInfo.minorUnits > 0,
@@ -1132,7 +1132,7 @@ class _QuickEntryCalculatorSheetState
     return GlassSurface(
       key: const ValueKey('quick_entry_glass_sheet'),
       variant: GlassSurfaceVariant.sheet,
-      borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+      borderRadius: CoinPouchRadius.sheetTopBorderRadius,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -1141,10 +1141,10 @@ class _QuickEntryCalculatorSheetState
             constraints: BoxConstraints(maxHeight: screenHeight * 0.92),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.xs,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.sm,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.xs,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.sm,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1157,7 +1157,7 @@ class _QuickEntryCalculatorSheetState
                       margin: const EdgeInsets.only(bottom: 4),
                       decoration: BoxDecoration(
                         color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                        borderRadius: LeakGuardRadius.pillBorderRadius,
+                        borderRadius: CoinPouchRadius.pillBorderRadius,
                       ),
                     ),
                   ),
@@ -1169,7 +1169,7 @@ class _QuickEntryCalculatorSheetState
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             headerBlock,
-                            const SizedBox(height: LeakGuardSpacing.xs),
+                            const SizedBox(height: CoinPouchSpacing.xs),
                             categoryGridSection,
                             noteAndKeypadBlock,
                           ],
@@ -1178,7 +1178,7 @@ class _QuickEntryCalculatorSheetState
                     )
                   else ...<Widget>[
                     headerBlock,
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     Flexible(
                       child: SingleChildScrollView(
                         child: categoryGridSection,
@@ -1422,11 +1422,11 @@ class _CategoryGridWithSubTray extends StatelessWidget {
               expandedIndex >= row * columns &&
               expandedIndex < (row + 1) * columns)
             AnimatedSize(
-              duration: LeakGuardMotion.resolveDuration(
+              duration: CoinPouchMotion.resolveDuration(
                 context,
-                LeakGuardMotion.stateChange,
+                CoinPouchMotion.stateChange,
               ),
-              curve: LeakGuardMotion.emphasizedDecel,
+              curve: CoinPouchMotion.emphasizedDecel,
               alignment: Alignment.topCenter,
               child: Padding(
                 padding: const EdgeInsets.only(top: 6, bottom: 4),
@@ -1494,7 +1494,7 @@ class _CategoryGridWithSubTray extends StatelessWidget {
         child: InkWell(
           key: ValueKey('ledger_cat_${cat.dbValue}'),
           borderRadius: const BorderRadius.all(
-            Radius.circular(LeakGuardRadius.md),
+            Radius.circular(CoinPouchRadius.md),
           ),
           onTap: disabled ? null : () => onCategoryTap(cat),
           child: Padding(
@@ -1827,7 +1827,7 @@ class _InlineClaimProjectSelector extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerLow,
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
         ),
         child: Text(
           l10n.claimEmptyTitle,
@@ -1851,7 +1851,7 @@ class _InlineClaimProjectSelector extends StatelessWidget {
                   onSelected(checked ? projects[i].id : null),
             ),
             if (i < projects.length - 1)
-              const SizedBox(width: LeakGuardSpacing.xs),
+              const SizedBox(width: CoinPouchSpacing.xs),
           ],
         ],
       ),
@@ -2167,7 +2167,7 @@ class _NumpadKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final borderColor = theme.colorScheme.outlineVariant;
-    const radius = BorderRadius.all(Radius.circular(LeakGuardRadius.numpadKey));
+    const radius = BorderRadius.all(Radius.circular(CoinPouchRadius.numpadKey));
 
     return Expanded(
       child: Semantics(

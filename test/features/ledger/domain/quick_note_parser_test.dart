@@ -1,7 +1,7 @@
+import 'package:coinpouch/core/domain/enums.dart';
+import 'package:coinpouch/features/ledger/domain/category_catalog.dart';
+import 'package:coinpouch/features/ledger/domain/quick_note_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/domain/enums.dart';
-import 'package:leakguard/features/ledger/domain/category_catalog.dart';
-import 'package:leakguard/features/ledger/domain/quick_note_parser.dart';
 
 void main() {
   const parser = QuickNoteParser();

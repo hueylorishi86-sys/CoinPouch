@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n_extensions.dart';
 import '../platform/share_intent_channel.dart';
-import '../theme/leakguard_theme.dart';
+import '../theme/coinpouch_theme.dart';
 import 'app_router.dart';
 
 /// Clean Material 3 placeholder screens residing strictly inside `lib/app/router/`
@@ -42,12 +42,12 @@ class ShellPlaceholderScreen extends StatelessWidget {
               ),
             ),
             if (showOfflinePill) ...[
-              const SizedBox(width: LeakGuardSpacing.xs),
+              const SizedBox(width: CoinPouchSpacing.xs),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: semantic.successContainer,
-                  borderRadius: LeakGuardRadius.badgeBorderRadius,
+                  borderRadius: CoinPouchRadius.badgeBorderRadius,
                   border: Border.all(
                     color: semantic.successBorder.withValues(alpha: 0.35),
                   ),
@@ -62,7 +62,7 @@ class ShellPlaceholderScreen extends StatelessWidget {
                         color: semantic.onSuccessContainer,
                       ),
                     ),
-                    const SizedBox(width: LeakGuardSpacing.xxs),
+                    const SizedBox(width: CoinPouchSpacing.xxs),
                     Text(
                       l10n.badgeLocalOffline,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -80,13 +80,13 @@ class ShellPlaceholderScreen extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+              maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
             ),
             child: Padding(
-              padding: const EdgeInsets.all(LeakGuardSpacing.xl),
+              padding: const EdgeInsets.all(CoinPouchSpacing.xl),
               child: Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(LeakGuardSpacing.xl),
+                  padding: const EdgeInsets.all(CoinPouchSpacing.xl),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -96,22 +96,22 @@ class ShellPlaceholderScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: colorScheme.primaryContainer,
                           borderRadius: const BorderRadius.all(
-                            Radius.circular(LeakGuardRadius.lg),
+                            Radius.circular(CoinPouchRadius.lg),
                           ),
                         ),
                         child: Icon(
                           icon,
-                          size: LeakGuardIconSize.lg,
+                          size: CoinPouchIconSize.lg,
                           color: colorScheme.onPrimaryContainer,
                         ),
                       ),
-                      const SizedBox(height: LeakGuardSpacing.md),
+                      const SizedBox(height: CoinPouchSpacing.md),
                       Text(
                         l10n.commonModulePlaceholderTitle,
                         style: Theme.of(context).textTheme.headlineSmall,
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: LeakGuardSpacing.xs),
+                      const SizedBox(height: CoinPouchSpacing.xs),
                       Text(
                         subtitle ?? l10n.commonModulePlaceholderSubtitle,
                         style: Theme.of(context).textTheme.bodyMedium,
@@ -305,10 +305,10 @@ Future<void> showPlaceholderQuickAddSheet(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            LeakGuardSpacing.md,
+            CoinPouchSpacing.md,
             0,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.md,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -329,7 +329,7 @@ Future<void> showPlaceholderQuickAddSheet(
                   ),
                 ],
               ),
-              const SizedBox(height: LeakGuardSpacing.xs),
+              const SizedBox(height: CoinPouchSpacing.xs),
               ListTile(
                 leading: const Icon(Icons.document_scanner_rounded),
                 title: Text(l10n.quickCaptureCamera),

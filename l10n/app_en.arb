@@ -1305,7 +1305,7 @@
   "shieldGradeStarter": "C · Getting Started",
 
   "receiptCardTitle": "Monthly Guard Receipt",
-  "receiptCardStoreHeader": "LEAKGUARD · LOCAL ENCRYPTED RECEIPT",
+  "receiptCardStoreHeader": "COINPOUCH · LOCAL ENCRYPTED RECEIPT",
   "receiptCardPeriodLabel": "PERIOD {period}",
   "@receiptCardPeriodLabel": {
     "placeholders": {
@@ -1914,5 +1914,23 @@
   "settlementSettleActionShort": "Settle",
   "@settlementSettleActionShort": {
     "description": "Short button label to mark a settlement item as settled"
+  },
+  "appLockLockedOutSeconds": "Too many attempts. Try again in {seconds}s.",
+  "@appLockLockedOutSeconds": {
+    "description": "App lock persistent lockout message when remaining cooldown is under one minute",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "appLockLockedOutMinutes": "Too many attempts. Try again in {minutes} min.",
+  "@appLockLockedOutMinutes": {
+    "description": "App lock persistent lockout message when remaining cooldown is one minute or longer",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

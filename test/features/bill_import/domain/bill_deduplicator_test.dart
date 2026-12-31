@@ -1,8 +1,8 @@
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/bill_import/domain/bill_deduplicator.dart';
+import 'package:coinpouch/features/bill_import/domain/bill_import_models.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/bill_import/domain/bill_deduplicator.dart';
-import 'package:leakguard/features/bill_import/domain/bill_import_models.dart';
 
 void main() {
   const deduplicator = DefaultBillDeduplicator();

@@ -1,15 +1,15 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:coinpouch/app/l10n/l10n_extensions.dart';
+import 'package:coinpouch/app/router/app_router.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/data/claims_providers.dart';
+import 'package:coinpouch/features/claims/domain/claims_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:leakguard/app/l10n/l10n_extensions.dart';
-import 'package:leakguard/app/router/app_router.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/data/claims_providers.dart';
-import 'package:leakguard/features/claims/domain/claims_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'claims_ui_helpers.dart';
@@ -108,8 +108,8 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
           subtitle: l10n.claimReimbursedCelebrationSub,
         );
       } else {
-        unawaited(LeakGuardHaptics.selection());
-        showLeakGuardSnackBar(
+        unawaited(CoinPouchHaptics.selection());
+        showCoinPouchSnackBar(
           context,
           message: l10n.claimStatusUpdated,
           action: targetStatus.canTransitionTo(previousStatus)
@@ -126,7 +126,7 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
       }
     } catch (_) {
       if (mounted) {
-        showLeakGuardSnackBar(context, message: l10n.errorUnexpected);
+        showCoinPouchSnackBar(context, message: l10n.errorUnexpected);
       }
     } finally {
       if (mounted) {
@@ -219,7 +219,7 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(l10n.errorDatabaseLoad),
-              const SizedBox(height: LeakGuardSpacing.md),
+              const SizedBox(height: CoinPouchSpacing.md),
               FilledButton(
                 onPressed: () =>
                     ref.invalidate(projectDetailStreamProvider(widget.projectId)),
@@ -312,12 +312,12 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+              maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
             ),
             child: CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                  padding: const EdgeInsets.all(CoinPouchSpacing.md),
                   sliver: SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -331,7 +331,7 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
                                 _transitionStatus(detail, next),
                           ),
                         ),
-                        const SizedBox(height: LeakGuardSpacing.sm),
+                        const SizedBox(height: CoinPouchSpacing.sm),
                         StaggeredEntrance(
                           index: 1,
                           child: _FinancialHeaderCard(
@@ -341,13 +341,13 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
                           ),
                         ),
                         if (detail.missingReceiptCount > 0) ...[
-                          const SizedBox(height: LeakGuardSpacing.sm),
+                          const SizedBox(height: CoinPouchSpacing.sm),
                           Container(
                             key: const ValueKey('claim_missing_receipt_banner'),
-                            padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+                            padding: const EdgeInsets.all(CoinPouchSpacing.sm),
                             decoration: BoxDecoration(
                               color: semantic.warningContainer,
-                              borderRadius: LeakGuardRadius.cardBorderRadius,
+                              borderRadius: CoinPouchRadius.cardBorderRadius,
                               border: Border.all(color: semantic.warningBorder),
                             ),
                             child: Row(
@@ -355,10 +355,10 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
                               children: [
                                 Icon(
                                   Icons.warning_amber_rounded,
-                                  size: LeakGuardIconSize.sm,
+                                  size: CoinPouchIconSize.sm,
                                   color: semantic.onWarningContainer,
                                 ),
-                                const SizedBox(width: LeakGuardSpacing.xs),
+                                const SizedBox(width: CoinPouchSpacing.xs),
                                 Expanded(
                                   child: Text(
                                     l10n.exportMissingWarning(
@@ -373,7 +373,7 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
                             ),
                           ),
                         ],
-                        const SizedBox(height: LeakGuardSpacing.lg),
+                        const SizedBox(height: CoinPouchSpacing.lg),
                         Row(
                           children: [
                             Expanded(
@@ -397,7 +397,7 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
                 if (detail.expenses.isEmpty)
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: LeakGuardSpacing.md,
+                      horizontal: CoinPouchSpacing.md,
                     ),
                     sliver: SliverToBoxAdapter(
                       child: _EmptyExpensesCard(
@@ -415,15 +415,15 @@ class _ClaimDetailScreenState extends ConsumerState<ClaimDetailScreen> {
                 else
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(
-                      LeakGuardSpacing.md,
+                      CoinPouchSpacing.md,
                       0,
-                      LeakGuardSpacing.md,
-                      LeakGuardSpacing.xl,
+                      CoinPouchSpacing.md,
+                      CoinPouchSpacing.xl,
                     ),
                     sliver: SliverList.separated(
                       itemCount: detail.expenses.length,
                       separatorBuilder: (context, index) =>
-                          const SizedBox(height: LeakGuardSpacing.xs),
+                          const SizedBox(height: CoinPouchSpacing.xs),
                       itemBuilder: (context, index) {
                         final entry = detail.expenses[index];
                         return _ExpenseLedgerTile(
@@ -490,7 +490,7 @@ class _StatusStepperCard extends StatelessWidget {
       );
 
     return ElevatedSurfaceCard(
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -514,24 +514,24 @@ class _StatusStepperCard extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           Wrap(
-            spacing: LeakGuardSpacing.xs,
-            runSpacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.xs,
+            runSpacing: CoinPouchSpacing.xs,
             children: [
               for (final target in allowedTargets)
                 if (_orderedStages.indexOf(target) > currentIndex)
                   FilledButton.tonalIcon(
                     key: ValueKey('transition_to_${target.dbValue}'),
                     onPressed: transitioning ? null : () => onTransition(target),
-                    icon: Icon(projectStatusIcon(target), size: LeakGuardIconSize.sm),
+                    icon: Icon(projectStatusIcon(target), size: CoinPouchIconSize.sm),
                     label: Text(_transitionActionLabel(context, target)),
                   )
                 else
                   OutlinedButton.icon(
                     key: ValueKey('transition_to_${target.dbValue}'),
                     onPressed: transitioning ? null : () => onTransition(target),
-                    icon: Icon(projectStatusIcon(target), size: LeakGuardIconSize.sm),
+                    icon: Icon(projectStatusIcon(target), size: CoinPouchIconSize.sm),
                     label: Text(_transitionActionLabel(context, target)),
                   ),
             ],
@@ -599,7 +599,7 @@ class _StepNode extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         dot,
-        const SizedBox(height: LeakGuardSpacing.xxs),
+        const SizedBox(height: CoinPouchSpacing.xxs),
         Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -665,7 +665,7 @@ class _FinancialHeaderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            padding: const EdgeInsets.all(LeakGuardSpacing.md),
+            padding: const EdgeInsets.all(CoinPouchSpacing.md),
             decoration: BoxDecoration(
               color: tintBackground,
               border: Border(
@@ -682,19 +682,19 @@ class _FinancialHeaderCard extends StatelessWidget {
                       categoryKey: 'reimbursement_in',
                       size: CategorySquircleSize.standard,
                     ),
-                    const SizedBox(width: LeakGuardSpacing.sm),
+                    const SizedBox(width: CoinPouchSpacing.sm),
                     Expanded(
                       child: AnimatedMoneyText(
                         total,
                         showCode: true,
                         scaleDown: true,
-                        style: LeakGuardTypography.heroMoney(context),
+                        style: CoinPouchTypography.heroMoney(context),
                       ),
                     ),
                   ],
                 ),
                 if (totalsByOriginal.length > 1) ...[
-                  const SizedBox(height: LeakGuardSpacing.xxs),
+                  const SizedBox(height: CoinPouchSpacing.xxs),
                   Text(
                     l10n.commonIncludesCurrencies(
                       formatCurrencyBreakdown(totalsByOriginal),
@@ -702,7 +702,7 @@ class _FinancialHeaderCard extends StatelessWidget {
                     style: theme.textTheme.bodySmall?.tabular,
                   ),
                 ],
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -723,18 +723,18 @@ class _FinancialHeaderCard extends StatelessWidget {
                   ],
                 ),
                 if (budget != null && budgetPercent != null) ...[
-                  const SizedBox(height: LeakGuardSpacing.md),
+                  const SizedBox(height: CoinPouchSpacing.md),
                   ClipRRect(
                     borderRadius: const BorderRadius.all(
-                      Radius.circular(LeakGuardRadius.sm),
+                      Radius.circular(CoinPouchRadius.sm),
                     ),
                     child: TweenAnimationBuilder<double>(
                       tween: Tween<double>(begin: 0.0, end: budgetRatio),
-                      duration: LeakGuardMotion.resolveDuration(
+                      duration: CoinPouchMotion.resolveDuration(
                         context,
                         const Duration(milliseconds: 300),
                       ),
-                      curve: LeakGuardMotion.emphasizedDecel,
+                      curve: CoinPouchMotion.emphasizedDecel,
                       builder: (context, animatedValue, _) =>
                           LinearProgressIndicator(
                         value: animatedValue.clamp(0.0, 1.0),
@@ -744,7 +744,7 @@ class _FinancialHeaderCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xxs),
+                  const SizedBox(height: CoinPouchSpacing.xxs),
                   Text(
                     l10n.claimBudgetUsage(total.format(), budget.format(), budgetPercent),
                     style: theme.textTheme.bodySmall?.tabular,
@@ -754,7 +754,7 @@ class _FinancialHeaderCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(LeakGuardSpacing.md),
+            padding: const EdgeInsets.all(CoinPouchSpacing.md),
             child: SizedBox(
               height: 52,
               child: FilledButton.icon(
@@ -810,7 +810,7 @@ class _EmptyExpensesCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return ElevatedSurfaceCard(
-      padding: const EdgeInsets.all(LeakGuardSpacing.xl),
+      padding: const EdgeInsets.all(CoinPouchSpacing.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -820,25 +820,25 @@ class _EmptyExpensesCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
               borderRadius: const BorderRadius.all(
-                Radius.circular(LeakGuardRadius.lg),
+                Radius.circular(CoinPouchRadius.lg),
               ),
             ),
             child: Icon(
               Icons.document_scanner_rounded,
-              size: LeakGuardIconSize.lg,
+              size: CoinPouchIconSize.lg,
               color: colorScheme.onPrimaryContainer,
             ),
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           Text(
             l10n.claimNoReceiptsTitle,
             style: Theme.of(context).textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           Wrap(
-            spacing: LeakGuardSpacing.xs,
-            runSpacing: LeakGuardSpacing.xs,
+            spacing: CoinPouchSpacing.xs,
+            runSpacing: CoinPouchSpacing.xs,
             alignment: WrapAlignment.center,
             children: [
               FilledButton.icon(
@@ -893,10 +893,10 @@ class _ExpenseLedgerTile extends ConsumerWidget {
       confirmDismiss: (_) => onDelete(),
       background: Container(
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: LeakGuardSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: CoinPouchSpacing.lg),
         decoration: BoxDecoration(
           color: colorScheme.errorContainer,
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
         ),
         child: Icon(
           Icons.delete_outline_rounded,
@@ -905,7 +905,7 @@ class _ExpenseLedgerTile extends ConsumerWidget {
       ),
       child: ElevatedSurfaceCard(
         onTap: onTap,
-        padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+        padding: const EdgeInsets.all(CoinPouchSpacing.sm),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -913,7 +913,7 @@ class _ExpenseLedgerTile extends ConsumerWidget {
               attachment: firstAttachment,
               categoryToken: categoryToken,
             ),
-            const SizedBox(width: LeakGuardSpacing.sm),
+            const SizedBox(width: CoinPouchSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -925,7 +925,7 @@ class _ExpenseLedgerTile extends ConsumerWidget {
                           token: categoryToken,
                           size: CategorySquircleSize.compact,
                         ),
-                        const SizedBox(width: LeakGuardSpacing.xs),
+                        const SizedBox(width: CoinPouchSpacing.xs),
                       ],
                       Expanded(
                         child: Text(
@@ -939,7 +939,7 @@ class _ExpenseLedgerTile extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xxs),
+                  const SizedBox(height: CoinPouchSpacing.xxs),
                   Text(
                     '${formatMonthDay(expense.incurredAtUtc)} · '
                     '${expenseCategoryLabel(l10n, expense.category)}'
@@ -948,7 +948,7 @@ class _ExpenseLedgerTile extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: LeakGuardSpacing.xs),
+                  const SizedBox(height: CoinPouchSpacing.xs),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
@@ -977,13 +977,13 @@ class _ExpenseLedgerTile extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(width: LeakGuardSpacing.xs),
+            const SizedBox(width: CoinPouchSpacing.xs),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   expense.amount.format(showCode: isForeign),
-                  style: LeakGuardTypography.ledgerMoney(context),
+                  style: CoinPouchTypography.ledgerMoney(context),
                   textAlign: TextAlign.end,
                 ),
                 if (isForeign)
@@ -1061,7 +1061,7 @@ class _AttachmentLeadingTile extends ConsumerWidget {
         height: 48,
         decoration: BoxDecoration(
           color: colorScheme.primaryContainer,
-          borderRadius: const BorderRadius.all(Radius.circular(LeakGuardRadius.sm)),
+          borderRadius: const BorderRadius.all(Radius.circular(CoinPouchRadius.sm)),
         ),
         child: Icon(
           Icons.picture_as_pdf_rounded,
@@ -1075,15 +1075,15 @@ class _AttachmentLeadingTile extends ConsumerWidget {
       return _fallbackPhotoTile(colorScheme);
     }
 
-    return FutureBuilder<String>(
-      future: vault.resolveAbsolutePath(att.localRelPath),
+    return FutureBuilder<Uint8List>(
+      future: vault.readDecryptedBytes(att.localRelPath),
       builder: (context, snapshot) {
-        final path = snapshot.data;
-        if (path == null || path.isEmpty || !File(path).existsSync()) {
+        final bytes = snapshot.data;
+        if (snapshot.hasError || bytes == null || bytes.isEmpty) {
           return _fallbackPhotoTile(colorScheme);
         }
         return ClipRRect(
-          borderRadius: const BorderRadius.all(Radius.circular(LeakGuardRadius.sm)),
+          borderRadius: const BorderRadius.all(Radius.circular(CoinPouchRadius.sm)),
           child: Container(
             width: 48,
             height: 48,
@@ -1091,7 +1091,7 @@ class _AttachmentLeadingTile extends ConsumerWidget {
               border: Border.all(color: colorScheme.outlineVariant),
             ),
             child: Image(
-              image: ResizeImage(FileImage(File(path)), width: 144),
+              image: ResizeImage(MemoryImage(bytes), width: 144),
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) => Container(
                 color: colorScheme.errorContainer,
@@ -1113,7 +1113,7 @@ class _AttachmentLeadingTile extends ConsumerWidget {
       height: 48,
       decoration: BoxDecoration(
         color: colorScheme.secondaryContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(LeakGuardRadius.sm)),
+        borderRadius: const BorderRadius.all(Radius.circular(CoinPouchRadius.sm)),
       ),
       child: Icon(
         Icons.image_outlined,

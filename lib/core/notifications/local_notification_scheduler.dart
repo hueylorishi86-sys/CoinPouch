@@ -253,12 +253,12 @@ class LocalNotificationScheduler implements NotificationSchedulerPort {
        _idGenerator = idGenerator ?? const Uuid().v4,
        _messageBuilder = messageBuilder ?? _defaultReminderMessage;
 
-  static const String subscriptionChannelId = 'leakguard_subscriptions';
+  static const String subscriptionChannelId = 'coinpouch_subscriptions';
   static const String subscriptionChannelName = 'Subscription Renewals';
   static const String subscriptionChannelDescription =
       'Upcoming subscription renewal and free-trial expiration alerts';
 
-  static const String claimChannelId = 'leakguard_claims';
+  static const String claimChannelId = 'coinpouch_claims';
   static const String claimChannelName = 'Reimbursement Deadlines';
   static const String claimChannelDescription =
       'Reimbursement submission deadlines and unpaid follow-up reminders';

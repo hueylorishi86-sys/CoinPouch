@@ -3,17 +3,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../ledger/data/v3_insights_providers.dart';
 import 'thermal_receipt_sheet.dart';
 
-/// Offline 护财战果盾 (LeakGuard Shield) screen displaying Total Value Rescued,
+/// Offline 护财战果盾 (CoinPouch Shield) screen displaying Total Value Rescued,
 /// 3-pillar breakdown (Claims Recovered, Cancelled Subs Saved, Budget Remaining),
 /// 6 collectible Guard Badges, and an instant Monthly Thermal Receipt preview
 /// & shareable drawer (`docs/UI_V3_SPEC.md` §5).
-class LeakGuardShieldScreen extends ConsumerWidget {
-  const LeakGuardShieldScreen({
+class CoinPouchShieldScreen extends ConsumerWidget {
+  const CoinPouchShieldScreen({
     super.key,
     this.initialYear,
     this.initialMonth,
@@ -28,7 +28,7 @@ class LeakGuardShieldScreen extends ConsumerWidget {
     final hasExplicitPeriod = initialYear != null && initialMonth != null;
     final summaryAsync = hasExplicitPeriod
         ? ref.watch(
-            leakGuardShieldSummaryProvider((
+            coinPouchShieldSummaryProvider((
               year: initialYear!,
               month: initialMonth!,
             )),
@@ -43,7 +43,7 @@ class LeakGuardShieldScreen extends ConsumerWidget {
             IconButton(
               tooltip: l10n.shieldMonthlyReceiptCta,
               onPressed: () {
-                LeakGuardHaptics.lightTap();
+                CoinPouchHaptics.lightTap();
                 showThermalReceiptSheet(
                   context,
                   snapshot: summary.monthlyReceipt,
@@ -62,7 +62,7 @@ class LeakGuardShieldScreen extends ConsumerWidget {
         ),
         error: (error, _) => Center(
           child: Padding(
-            padding: const EdgeInsets.all(LeakGuardSpacing.lg),
+            padding: const EdgeInsets.all(CoinPouchSpacing.lg),
             child: EmptyStateCard(
               icon: Icons.shield_outlined,
               title: l10n.shieldTitle,
@@ -72,7 +72,7 @@ class LeakGuardShieldScreen extends ConsumerWidget {
               onPrimaryAction: () {
                 if (hasExplicitPeriod) {
                   ref.invalidate(
-                    leakGuardShieldSummaryProvider((
+                    coinPouchShieldSummaryProvider((
                       year: initialYear!,
                       month: initialMonth!,
                     )),
@@ -93,7 +93,7 @@ class LeakGuardShieldScreen extends ConsumerWidget {
 class _ShieldContentBody extends StatelessWidget {
   const _ShieldContentBody({required this.summary});
 
-  final LeakGuardShieldSummary summary;
+  final CoinPouchShieldSummary summary;
 
   @override
   Widget build(BuildContext context) {
@@ -103,15 +103,15 @@ class _ShieldContentBody extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
-        LeakGuardSpacing.md,
-        LeakGuardSpacing.sm,
-        LeakGuardSpacing.md,
-        LeakGuardSpacing.xxl,
+        CoinPouchSpacing.md,
+        CoinPouchSpacing.sm,
+        CoinPouchSpacing.md,
+        CoinPouchSpacing.xxl,
       ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+            maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,9 +119,9 @@ class _ShieldContentBody extends StatelessWidget {
               _ShieldHeroCard(summary: summary),
               if (summary.totalValueRescued.isZero &&
                   summary.unlockedBadgeCount == 0) ...<Widget>[
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 ElevatedSurfaceCard(
-                  padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+                  padding: const EdgeInsets.all(CoinPouchSpacing.sm),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
@@ -130,7 +130,7 @@ class _ShieldContentBody extends StatelessWidget {
                         size: 20,
                         color: colorScheme.primary,
                       ),
-                      const SizedBox(width: LeakGuardSpacing.xs),
+                      const SizedBox(width: CoinPouchSpacing.xs),
                       Expanded(
                         child: Text(
                           l10n.shieldEmptyHint,
@@ -143,21 +143,21 @@ class _ShieldContentBody extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: LeakGuardSpacing.lg),
+              const SizedBox(height: CoinPouchSpacing.lg),
               SectionHeader(
                 title: l10n.shieldBadgesSectionTitle(
                   summary.unlockedBadgeCount,
                   summary.badges.length,
                 ),
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               _GuardBadgesGrid(badges: summary.badges),
-              const SizedBox(height: LeakGuardSpacing.lg),
+              const SizedBox(height: CoinPouchSpacing.lg),
               SectionHeader(
                 title: l10n.receiptCardTitle,
                 trailing: TextButton.icon(
                   onPressed: () {
-                    LeakGuardHaptics.lightTap();
+                    CoinPouchHaptics.lightTap();
                     showThermalReceiptSheet(
                       context,
                       snapshot: summary.monthlyReceipt,
@@ -167,20 +167,20 @@ class _ShieldContentBody extends StatelessWidget {
                   label: Text(l10n.dashboardShieldBannerAction),
                 ),
               ),
-              const SizedBox(height: LeakGuardSpacing.xs),
+              const SizedBox(height: CoinPouchSpacing.xs),
               TactilePressScale(
                 pressedScale: 0.985,
                 child: Material(
                   type: MaterialType.transparency,
                   child: InkWell(
                     onTap: () {
-                      LeakGuardHaptics.lightTap();
+                      CoinPouchHaptics.lightTap();
                       showThermalReceiptSheet(
                         context,
                         snapshot: summary.monthlyReceipt,
                       );
                     },
-                    borderRadius: LeakGuardRadius.elevatedCardBorderRadius,
+                    borderRadius: CoinPouchRadius.elevatedCardBorderRadius,
                     child: ThermalReceiptCard(
                       snapshot: summary.monthlyReceipt,
                       maskAmounts: false,
@@ -200,7 +200,7 @@ class _ShieldContentBody extends StatelessWidget {
 class _ShieldHeroCard extends StatelessWidget {
   const _ShieldHeroCard({required this.summary});
 
-  final LeakGuardShieldSummary summary;
+  final CoinPouchShieldSummary summary;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +251,7 @@ class _ShieldHeroCard extends StatelessWidget {
                   color: heroTokens.onHeroPrimary,
                 ),
               ),
-              const SizedBox(width: LeakGuardSpacing.xs),
+              const SizedBox(width: CoinPouchSpacing.xs),
               Expanded(
                 child: Text(
                   l10n.shieldSubtitle,
@@ -260,11 +260,11 @@ class _ShieldHeroCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: LeakGuardSpacing.xs),
+              const SizedBox(width: CoinPouchSpacing.xs),
               Flexible(
                 child: GlassSurface(
                   variant: GlassSurfaceVariant.heroPill,
-                  borderRadius: LeakGuardRadius.pillBorderRadius,
+                  borderRadius: CoinPouchRadius.pillBorderRadius,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 5,
@@ -297,13 +297,13 @@ class _ShieldHeroCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           AnimatedMoneyText(
             summary.totalValueRescued,
             key: const Key('shield_total_rescued_amount'),
             scaleDown: true,
             animateOnMount: false,
-            style: LeakGuardTypography.heroMoney(
+            style: CoinPouchTypography.heroMoney(
               context,
               color: heroTokens.onHeroPrimary,
             ),
@@ -315,7 +315,7 @@ class _ShieldHeroCard extends StatelessWidget {
               color: heroTokens.onHeroSecondary,
             ),
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           LayoutBuilder(
             builder: (context, constraints) {
               final scaledFont = MediaQuery.textScalerOf(context).scale(14);
@@ -327,7 +327,7 @@ class _ShieldHeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     for (var i = 0; i < metricPills.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(height: LeakGuardSpacing.xs),
+                      if (i > 0) const SizedBox(height: CoinPouchSpacing.xs),
                       metricPills[i],
                     ],
                   ],
@@ -338,19 +338,19 @@ class _ShieldHeroCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   for (var i = 0; i < metricPills.length; i++) ...<Widget>[
-                    if (i > 0) const SizedBox(width: LeakGuardSpacing.xs),
+                    if (i > 0) const SizedBox(width: CoinPouchSpacing.xs),
                     Expanded(child: metricPills[i]),
                   ],
                 ],
               );
             },
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           TactilePressScale(
             pressedScale: 0.98,
             child: GlassSurface(
               variant: GlassSurfaceVariant.heroPill,
-              borderRadius: LeakGuardRadius.cardBorderRadius,
+              borderRadius: CoinPouchRadius.cardBorderRadius,
               borderColor: heroTokens.onHeroPrimary.withValues(alpha: 0.42),
               fillColor: heroTokens.onHeroPrimary.withValues(alpha: 0.2),
               child: Material(
@@ -358,21 +358,21 @@ class _ShieldHeroCard extends StatelessWidget {
                 child: InkWell(
                   key: const Key('shield_open_receipt_button'),
                   onTap: () {
-                    LeakGuardHaptics.lightTap();
+                    CoinPouchHaptics.lightTap();
                     showThermalReceiptSheet(
                       context,
                       snapshot: summary.monthlyReceipt,
                     );
                   },
-                  borderRadius: LeakGuardRadius.cardBorderRadius,
+                  borderRadius: CoinPouchRadius.cardBorderRadius,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
-                      minHeight: LeakGuardSpacing.minTouchTarget,
+                      minHeight: CoinPouchSpacing.minTouchTarget,
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: LeakGuardSpacing.md,
-                        vertical: LeakGuardSpacing.sm,
+                        horizontal: CoinPouchSpacing.md,
+                        vertical: CoinPouchSpacing.sm,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -382,7 +382,7 @@ class _ShieldHeroCard extends StatelessWidget {
                             size: 18,
                             color: heroTokens.onHeroPrimary,
                           ),
-                          const SizedBox(width: LeakGuardSpacing.xs),
+                          const SizedBox(width: CoinPouchSpacing.xs),
                           Flexible(
                             child: Text(
                               l10n.shieldMonthlyReceiptCta,
@@ -430,7 +430,7 @@ class _GuardBadgesGrid extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               for (var i = 0; i < badges.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(height: LeakGuardSpacing.sm),
+                if (i > 0) const SizedBox(height: CoinPouchSpacing.sm),
                 StaggeredEntrance(
                   index: i,
                   child: _GuardBadgeCard(badge: badges[i]),
@@ -445,7 +445,7 @@ class _GuardBadgesGrid extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             for (var row = 0; row < rowCount; row++) ...<Widget>[
-              if (row > 0) const SizedBox(height: LeakGuardSpacing.sm),
+              if (row > 0) const SizedBox(height: CoinPouchSpacing.sm),
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -456,7 +456,7 @@ class _GuardBadgesGrid extends StatelessWidget {
                         child: _GuardBadgeCard(badge: badges[row * 2]),
                       ),
                     ),
-                    const SizedBox(width: LeakGuardSpacing.sm),
+                    const SizedBox(width: CoinPouchSpacing.sm),
                     Expanded(
                       child: (row * 2 + 1) < badges.length
                           ? StaggeredEntrance(
@@ -506,9 +506,9 @@ class _GuardBadgeCard extends StatelessWidget {
         : (badge.currentProgress / badge.targetProgress).clamp(0.0, 1.0);
 
     return ElevatedSurfaceCard(
-      onTap: () => LeakGuardHaptics.selection(),
+      onTap: () => CoinPouchHaptics.selection(),
       borderColor: cardBorder,
-      padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+      padding: const EdgeInsets.all(CoinPouchSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -532,7 +532,7 @@ class _GuardBadgeCard extends StatelessWidget {
                       color: iconColor,
                     ),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.topEnd,
@@ -552,7 +552,7 @@ class _GuardBadgeCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               Text(
                 meta.title,
                 style: theme.textTheme.titleSmall?.copyWith(
@@ -571,7 +571,7 @@ class _GuardBadgeCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -580,7 +580,7 @@ class _GuardBadgeCard extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: ClipRRect(
-                      borderRadius: LeakGuardRadius.pillBorderRadius,
+                      borderRadius: CoinPouchRadius.pillBorderRadius,
                       child: Container(
                         height: 6,
                         color: colorScheme.surfaceContainerHigh,
@@ -592,14 +592,14 @@ class _GuardBadgeCard extends StatelessWidget {
                               color: badge.unlocked
                                   ? meta.accent
                                   : colorScheme.primary.withValues(alpha: 0.55),
-                              borderRadius: LeakGuardRadius.pillBorderRadius,
+                              borderRadius: CoinPouchRadius.pillBorderRadius,
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Text(
                     l10n.shieldBadgeProgress(
                       badge.currentProgress,

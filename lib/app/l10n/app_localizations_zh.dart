@@ -2020,7 +2020,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptCardTitle => '本月护财小票';
 
   @override
-  String get receiptCardStoreHeader => 'LEAKGUARD · 本地加密护财凭证';
+  String get receiptCardStoreHeader => 'COINPOUCH · 本地加密护财凭证';
 
   @override
   String receiptCardPeriodLabel(String period) {
@@ -2695,4 +2695,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settlementSettleActionShort => '结清';
+
+  @override
+  String appLockLockedOutSeconds(int seconds) {
+    return '尝试次数过多，请在 $seconds 秒后重试';
+  }
+
+  @override
+  String appLockLockedOutMinutes(int minutes) {
+    return '尝试次数过多，请在 $minutes 分钟后重试';
+  }
 }

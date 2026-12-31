@@ -2,16 +2,16 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/claims/data/export_providers.dart';
+import 'package:coinpouch/features/claims/data/image_downscaler_impl.dart';
+import 'package:coinpouch/features/claims/data/pdf_packager_impl.dart';
+import 'package:coinpouch/features/claims/data/pdfrx_rasterizer_impl.dart';
+import 'package:coinpouch/features/claims/domain/pdf_packager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/claims/data/export_providers.dart';
-import 'package:leakguard/features/claims/data/image_downscaler_impl.dart';
-import 'package:leakguard/features/claims/data/pdf_packager_impl.dart';
-import 'package:leakguard/features/claims/data/pdfrx_rasterizer_impl.dart';
-import 'package:leakguard/features/claims/domain/pdf_packager.dart';
 import 'package:path/path.dart' as p;
 
 /// Generates a minimal valid JPEG in memory so `package:pdf`'s `MemoryImage`
@@ -279,7 +279,7 @@ void main() {
   });
 
   setUp(() {
-    tempDir = Directory.systemTemp.createTempSync('leakguard_pdf_test_');
+    tempDir = Directory.systemTemp.createTempSync('coinpouch_pdf_test_');
   });
 
   tearDown(() {

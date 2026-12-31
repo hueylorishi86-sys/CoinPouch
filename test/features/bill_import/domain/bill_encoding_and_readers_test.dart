@@ -2,14 +2,13 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:charset/charset.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/bill_import/domain/bill_encoding_decoder.dart';
+import 'package:coinpouch/features/bill_import/domain/bill_import_models.dart';
+import 'package:coinpouch/features/bill_import/domain/csv_table_reader.dart';
+import 'package:coinpouch/features/bill_import/domain/xlsx_table_reader.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/bill_import/domain/bill_encoding_decoder.dart';
-import 'package:leakguard/features/bill_import/domain/bill_import_models.dart';
-import 'package:leakguard/features/bill_import/domain/csv_table_reader.dart';
-import 'package:leakguard/features/bill_import/domain/xlsx_table_reader.dart';
 
 void main() {
   const decoder = BillEncodingDecoder();

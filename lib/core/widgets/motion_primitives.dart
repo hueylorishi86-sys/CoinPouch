@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
-import '../../app/theme/leakguard_glass_tokens.dart';
+import '../../app/theme/coinpouch_glass_tokens.dart';
 import '../money/money.dart';
 import 'glass_surface.dart';
 import 'money_text.dart';
 
-export '../../app/theme/app_tokens.dart' show LeakGuardHapticSlot, LeakGuardHaptics;
+export '../../app/theme/app_tokens.dart' show CoinPouchHapticSlot, CoinPouchHaptics;
 
 /// Smoothly rolls monetary figures strictly in integer minor units via
 /// [IntTween] (`TweenAnimationBuilder<int>`) with mandatory
@@ -33,8 +33,8 @@ class AnimatedMoneyText extends StatefulWidget {
     this.scaleDown = false,
     this.prefix = '',
     this.suffix = '',
-    this.duration = LeakGuardMotion.counterRoll,
-    this.curve = LeakGuardMotion.emphasizedDecel,
+    this.duration = CoinPouchMotion.counterRoll,
+    this.curve = CoinPouchMotion.emphasizedDecel,
     this.animateOnMount = false,
   });
 
@@ -89,7 +89,7 @@ class _AnimatedMoneyTextState extends State<AnimatedMoneyText> {
     final shouldSnap = _snapImmediately || _fromMinor == targetMinor;
     final effectiveDuration = shouldSnap
         ? Duration.zero
-        : LeakGuardMotion.resolveDuration(context, widget.duration);
+        : CoinPouchMotion.resolveDuration(context, widget.duration);
 
     if (effectiveDuration == Duration.zero) {
       _fromMinor = targetMinor;
@@ -145,7 +145,7 @@ class _AnimatedMoneyTextState extends State<AnimatedMoneyText> {
 }
 
 /// Interruptible tactile press-scale wrapper (`0.975` default) with elastic
-/// spring-back ([LeakGuardMotion.fluidSpring]) and a subtle fingertip liquid
+/// spring-back ([CoinPouchMotion.fluidSpring]) and a subtle fingertip liquid
 /// specular bloom using a passive [Listener] so child [InkWell] /
 /// [GestureDetector] tap semantics are never intercepted (`docs/UI_V3_SPEC.md`
 /// §3.3 & v3.2 motion upgrade).
@@ -161,7 +161,7 @@ class TactilePressScale extends StatefulWidget {
     this.enabled = true,
     this.enableHaptic = false,
     this.enableTouchGlow = true,
-    this.hapticSlot = LeakGuardHapticSlot.selection,
+    this.hapticSlot = CoinPouchHapticSlot.selection,
   });
 
   final Widget child;
@@ -170,7 +170,7 @@ class TactilePressScale extends StatefulWidget {
   final bool enabled;
   final bool enableHaptic;
   final bool enableTouchGlow;
-  final LeakGuardHapticSlot hapticSlot;
+  final CoinPouchHapticSlot hapticSlot;
 
   @override
   State<TactilePressScale> createState() => _TactilePressScaleState();
@@ -218,8 +218,8 @@ class _TactilePressScaleState extends State<TactilePressScale>
     if (_pressed == next) {
       return;
     }
-    if (next && widget.enableHaptic && widget.hapticSlot != LeakGuardHapticSlot.none) {
-      LeakGuardHaptics.trigger(widget.hapticSlot);
+    if (next && widget.enableHaptic && widget.hapticSlot != CoinPouchHapticSlot.none) {
+      CoinPouchHaptics.trigger(widget.hapticSlot);
     }
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     if (widget.enableTouchGlow && !disableAnimations) {
@@ -249,8 +249,8 @@ class _TactilePressScaleState extends State<TactilePressScale>
         ? Duration(milliseconds: math.min(95, widget.duration.inMilliseconds))
         : widget.duration;
     final scaleCurve = _pressed
-        ? LeakGuardMotion.softSpring
-        : LeakGuardMotion.fluidSpring;
+        ? CoinPouchMotion.softSpring
+        : CoinPouchMotion.fluidSpring;
 
     final innerChild = (widget.enableTouchGlow && !disableAnimations)
         ? CustomPaint(
@@ -272,7 +272,7 @@ class _TactilePressScaleState extends State<TactilePressScale>
       onPointerCancel: (_) => _setPressed(false),
       child: AnimatedScale(
         scale: resolvedScale,
-        duration: LeakGuardMotion.resolveDuration(context, scaleDuration),
+        duration: CoinPouchMotion.resolveDuration(context, scaleDuration),
         curve: scaleCurve,
         child: innerChild,
       ),
@@ -336,8 +336,8 @@ class StaggeredEntrance extends StatelessWidget {
     required this.index,
     this.maxStaggerIndex = 5,
     this.slideOffsetY = 12.0,
-    this.duration = LeakGuardMotion.enterStandard,
-    this.stepDelay = LeakGuardMotion.listStaggerStep,
+    this.duration = CoinPouchMotion.enterStandard,
+    this.stepDelay = CoinPouchMotion.listStaggerStep,
   });
 
   static const int _maxTotalBudgetMs = 320;
@@ -369,7 +369,7 @@ class StaggeredEntrance extends StatelessWidget {
       curve: Interval(
         startFraction,
         1.0,
-        curve: LeakGuardMotion.emphasizedDecel,
+        curve: CoinPouchMotion.emphasizedDecel,
       ),
       child: child,
       builder: (context, progress, staticChild) {
@@ -455,9 +455,9 @@ class AnimatedPillToggle<T> extends StatelessWidget {
     final selectedIndex = rawIndex >= 0 ? rawIndex : 0;
 
     final isGlass = style == AnimatedPillStyle.glassOnHero;
-    final animDuration = LeakGuardMotion.resolveDuration(
+    final animDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.stateChange,
+      CoinPouchMotion.stateChange,
     );
 
     final Color thumbColor;
@@ -544,7 +544,7 @@ class AnimatedPillToggle<T> extends StatelessWidget {
             children: <Widget>[
               AnimatedPositionedDirectional(
                 duration: animDuration,
-                curve: LeakGuardMotion.fluidSpring,
+                curve: CoinPouchMotion.fluidSpring,
                 start: selectedIndex * segmentWidth,
                 top: 0,
                 bottom: 0,
@@ -553,7 +553,7 @@ class AnimatedPillToggle<T> extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: thumbColor,
-                      borderRadius: LeakGuardRadius.pillBorderRadius,
+                      borderRadius: CoinPouchRadius.pillBorderRadius,
                       border: thumbBorderColor.a > 0
                           ? Border.all(color: thumbBorderColor)
                           : null,
@@ -578,7 +578,7 @@ class AnimatedPillToggle<T> extends StatelessWidget {
                         onTap: () {
                           if (options[i].value != selected) {
                             if (enableHaptic) {
-                              LeakGuardHaptics.selection();
+                              CoinPouchHaptics.selection();
                             }
                             onChanged(options[i].value);
                           }
@@ -596,7 +596,7 @@ class AnimatedPillToggle<T> extends StatelessWidget {
     if (isGlass) {
       return GlassSurface(
         variant: GlassSurfaceVariant.heroPill,
-        borderRadius: LeakGuardRadius.pillBorderRadius,
+        borderRadius: CoinPouchRadius.pillBorderRadius,
         padding: EdgeInsets.all(trackPadding),
         enableBlur: enableBlur,
         child: innerTrack,
@@ -620,7 +620,7 @@ class AnimatedPillToggle<T> extends StatelessWidget {
                   ? colorScheme.surfaceContainerLowest
                   : colorScheme.surfaceContainerLow)
             : null,
-        borderRadius: LeakGuardRadius.pillBorderRadius,
+        borderRadius: CoinPouchRadius.pillBorderRadius,
         border: Border.all(
           color: highContrast
               ? colorScheme.outline
@@ -671,7 +671,7 @@ class _PillSegmentButton<T> extends StatelessWidget {
         child: InkWell(
           key: option.key,
           onTap: onTap,
-          borderRadius: LeakGuardRadius.pillBorderRadius,
+          borderRadius: CoinPouchRadius.pillBorderRadius,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10),
             child: Center(
@@ -692,7 +692,7 @@ class _PillSegmentButton<T> extends StatelessWidget {
                   Flexible(
                     child: AnimatedDefaultTextStyle(
                       duration: animDuration,
-                      curve: LeakGuardMotion.enterCurve,
+                      curve: CoinPouchMotion.enterCurve,
                       style: baseTextStyle.copyWith(
                         color: fg,
                         fontWeight: selected ? FontWeight.w600 : FontWeight.w500,

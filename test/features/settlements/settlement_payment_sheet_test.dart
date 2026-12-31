@@ -1,17 +1,17 @@
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/providers/app_preferences_provider.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/presentation/claims_list_screen.dart';
+import 'package:coinpouch/features/settlements/presentation/quick_settlement_sheet.dart';
+import 'package:coinpouch/features/settlements/presentation/settlement_payment_sheet.dart';
+import 'package:coinpouch/features/settlements/settlements.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/providers/app_preferences_provider.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/presentation/claims_list_screen.dart';
-import 'package:leakguard/features/settlements/presentation/quick_settlement_sheet.dart';
-import 'package:leakguard/features/settlements/presentation/settlement_payment_sheet.dart';
-import 'package:leakguard/features/settlements/settlements.dart';
 import 'package:material_ui/material_ui.dart';
 
 final class _NoopNotificationScheduler implements NotificationSchedulerPort {
@@ -78,8 +78,8 @@ Widget _wrapApp({
       ...overrides,
     ],
     child: MaterialApp(
-      theme: LeakGuardTheme.light,
-      darkTheme: LeakGuardTheme.dark,
+      theme: CoinPouchTheme.light,
+      darkTheme: CoinPouchTheme.dark,
       themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,

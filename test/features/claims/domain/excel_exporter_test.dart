@@ -1,13 +1,13 @@
 import 'dart:io';
 
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/claims/data/excel_exporter_impl.dart';
+import 'package:coinpouch/features/claims/data/export_providers.dart';
+import 'package:coinpouch/features/claims/domain/excel_exporter.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/claims/data/excel_exporter_impl.dart';
-import 'package:leakguard/features/claims/data/export_providers.dart';
-import 'package:leakguard/features/claims/domain/excel_exporter.dart';
 import 'package:path/path.dart' as p;
 
 ReimbursementProject _buildProject({
@@ -89,7 +89,7 @@ void main() {
   const exporter = ExcelExporterImpl();
 
   setUp(() {
-    tempDir = Directory.systemTemp.createTempSync('leakguard_excel_test_');
+    tempDir = Directory.systemTemp.createTempSync('coinpouch_excel_test_');
   });
 
   tearDown(() {

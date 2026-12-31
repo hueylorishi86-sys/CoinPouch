@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_tokens.dart';
-import '../../app/theme/leakguard_category_colors.dart';
+import '../../app/theme/coinpouch_category_colors.dart';
 
 /// Standard sizing presets for [CategorySquircle] (`docs/UI_V2_UPGRADE_SPEC.md` §1.4).
 enum CategorySquircleSize {
@@ -72,11 +72,11 @@ class CategorySquircle extends StatelessWidget {
         : resolvedToken.background;
 
     final box = AnimatedContainer(
-      duration: LeakGuardMotion.resolveDuration(
+      duration: CoinPouchMotion.resolveDuration(
         context,
-        LeakGuardMotion.exitStandard,
+        CoinPouchMotion.exitStandard,
       ),
-      curve: LeakGuardMotion.enterCurve,
+      curve: CoinPouchMotion.enterCurve,
       width: size.dimension,
       height: size.dimension,
       decoration: BoxDecoration(

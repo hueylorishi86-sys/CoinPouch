@@ -36,7 +36,7 @@ class EmptyStateCard extends StatelessWidget {
     final textTheme = theme.textTheme;
 
     return ElevatedSurfaceCard(
-      padding: const EdgeInsets.all(LeakGuardSpacing.xl),
+      padding: const EdgeInsets.all(CoinPouchSpacing.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -48,45 +48,45 @@ class EmptyStateCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colorScheme.primaryContainer,
                 borderRadius: const BorderRadius.all(
-                  Radius.circular(LeakGuardRadius.lg),
+                  Radius.circular(CoinPouchRadius.lg),
                 ),
               ),
               child: ExcludeSemantics(
                 child: Icon(
                   icon,
-                  size: LeakGuardIconSize.lg,
+                  size: CoinPouchIconSize.lg,
                   color: colorScheme.onPrimaryContainer,
                 ),
               ),
             ),
           ),
-          const SizedBox(height: LeakGuardSpacing.md),
+          const SizedBox(height: CoinPouchSpacing.md),
           Text(
             title,
             style: textTheme.headlineSmall,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           Text(
             description,
             style: textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
           if (primaryActionLabel != null && onPrimaryAction != null) ...[
-            const SizedBox(height: LeakGuardSpacing.lg),
+            const SizedBox(height: CoinPouchSpacing.lg),
             FilledButton.icon(
               onPressed: onPrimaryAction,
-              icon: Icon(primaryActionIcon ?? Icons.add_rounded, size: LeakGuardIconSize.sm),
+              icon: Icon(primaryActionIcon ?? Icons.add_rounded, size: CoinPouchIconSize.sm),
               label: Text(primaryActionLabel!),
             ),
           ],
           if (secondaryActionLabel != null && onSecondaryAction != null) ...[
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             OutlinedButton.icon(
               onPressed: onSecondaryAction,
               icon: Icon(
                 secondaryActionIcon ?? Icons.arrow_forward_rounded,
-                size: LeakGuardIconSize.sm,
+                size: CoinPouchIconSize.sm,
               ),
               label: Text(secondaryActionLabel!),
             ),

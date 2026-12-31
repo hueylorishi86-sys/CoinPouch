@@ -2059,7 +2059,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptCardTitle => 'Monthly Guard Receipt';
 
   @override
-  String get receiptCardStoreHeader => 'LEAKGUARD · LOCAL ENCRYPTED RECEIPT';
+  String get receiptCardStoreHeader => 'COINPOUCH · LOCAL ENCRYPTED RECEIPT';
 
   @override
   String receiptCardPeriodLabel(String period) {
@@ -2741,4 +2741,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settlementSettleActionShort => 'Settle';
+
+  @override
+  String appLockLockedOutSeconds(int seconds) {
+    return 'Too many attempts. Try again in ${seconds}s.';
+  }
+
+  @override
+  String appLockLockedOutMinutes(int minutes) {
+    return 'Too many attempts. Try again in $minutes min.';
+  }
 }

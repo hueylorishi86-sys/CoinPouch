@@ -1,17 +1,17 @@
 import 'dart:async';
 
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/domain/ports.dart';
+import 'package:coinpouch/core/domain/reminder_plan.dart';
+import 'package:coinpouch/core/security/app_lock_service.dart';
+import 'package:coinpouch/features/claims/presentation/claims_ui_helpers.dart';
+import 'package:coinpouch/features/settings/presentation/app_lock_gate.dart';
+import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/domain/ports.dart';
-import 'package:leakguard/core/domain/reminder_plan.dart';
-import 'package:leakguard/core/security/app_lock_service.dart';
-import 'package:leakguard/features/claims/presentation/claims_ui_helpers.dart';
-import 'package:leakguard/features/settings/presentation/app_lock_gate.dart';
-import 'package:leakguard/features/settings/presentation/settings_providers.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -169,8 +169,8 @@ Widget _buildGateHarness({
     retry: (retryCount, error) => null,
     overrides: overrides,
     child: MaterialApp(
-      theme: LeakGuardTheme.light,
-      darkTheme: LeakGuardTheme.dark,
+      theme: CoinPouchTheme.light,
+      darkTheme: CoinPouchTheme.dark,
       locale: const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -542,6 +542,63 @@ void main() {
           runWithLockSuppressed: controller.runWithLockSuppressed,
         );
         expect(sharePort, isA<PackSharePort>());
+      },
+    );
+
+    testWidgets(
+      '(e) shows localized lockout message after 5 failed PIN attempts while keeping biometric unlock available',
+      (tester) async {
+        final fakeNow = DateTime.utc(2026, 12, 30, 12, 0, 0);
+        final store = _MemorySecureStore();
+        final biometric = _ControllableBiometricAdapter(
+          supported: true,
+          succeed: false,
+        );
+        final lockService = AppLockService(
+          secureStore: store,
+          biometricAdapter: biometric,
+          clockUtc: () => fakeNow,
+          pbkdf2Iterations: 1000,
+        );
+        await lockService.setPin('246810');
+        await lockService.setLockEnabled(true);
+
+        await tester.pumpWidget(
+          _buildGateHarness(
+            clock: () => fakeNow,
+            overrides: [
+              appLockServiceProvider.overrideWithValue(lockService),
+              appLockClockProvider.overrideWithValue(() => fakeNow),
+            ],
+            child: _LifecycleProbeChild(
+              onInitState: () {},
+              onDispose: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('app_lock_gate_overlay')), findsOneWidget);
+
+        // Enter wrong PIN 5 times.
+        for (var attempt = 0; attempt < 5; attempt++) {
+          for (final digit in const ['0', '0', '0', '0', '0', '0']) {
+            await tester.tap(find.byKey(ValueKey('app_lock_digit_$digit')));
+            await tester.pump();
+          }
+          await tester.pumpAndSettle();
+        }
+
+        expect(find.byKey(const ValueKey('app_lock_lockout_message')), findsOneWidget);
+        expect(find.textContaining('30s'), findsOneWidget);
+
+        // Biometric button stays enabled and unlocks during PIN lockout.
+        biometric.succeed = true;
+        await tester.tap(find.byKey(const ValueKey('app_lock_biometric_key')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('app_lock_gate_overlay')), findsNothing);
+        expect(find.text('CHILD_COUNTER_0'), findsOneWidget);
       },
     );
   });

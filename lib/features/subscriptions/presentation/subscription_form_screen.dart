@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -384,7 +384,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
         _isDirty = false;
       });
       if (!remindersOk) {
-        showLeakGuardSnackBar(
+        showCoinPouchSnackBar(
           context,
           message: context.l10n.errorNotificationSchedule,
         );
@@ -396,7 +396,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
     } catch (_) {
       if (!mounted) return;
       setState(() => _isSaving = false);
-      showLeakGuardSnackBar(context, message: context.l10n.errorUnexpected);
+      showCoinPouchSnackBar(context, message: context.l10n.errorUnexpected);
     }
   }
 
@@ -440,7 +440,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
-                            maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+                            maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
                           ),
                           child: Form(
                             key: _formKey,
@@ -448,7 +448,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                 ? AutovalidateMode.onUserInteraction
                                 : AutovalidateMode.disabled,
                             child: ListView(
-                              padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                              padding: const EdgeInsets.all(CoinPouchSpacing.md),
                               children: [
                                 if (!widget.isEditing) ...[
                                   _TemplateQuickStrip(
@@ -459,16 +459,16 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                     onSelectCustom: _resetToCustom,
                                     onOpenPickerSheet: _openTemplateSheet,
                                   ),
-                                  const SizedBox(height: LeakGuardSpacing.lg),
+                                  const SizedBox(height: CoinPouchSpacing.lg),
                                 ],
                                 if (_validationErrors.length >= 2) ...[
                                   Focus(
                                     focusNode: _errorBannerFocusNode,
                                     child: Container(
-                                      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                                      padding: const EdgeInsets.all(CoinPouchSpacing.md),
                                       decoration: BoxDecoration(
                                         color: colorScheme.errorContainer,
-                                        borderRadius: LeakGuardRadius.cardBorderRadius,
+                                        borderRadius: CoinPouchRadius.cardBorderRadius,
                                         border: Border.all(
                                           color: colorScheme.error,
                                           width: 1.5,
@@ -483,7 +483,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                               color: colorScheme.onErrorContainer,
                                             ),
                                           ),
-                                          const SizedBox(height: LeakGuardSpacing.xs),
+                                          const SizedBox(height: CoinPouchSpacing.xs),
                                           for (final err in _validationErrors)
                                             Padding(
                                               padding: const EdgeInsets.only(top: 2),
@@ -497,7 +497,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                                       color: colorScheme.onErrorContainer,
                                                     ),
                                                   ),
-                                                  const SizedBox(width: LeakGuardSpacing.xxs),
+                                                  const SizedBox(width: CoinPouchSpacing.xxs),
                                                   Expanded(
                                                     child: Text(
                                                       err,
@@ -513,7 +513,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: LeakGuardSpacing.md),
+                                  const SizedBox(height: CoinPouchSpacing.md),
                                 ],
 
                                 // 1. Service Name
@@ -534,7 +534,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                     return null;
                                   },
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.md),
+                                const SizedBox(height: CoinPouchSpacing.md),
 
                                 // 2. ISO 4217 Currency + Integer Money Input
                                 LayoutBuilder(
@@ -573,7 +573,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                       keyboardType: const TextInputType.numberWithOptions(
                                         decimal: true,
                                       ),
-                                      style: LeakGuardTypography.kpiMoney(context),
+                                      style: CoinPouchTypography.kpiMoney(context),
                                       decoration: InputDecoration(
                                         labelText: l10n.fieldAmountLabel,
                                         prefixText:
@@ -600,7 +600,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                         crossAxisAlignment: CrossAxisAlignment.stretch,
                                         children: [
                                           currencyField,
-                                          const SizedBox(height: LeakGuardSpacing.md),
+                                          const SizedBox(height: CoinPouchSpacing.md),
                                           amountField,
                                         ],
                                       );
@@ -610,23 +610,23 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         SizedBox(width: 136, child: currencyField),
-                                        const SizedBox(width: LeakGuardSpacing.sm),
+                                        const SizedBox(width: CoinPouchSpacing.sm),
                                         Expanded(child: amountField),
                                       ],
                                     );
                                   },
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.md),
+                                const SizedBox(height: CoinPouchSpacing.md),
 
                                 // 3. Billing Cycle
                                 Text(
                                   l10n.subsBillingCycleLabel,
                                   style: theme.textTheme.titleSmall,
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.xs),
+                                const SizedBox(height: CoinPouchSpacing.xs),
                                 Wrap(
-                                  spacing: LeakGuardSpacing.xs,
-                                  runSpacing: LeakGuardSpacing.xs,
+                                  spacing: CoinPouchSpacing.xs,
+                                  runSpacing: CoinPouchSpacing.xs,
                                   children: [
                                     for (final cycle in BillingCycle.values)
                                       ChoiceChip(
@@ -643,7 +643,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                   ],
                                 ),
                                 if (_billingCycle == BillingCycle.customDays) ...[
-                                  const SizedBox(height: LeakGuardSpacing.md),
+                                  const SizedBox(height: CoinPouchSpacing.md),
                                   TextFormField(
                                     key: const ValueKey('sub_form_custom_days'),
                                     controller: _customDaysController,
@@ -668,7 +668,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                     },
                                   ),
                                 ],
-                                const SizedBox(height: LeakGuardSpacing.md),
+                                const SizedBox(height: CoinPouchSpacing.md),
 
                                 // 4. Next Billing Date
                                 _DatePickerField(
@@ -677,7 +677,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                   valueText: formatCalendarDate(_nextBillingDateUtc),
                                   onTap: () => _pickDate(isTrialEnd: false),
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.md),
+                                const SizedBox(height: CoinPouchSpacing.md),
 
                                 // 5. Free Trial Toggle & Trial End Date
                                 ElevatedSurfaceCard(
@@ -706,10 +706,10 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                         if (_isTrial)
                                           Padding(
                                             padding: const EdgeInsets.fromLTRB(
-                                              LeakGuardSpacing.md,
+                                              CoinPouchSpacing.md,
                                               0,
-                                              LeakGuardSpacing.md,
-                                              LeakGuardSpacing.md,
+                                              CoinPouchSpacing.md,
+                                              CoinPouchSpacing.md,
                                             ),
                                             child: _DatePickerField(
                                               key: const ValueKey('sub_form_trial_end_date'),
@@ -724,17 +724,17 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.md),
+                                const SizedBox(height: CoinPouchSpacing.md),
 
                                 // 6. Remind Days Multi-Select Chips (7/3/1/0)
                                 Text(
                                   l10n.subsReminderOffsetsLabel,
                                   style: theme.textTheme.titleSmall,
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.xs),
+                                const SizedBox(height: CoinPouchSpacing.xs),
                                 Wrap(
-                                  spacing: LeakGuardSpacing.xs,
-                                  runSpacing: LeakGuardSpacing.xs,
+                                  spacing: CoinPouchSpacing.xs,
+                                  runSpacing: CoinPouchSpacing.xs,
                                   children: [
                                     for (final offset in _availableRemindOffsets)
                                       FilterChip(
@@ -758,7 +758,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                       ),
                                   ],
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.md),
+                                const SizedBox(height: CoinPouchSpacing.md),
 
                                 // 7. Payment Channel
                                 DropdownButtonFormField<BillingChannel>(
@@ -785,23 +785,23 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                     }
                                   },
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.md),
+                                const SizedBox(height: CoinPouchSpacing.md),
 
                                 // 8. Category Chips
                                 Text(
                                   l10n.fieldCategoryLabel,
                                   style: theme.textTheme.titleSmall,
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.xs),
+                                const SizedBox(height: CoinPouchSpacing.xs),
                                 Wrap(
-                                  spacing: LeakGuardSpacing.xs,
-                                  runSpacing: LeakGuardSpacing.xs,
+                                  spacing: CoinPouchSpacing.xs,
+                                  runSpacing: CoinPouchSpacing.xs,
                                   children: [
                                     for (final category in SubscriptionCategory.values)
                                       ChoiceChip(
                                         avatar: Icon(
                                           subscriptionCategoryIcon(category),
-                                          size: LeakGuardIconSize.xs,
+                                          size: CoinPouchIconSize.xs,
                                         ),
                                         selected: _category == category,
                                         onSelected: (_) {
@@ -814,7 +814,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                       ),
                                   ],
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.md),
+                                const SizedBox(height: CoinPouchSpacing.md),
 
                                 // 9. Cancel Guide Memo
                                 TextFormField(
@@ -829,7 +829,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                   ),
                                   onChanged: (_) => _markDirty(),
                                 ),
-                                const SizedBox(height: LeakGuardSpacing.md),
+                                const SizedBox(height: CoinPouchSpacing.md),
 
                                 // 10. Notes
                                 TextFormField(
@@ -845,10 +845,10 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                 ),
 
                                 if (widget.isEditing) ...[
-                                  const SizedBox(height: LeakGuardSpacing.md),
+                                  const SizedBox(height: CoinPouchSpacing.md),
                                   Wrap(
-                                    spacing: LeakGuardSpacing.xs,
-                                    runSpacing: LeakGuardSpacing.xs,
+                                    spacing: CoinPouchSpacing.xs,
+                                    runSpacing: CoinPouchSpacing.xs,
                                     children: [
                                       for (final status in SubscriptionStatus.values)
                                         ChoiceChip(
@@ -872,7 +872,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                     ],
                                   ),
                                 ],
-                                const SizedBox(height: LeakGuardSpacing.xl),
+                                const SizedBox(height: CoinPouchSpacing.xl),
                               ],
                             ),
                           ),
@@ -888,11 +888,11 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                           top: BorderSide(color: colorScheme.outlineVariant),
                         ),
                       ),
-                      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+                      padding: const EdgeInsets.all(CoinPouchSpacing.md),
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
-                            maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+                            maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
                           ),
                           child: SizedBox(
                             width: double.infinity,
@@ -909,7 +909,7 @@ class _SubscriptionFormScreenState extends ConsumerState<SubscriptionFormScreen>
                                           height: 18,
                                           child: CircularProgressIndicator(strokeWidth: 2),
                                         ),
-                                        const SizedBox(width: LeakGuardSpacing.xs),
+                                        const SizedBox(width: CoinPouchSpacing.xs),
                                         Text(l10n.receiptSavingCta),
                                       ],
                                     )
@@ -949,7 +949,7 @@ class _DatePickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return InkWell(
-      borderRadius: LeakGuardRadius.cardBorderRadius,
+      borderRadius: CoinPouchRadius.cardBorderRadius,
       onTap: onTap,
       child: InputDecorator(
         decoration: InputDecoration(
@@ -1009,11 +1009,11 @@ class _TemplateQuickStrip extends StatelessWidget {
           trailing: OutlinedButton.icon(
             key: const ValueKey('sub_form_open_templates'),
             onPressed: onOpenPickerSheet,
-            icon: const Icon(Icons.search_rounded, size: LeakGuardIconSize.sm),
+            icon: const Icon(Icons.search_rounded, size: CoinPouchIconSize.sm),
             label: Text(l10n.commonAll),
           ),
         ),
-        const SizedBox(height: LeakGuardSpacing.xs),
+        const SizedBox(height: CoinPouchSpacing.xs),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -1025,12 +1025,12 @@ class _TemplateQuickStrip extends StatelessWidget {
                 label: Text(l10n.subsTemplateCustom),
               ),
               for (final template in quickPresets) ...[
-                const SizedBox(width: LeakGuardSpacing.xs),
+                const SizedBox(width: CoinPouchSpacing.xs),
                 ChoiceChip(
                   key: ValueKey('sub_template_chip_${template.key}'),
                   avatar: Icon(
                     subscriptionCategoryIcon(template.category),
-                    size: LeakGuardIconSize.xs,
+                    size: CoinPouchIconSize.xs,
                   ),
                   selected: selectedTemplateKey == template.key,
                   onSelected: (_) => onSelectTemplate(template),
@@ -1101,14 +1101,14 @@ class _TemplatePickerSheetBodyState extends State<_TemplatePickerSheetBody> {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: maxSheetHeight,
-          maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+          maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
         ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            LeakGuardSpacing.md,
+            CoinPouchSpacing.md,
             0,
-            LeakGuardSpacing.md,
-            LeakGuardSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1129,7 +1129,7 @@ class _TemplatePickerSheetBodyState extends State<_TemplatePickerSheetBody> {
                   ),
                 ],
               ),
-              const SizedBox(height: LeakGuardSpacing.xs),
+              const SizedBox(height: CoinPouchSpacing.xs),
               TextField(
                 key: const ValueKey('template_picker_search'),
                 controller: _searchController,
@@ -1149,7 +1149,7 @@ class _TemplatePickerSheetBodyState extends State<_TemplatePickerSheetBody> {
                 ),
                 onChanged: (_) => setState(() {}),
               ),
-              const SizedBox(height: LeakGuardSpacing.xs),
+              const SizedBox(height: CoinPouchSpacing.xs),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -1160,7 +1160,7 @@ class _TemplatePickerSheetBodyState extends State<_TemplatePickerSheetBody> {
                       label: Text(l10n.commonAll),
                     ),
                     for (final category in SubscriptionCategory.values) ...[
-                      const SizedBox(width: LeakGuardSpacing.xs),
+                      const SizedBox(width: CoinPouchSpacing.xs),
                       ChoiceChip(
                         selected: _selectedCategory == category,
                         onSelected: (_) => setState(() => _selectedCategory = category),
@@ -1170,7 +1170,7 @@ class _TemplatePickerSheetBodyState extends State<_TemplatePickerSheetBody> {
                   ],
                 ),
               ),
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               Expanded(
                 child: ordered.isEmpty
                     ? Center(
@@ -1181,20 +1181,20 @@ class _TemplatePickerSheetBodyState extends State<_TemplatePickerSheetBody> {
                       )
                     : ListView.separated(
                         itemCount: ordered.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: LeakGuardSpacing.xs),
+                        separatorBuilder: (_, _) => const SizedBox(height: CoinPouchSpacing.xs),
                         itemBuilder: (context, index) {
                           final template = ordered[index];
                           return ElevatedSurfaceCard(
                             key: ValueKey('template_sheet_item_${template.key}'),
                             onTap: () => Navigator.of(context).pop(template),
-                            padding: const EdgeInsets.all(LeakGuardSpacing.sm),
+                            padding: const EdgeInsets.all(CoinPouchSpacing.sm),
                             child: Row(
                               children: [
                                 CategorySquircle.byKey(
                                   categoryKey: template.category.dbValue,
                                   size: CategorySquircleSize.standard,
                                 ),
-                                const SizedBox(width: LeakGuardSpacing.sm),
+                                const SizedBox(width: CoinPouchSpacing.sm),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1215,14 +1215,14 @@ class _TemplatePickerSheetBodyState extends State<_TemplatePickerSheetBody> {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: LeakGuardSpacing.sm),
+                                const SizedBox(width: CoinPouchSpacing.sm),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     MoneyText(
                                       template.suggestedAmount,
                                       showCode: true,
-                                      style: LeakGuardTypography.ledgerMoney(context),
+                                      style: CoinPouchTypography.ledgerMoney(context),
                                       textAlign: TextAlign.end,
                                     ),
                                     Text(

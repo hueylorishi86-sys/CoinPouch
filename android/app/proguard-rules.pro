@@ -1,7 +1,7 @@
-# LeakGuard (com.leakguard.app) R8 / ProGuard keep rules
+# CoinPouch (com.hueylorishi.coinpouch) R8 / ProGuard keep rules
 
 # Keep MainActivity & Share Intent platform channel entry points
--keep class com.leakguard.leakguard.MainActivity { *; }
+-keep class com.hueylorishi.coinpouch.MainActivity { *; }
 
 # Keep Google ML Kit Text Recognition (Latin + Chinese) JNI/model classes
 -keep class com.google.mlkit.** { *; }

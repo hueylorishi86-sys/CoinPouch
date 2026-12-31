@@ -1,6 +1,6 @@
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/piggy_bank/domain/piggy_bank_models.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/piggy_bank/domain/piggy_bank_models.dart';
 
 SavingsJarSummary _summary({
   required String id,

@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 /// Semantic status and OCR confidence color tokens beyond standard Material 3
 /// [ColorScheme], matching `docs/UI_SPECS.md` §2.2.
 @immutable
-final class LeakGuardSemanticColors extends ThemeExtension<LeakGuardSemanticColors> {
-  const LeakGuardSemanticColors({
+final class CoinPouchSemanticColors extends ThemeExtension<CoinPouchSemanticColors> {
+  const CoinPouchSemanticColors({
     required this.warning,
     required this.onWarning,
     required this.warningContainer,
@@ -69,7 +69,7 @@ final class LeakGuardSemanticColors extends ThemeExtension<LeakGuardSemanticColo
   final Color ocrLowConfidenceBorder;
   final Color ocrLowConfidenceText;
 
-  static const LeakGuardSemanticColors light = LeakGuardSemanticColors(
+  static const CoinPouchSemanticColors light = CoinPouchSemanticColors(
     warning: Color(0xFFB45309),
     onWarning: Color(0xFFFFFFFF),
     warningContainer: Color(0xFFFEF3C7),
@@ -100,7 +100,7 @@ final class LeakGuardSemanticColors extends ThemeExtension<LeakGuardSemanticColo
     ocrLowConfidenceText: Color(0xFF92400E),
   );
 
-  static const LeakGuardSemanticColors dark = LeakGuardSemanticColors(
+  static const CoinPouchSemanticColors dark = CoinPouchSemanticColors(
     warning: Color(0xFFFBBF24),
     onWarning: Color(0xFF451A03),
     warningContainer: Color(0xFF5C2804),
@@ -132,7 +132,7 @@ final class LeakGuardSemanticColors extends ThemeExtension<LeakGuardSemanticColo
   );
 
   @override
-  LeakGuardSemanticColors copyWith({
+  CoinPouchSemanticColors copyWith({
     Color? warning,
     Color? onWarning,
     Color? warningContainer,
@@ -162,7 +162,7 @@ final class LeakGuardSemanticColors extends ThemeExtension<LeakGuardSemanticColo
     Color? ocrLowConfidenceBorder,
     Color? ocrLowConfidenceText,
   }) {
-    return LeakGuardSemanticColors(
+    return CoinPouchSemanticColors(
       warning: warning ?? this.warning,
       onWarning: onWarning ?? this.onWarning,
       warningContainer: warningContainer ?? this.warningContainer,
@@ -195,14 +195,14 @@ final class LeakGuardSemanticColors extends ThemeExtension<LeakGuardSemanticColo
   }
 
   @override
-  LeakGuardSemanticColors lerp(
-    covariant ThemeExtension<LeakGuardSemanticColors>? other,
+  CoinPouchSemanticColors lerp(
+    covariant ThemeExtension<CoinPouchSemanticColors>? other,
     double t,
   ) {
-    if (other is! LeakGuardSemanticColors) {
+    if (other is! CoinPouchSemanticColors) {
       return this;
     }
-    return LeakGuardSemanticColors(
+    return CoinPouchSemanticColors(
       warning: Color.lerp(warning, other.warning, t)!,
       onWarning: Color.lerp(onWarning, other.onWarning, t)!,
       warningContainer: Color.lerp(warningContainer, other.warningContainer, t)!,
@@ -235,11 +235,11 @@ final class LeakGuardSemanticColors extends ThemeExtension<LeakGuardSemanticColo
   }
 }
 
-/// Convenience accessor for [LeakGuardSemanticColors] on [ThemeData].
-extension LeakGuardSemanticColorsThemeX on ThemeData {
-  LeakGuardSemanticColors get semanticColors =>
-      extension<LeakGuardSemanticColors>() ??
+/// Convenience accessor for [CoinPouchSemanticColors] on [ThemeData].
+extension CoinPouchSemanticColorsThemeX on ThemeData {
+  CoinPouchSemanticColors get semanticColors =>
+      extension<CoinPouchSemanticColors>() ??
       (brightness == Brightness.dark
-          ? LeakGuardSemanticColors.dark
-          : LeakGuardSemanticColors.light);
+          ? CoinPouchSemanticColors.dark
+          : CoinPouchSemanticColors.light);
 }

@@ -1,6 +1,6 @@
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
 import 'package:flutter/foundation.dart' show immutable, listEquals;
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
 
 export 'chinese_amount_parser.dart' show parseChineseUppercaseAmountMinor;
 

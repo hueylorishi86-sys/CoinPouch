@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_tokens.dart';
-import '../../app/theme/leakguard_glass_tokens.dart';
-import '../../app/theme/leakguard_hero_tokens.dart';
+import '../../app/theme/coinpouch_glass_tokens.dart';
+import '../../app/theme/coinpouch_hero_tokens.dart';
 import 'liquid_glass_shader.dart';
 
 /// Semantic Liquid Glass surface roles (`docs/UI_V3_SPEC.md` §2.2 & v3.2).
@@ -35,7 +35,7 @@ class GlassSurface extends StatelessWidget {
     this.fillColor,
     this.borderColor,
     this.topSpecularColor,
-    this.borderRadius = LeakGuardRadius.elevatedCardBorderRadius,
+    this.borderRadius = CoinPouchRadius.elevatedCardBorderRadius,
     this.padding,
     this.shadows,
     this.enableBlur = true,

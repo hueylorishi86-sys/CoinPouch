@@ -3801,7 +3801,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptCardStoreHeader.
   ///
   /// In en, this message translates to:
-  /// **'LEAKGUARD · LOCAL ENCRYPTED RECEIPT'**
+  /// **'COINPOUCH · LOCAL ENCRYPTED RECEIPT'**
   String get receiptCardStoreHeader;
 
   /// No description provided for @receiptCardPeriodLabel.
@@ -5057,6 +5057,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settle'**
   String get settlementSettleActionShort;
+
+  /// App lock persistent lockout message when remaining cooldown is under one minute
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {seconds}s.'**
+  String appLockLockedOutSeconds(int seconds);
+
+  /// App lock persistent lockout message when remaining cooldown is one minute or longer
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {minutes} min.'**
+  String appLockLockedOutMinutes(int minutes);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

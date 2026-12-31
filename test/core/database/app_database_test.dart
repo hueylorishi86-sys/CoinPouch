@@ -1,10 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as sqlite show sqlite3;
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
@@ -447,14 +448,14 @@ void main() {
     test(
       'opens encrypted SQLCipher v4 file database with valid key and rejects wrong key',
       () async {
-        final tempDir = await Directory.systemTemp.createTemp('leakguard_db_test_');
+        final tempDir = await Directory.systemTemp.createTemp('coinpouch_db_test_');
         addTearDown(() async {
           if (tempDir.existsSync()) {
             await tempDir.delete(recursive: true);
           }
         });
 
-        final dbPath = p.join(tempDir.path, 'leakguard_enc.db');
+        final dbPath = p.join(tempDir.path, 'coinpouch_enc.db');
         final validKey = '0123456789abcdef' * 4;
         final wrongKey = 'fedcba9876543210' * 4;
 
@@ -876,7 +877,7 @@ void main() {
     }
 
     test('upgrades v4 SQLCipher DB to v5 preserving rows, accepting new categories, and achieving schema parity', () async {
-      final tempDir = await Directory.systemTemp.createTemp('leakguard_v4_to_v5_');
+      final tempDir = await Directory.systemTemp.createTemp('coinpouch_v4_to_v5_');
       addTearDown(() async {
         if (tempDir.existsSync()) {
           await tempDir.delete(recursive: true);
@@ -1066,7 +1067,7 @@ void main() {
     });
 
     test('upgrades v5 SQLCipher DB to v6 backfilling settled_amount_minor and creating settlement_payments', () async {
-      final tempDir = await Directory.systemTemp.createTemp('leakguard_v5_to_v6_');
+      final tempDir = await Directory.systemTemp.createTemp('coinpouch_v5_to_v6_');
       addTearDown(() async {
         if (tempDir.existsSync()) {
           await tempDir.delete(recursive: true);
@@ -1210,6 +1211,95 @@ void main() {
 
       await upgradedDb.settlementsDao.deleteRecordById(openSettlementId);
       expect(await upgradedDb.settlementsDao.getPayments(openSettlementId), isEmpty);
+    });
+  });
+
+  group('DB filename migration & SQLCipher self-check', () {
+    test('migrateLegacyDatabaseFileIfNeeded renames legacy DB and sidecars', () async {
+      final tempDir = await Directory.systemTemp.createTemp('coinpouch_db_mig_');
+      addTearDown(() async {
+        if (tempDir.existsSync()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final legacyDb = File(p.join(tempDir.path, legacyDatabaseFilename));
+      final legacyWal = File('${legacyDb.path}-wal');
+      final legacyShm = File('${legacyDb.path}-shm');
+      await legacyDb.writeAsString('legacy-db');
+      await legacyWal.writeAsString('legacy-wal');
+      await legacyShm.writeAsString('legacy-shm');
+
+      await migrateLegacyDatabaseFileIfNeeded(tempDir);
+
+      final targetDb = File(p.join(tempDir.path, defaultDatabaseFilename));
+      final targetWal = File('${targetDb.path}-wal');
+      final targetShm = File('${targetDb.path}-shm');
+      expect(defaultDatabaseFilename, equals('coinpouch_v1.db'));
+      expect(legacyDatabaseFilename, equals('leakguard_v1.db'));
+      expect(targetDb.existsSync(), isTrue);
+      expect(targetWal.existsSync(), isTrue);
+      expect(targetShm.existsSync(), isTrue);
+      expect(await targetDb.readAsString(), equals('legacy-db'));
+      expect(await targetWal.readAsString(), equals('legacy-wal'));
+      expect(await targetShm.readAsString(), equals('legacy-shm'));
+      expect(legacyDb.existsSync(), isFalse);
+      expect(legacyWal.existsSync(), isFalse);
+      expect(legacyShm.existsSync(), isFalse);
+    });
+
+    test('migrateLegacyDatabaseFileIfNeeded is a no-op when target DB exists', () async {
+      final tempDir = await Directory.systemTemp.createTemp('coinpouch_db_noop_');
+      addTearDown(() async {
+        if (tempDir.existsSync()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final targetDb = File(p.join(tempDir.path, defaultDatabaseFilename));
+      final legacyDb = File(p.join(tempDir.path, legacyDatabaseFilename));
+      await targetDb.writeAsString('new-db');
+      await legacyDb.writeAsString('old-db');
+
+      await migrateLegacyDatabaseFileIfNeeded(tempDir);
+
+      expect(await targetDb.readAsString(), equals('new-db'));
+      expect(await legacyDb.readAsString(), equals('old-db'));
+    });
+
+    test('configureSqlCipherRawDb verifies SQLCipher active and encrypts header bytes', () async {
+      final tempDir = await Directory.systemTemp.createTemp('coinpouch_cipher_check_');
+      addTearDown(() async {
+        if (tempDir.existsSync()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final dbPath = p.join(tempDir.path, defaultDatabaseFilename);
+      final hexKey = '0123456789abcdef' * 4;
+      final rawDb = sqlite.sqlite3.open(dbPath);
+      String cipherVersion;
+      try {
+        configureSqlCipherRawDb(rawDb, hexKey);
+        cipherVersion = verifySqlCipherActive(rawDb);
+        rawDb.execute('CREATE TABLE t (id INTEGER PRIMARY KEY, val TEXT);');
+        rawDb.execute("INSERT INTO t (val) VALUES ('secret');");
+      } finally {
+        rawDb.close();
+      }
+
+      expect(cipherVersion, isNotEmpty);
+      expect(cipherVersion, startsWith('4.'));
+
+      final bytes = await File(dbPath).readAsBytes();
+      expect(bytes.length, greaterThanOrEqualTo(16));
+      final header16 = bytes.sublist(0, 16);
+      final plaintextPrefix = utf8.encode('SQLite format 3');
+      final startsWithPlaintext = List<int>.generate(
+        plaintextPrefix.length,
+        (i) => header16[i],
+      ).toString() == plaintextPrefix.toString();
+      expect(startsWithPlaintext, isFalse);
     });
   });
 }

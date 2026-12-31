@@ -1,7 +1,7 @@
+import 'package:coinpouch/app/app.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/app.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _wrapTestApp({
@@ -11,7 +11,7 @@ Widget _wrapTestApp({
   bool highContrast = false,
 }) {
   return MaterialApp(
-    theme: theme ?? LeakGuardTheme.light,
+    theme: theme ?? CoinPouchTheme.light,
     builder: (context, home) {
       final base = MediaQuery.of(context);
       return MediaQuery(
@@ -130,8 +130,8 @@ void main() {
 
   group('v3.2 Transparent Liquid Glass Tokens & Soft Motion', () {
     test('exposes crystal-clear glass tokens and softened motion curves/durations', () {
-      const light = LeakGuardGlassTokens.light;
-      const dark = LeakGuardGlassTokens.dark;
+      const light = CoinPouchGlassTokens.light;
+      const dark = CoinPouchGlassTokens.dark;
 
       expect(light.cardGlassFill, const Color(0x6EFFFFFF));
       expect(light.cardGlassFillBottom, const Color(0x4DEAF4FF));
@@ -145,12 +145,12 @@ void main() {
       expect(dark.cardGlassBorderBottom, const Color(0x5960A5FA));
       expect(dark.navBarFill, const Color(0x380A1428));
 
-      expect(LeakGuardMotion.fluidSpring, const Cubic(0.22, 1.0, 0.36, 1.0));
-      expect(LeakGuardMotion.softSpring, const Cubic(0.16, 1.0, 0.3, 1.0));
-      expect(LeakGuardMotion.stateChange, const Duration(milliseconds: 240));
-      expect(LeakGuardMotion.sheetEnter, const Duration(milliseconds: 340));
-      expect(LeakGuardMotion.sheetExit, const Duration(milliseconds: 240));
-      expect(LeakGuardMotion.counterRoll, const Duration(milliseconds: 420));
+      expect(CoinPouchMotion.fluidSpring, const Cubic(0.22, 1.0, 0.36, 1.0));
+      expect(CoinPouchMotion.softSpring, const Cubic(0.16, 1.0, 0.3, 1.0));
+      expect(CoinPouchMotion.stateChange, const Duration(milliseconds: 240));
+      expect(CoinPouchMotion.sheetEnter, const Duration(milliseconds: 340));
+      expect(CoinPouchMotion.sheetExit, const Duration(milliseconds: 240));
+      expect(CoinPouchMotion.counterRoll, const Duration(milliseconds: 420));
     });
 
     testWidgets('ElevatedSurfaceCard defaults to enableRefraction=true and supports opt-out', (
@@ -244,7 +244,7 @@ void main() {
     testWidgets('GradientHeroCard preserves 50% opacity and renders upgraded Fresnel lighting in Light & Dark', (
       tester,
     ) async {
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         await tester.pumpWidget(
           _wrapTestApp(
             theme: theme,
@@ -299,7 +299,7 @@ void main() {
       final positioned = tester.widget<AnimatedPositionedDirectional>(
         find.byType(AnimatedPositionedDirectional),
       );
-      expect(positioned.curve, LeakGuardMotion.fluidSpring);
+      expect(positioned.curve, CoinPouchMotion.fluidSpring);
 
       await tester.tap(find.byKey(const ValueKey('toggle_b')));
       await tester.pumpAndSettle();
@@ -331,10 +331,10 @@ void main() {
       expect(defaultBackdrop.refractionStrength, 12.5);
     });
 
-    testWidgets('LeakGuardScrollBehavior removes StretchingOverscrollIndicator and uses BouncingScrollPhysics', (
+    testWidgets('CoinPouchScrollBehavior removes StretchingOverscrollIndicator and uses BouncingScrollPhysics', (
       tester,
     ) async {
-      const behavior = LeakGuardScrollBehavior();
+      const behavior = CoinPouchScrollBehavior();
       const child = Text('Glass Scroll Child');
       final controller = ScrollController();
       addTearDown(controller.dispose);
@@ -442,7 +442,7 @@ void main() {
     testWidgets('ElevatedSurfaceCard degrades cleanly under High Contrast in Light & Dark', (
       tester,
     ) async {
-      for (final theme in <ThemeData>[LeakGuardTheme.light, LeakGuardTheme.dark]) {
+      for (final theme in <ThemeData>[CoinPouchTheme.light, CoinPouchTheme.dark]) {
         await tester.pumpWidget(
           _wrapTestApp(
             theme: theme,

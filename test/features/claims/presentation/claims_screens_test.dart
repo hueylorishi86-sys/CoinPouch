@@ -2,31 +2,31 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/providers/app_preferences_provider.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/security/app_lock_service.dart';
+import 'package:coinpouch/features/claims/data/claims_providers.dart';
+import 'package:coinpouch/features/claims/data/export_providers.dart';
+import 'package:coinpouch/features/claims/domain/excel_exporter.dart';
+import 'package:coinpouch/features/claims/domain/ocr_engine_port.dart';
+import 'package:coinpouch/features/claims/domain/pdf_packager.dart';
+import 'package:coinpouch/features/claims/domain/receipt_parser.dart';
+import 'package:coinpouch/features/claims/presentation/claim_detail_screen.dart';
+import 'package:coinpouch/features/claims/presentation/claims_list_screen.dart';
+import 'package:coinpouch/features/claims/presentation/claims_ui_helpers.dart';
+import 'package:coinpouch/features/claims/presentation/receipt_capture_screen.dart';
+import 'package:coinpouch/features/settings/presentation/app_lock_gate.dart';
+import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
+import 'package:coinpouch/features/settlements/presentation/quick_settlement_sheet.dart';
+import 'package:coinpouch/features/settlements/settlements.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/providers/app_preferences_provider.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/security/app_lock_service.dart';
-import 'package:leakguard/features/claims/data/claims_providers.dart';
-import 'package:leakguard/features/claims/data/export_providers.dart';
-import 'package:leakguard/features/claims/domain/excel_exporter.dart';
-import 'package:leakguard/features/claims/domain/ocr_engine_port.dart';
-import 'package:leakguard/features/claims/domain/pdf_packager.dart';
-import 'package:leakguard/features/claims/domain/receipt_parser.dart';
-import 'package:leakguard/features/claims/presentation/claim_detail_screen.dart';
-import 'package:leakguard/features/claims/presentation/claims_list_screen.dart';
-import 'package:leakguard/features/claims/presentation/claims_ui_helpers.dart';
-import 'package:leakguard/features/claims/presentation/receipt_capture_screen.dart';
-import 'package:leakguard/features/settings/presentation/app_lock_gate.dart';
-import 'package:leakguard/features/settings/presentation/settings_providers.dart';
-import 'package:leakguard/features/settlements/presentation/quick_settlement_sheet.dart';
-import 'package:leakguard/features/settlements/settlements.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -67,6 +67,12 @@ final class _FakeAttachmentVault implements AttachmentVaultPort {
   @override
   Future<String> resolveAbsolutePath(String localRelPath) async =>
       '${rootDir.path}/$localRelPath';
+
+  @override
+  Future<Uint8List> readDecryptedBytes(String localRelPath) async {
+    final file = File('${rootDir.path}/$localRelPath');
+    return file.existsSync() ? await file.readAsBytes() : Uint8List(0);
+  }
 
   @override
   Future<void> deleteFile(String localRelPath) async {
@@ -344,8 +350,8 @@ Widget _wrapTestApp({
       ...overrides,
     ],
     child: MaterialApp(
-      theme: LeakGuardTheme.light,
-      darkTheme: LeakGuardTheme.dark,
+      theme: CoinPouchTheme.light,
+      darkTheme: CoinPouchTheme.dark,
       themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -403,7 +409,7 @@ void main() {
     setUp(() {
       db = AppDatabase.inMemory();
       dbClosed = false;
-      tempDir = Directory.systemTemp.createTempSync('leakguard_claims_ui_test_');
+      tempDir = Directory.systemTemp.createTempSync('coinpouch_claims_ui_test_');
     });
 
     tearDown(() async {
@@ -1076,12 +1082,12 @@ void main() {
         expect(picker.pickCameraCalls, 1);
         expect(activeCameraCompleter, isNotNull);
 
-        // Simulate Android pausing LeakGuard for 30s while external Camera Activity is open.
+        // Simulate Android pausing CoinPouch for 30s while external Camera Activity is open.
         simulatePause();
         await tester.pump();
         fakeNow = fakeNow.add(const Duration(seconds: 30));
 
-        // User cancels Camera (returns null), then Android resumes LeakGuard.
+        // User cancels Camera (returns null), then Android resumes CoinPouch.
         activeCameraCompleter!.complete(null);
         await tester.pump();
         simulateResume();

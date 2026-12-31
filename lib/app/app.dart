@@ -12,14 +12,14 @@ import 'l10n/app_localizations.dart';
 import 'platform/share_intent_channel.dart';
 import 'providers/app_preferences_provider.dart';
 import 'router/app_router.dart';
-import 'theme/leakguard_theme.dart';
+import 'theme/coinpouch_theme.dart';
 
 /// App-wide scroll behavior that omits Android's Material 3
 /// [StretchingOverscrollIndicator] (whose offscreen `saveLayer` interrupts
 /// [BackdropFilter] refraction and distorts Liquid Glass cards) and uses
 /// smooth bouncing scroll physics.
-class LeakGuardScrollBehavior extends MaterialScrollBehavior {
-  const LeakGuardScrollBehavior();
+class CoinPouchScrollBehavior extends MaterialScrollBehavior {
+  const CoinPouchScrollBehavior();
 
   @override
   Widget buildOverscrollIndicator(
@@ -33,12 +33,12 @@ class LeakGuardScrollBehavior extends MaterialScrollBehavior {
       const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 }
 
-/// Root widget for LeakGuard (报账卫士), wiring Material 3 Light/Dark themes,
+/// Root widget for CoinPouch (报账卫士), wiring Material 3 Light/Dark themes,
 /// bilingual EN/ZH localizations, GoRouter navigation, [AppLockGate],
 /// incoming Android Share Intent handling, and non-blocking startup reminder
 /// reconciliation.
-class LeakGuardApp extends ConsumerStatefulWidget {
-  const LeakGuardApp({
+class CoinPouchApp extends ConsumerStatefulWidget {
+  const CoinPouchApp({
     super.key,
     this.enableAppLock = true,
     this.enableStartupReconciliation = true,
@@ -51,10 +51,10 @@ class LeakGuardApp extends ConsumerStatefulWidget {
   final bool enableStartupReconciliation;
 
   @override
-  ConsumerState<LeakGuardApp> createState() => _LeakGuardAppState();
+  ConsumerState<CoinPouchApp> createState() => _CoinPouchAppState();
 }
 
-class _LeakGuardAppState extends ConsumerState<LeakGuardApp> {
+class _CoinPouchAppState extends ConsumerState<CoinPouchApp> {
   StreamSubscription<List<SharedAttachmentFile>>? _shareSubscription;
 
   @override
@@ -151,11 +151,11 @@ class _LeakGuardAppState extends ConsumerState<LeakGuardApp> {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      theme: LeakGuardTheme.light,
-      darkTheme: LeakGuardTheme.dark,
+      theme: CoinPouchTheme.light,
+      darkTheme: CoinPouchTheme.dark,
       themeMode: themeMode,
       locale: locale,
-      scrollBehavior: const LeakGuardScrollBehavior(),
+      scrollBehavior: const CoinPouchScrollBehavior(),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
         AppLocalizations.delegate,

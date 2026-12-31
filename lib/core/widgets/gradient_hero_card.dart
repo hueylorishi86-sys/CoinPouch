@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
-import '../../app/theme/leakguard_hero_tokens.dart';
+import '../../app/theme/coinpouch_hero_tokens.dart';
 import '../money/money.dart';
 import 'glass_surface.dart';
 import 'money_text.dart';
@@ -29,8 +29,8 @@ class GradientHeroCard extends StatelessWidget {
     this.variant = GradientHeroVariant.cashflow,
     this.gradient,
     this.opacity = 0.50,
-    this.padding = const EdgeInsets.all(LeakGuardSpacing.lg),
-    this.borderRadius = LeakGuardRadius.hero,
+    this.padding = const EdgeInsets.all(CoinPouchSpacing.lg),
+    this.borderRadius = CoinPouchRadius.hero,
     this.onTap,
     this.semanticLabel,
     this.enablePressScale = true,
@@ -290,7 +290,7 @@ class HeroMetricPill extends StatelessWidget {
     final theme = Theme.of(context);
     final heroTokens = theme.heroTokens;
     final textTheme = theme.textTheme;
-    const radius = BorderRadius.all(Radius.circular(LeakGuardRadius.md));
+    const radius = BorderRadius.all(Radius.circular(CoinPouchRadius.md));
 
     final valueStyle = (textTheme.titleSmall ?? const TextStyle(fontSize: 14)).tabular.copyWith(
       color: heroTokens.onHeroPrimary,
@@ -373,7 +373,7 @@ class HeroMetricPill extends StatelessWidget {
     if (onTap != null) {
       content = ConstrainedBox(
         constraints: const BoxConstraints(
-          minHeight: LeakGuardSpacing.minTouchTarget,
+          minHeight: CoinPouchSpacing.minTouchTarget,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -442,13 +442,13 @@ class HeroBudgetProgressBar extends StatelessWidget {
       fillColor = heroTokens.progressSafe;
     }
 
-    final sweepDuration = LeakGuardMotion.resolveDuration(
+    final sweepDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.counterRoll,
+      CoinPouchMotion.counterRoll,
     );
-    final colorDuration = LeakGuardMotion.resolveDuration(
+    final colorDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.enterStandard,
+      CoinPouchMotion.enterStandard,
     );
     final radius = BorderRadius.all(Radius.circular(height));
 
@@ -467,14 +467,14 @@ class HeroBudgetProgressBar extends StatelessWidget {
                 end: fillFraction,
               ),
               duration: sweepDuration,
-              curve: LeakGuardMotion.emphasizedDecel,
+              curve: CoinPouchMotion.emphasizedDecel,
               builder: (context, animatedFraction, _) {
                 return FractionallySizedBox(
                   widthFactor: animatedFraction.clamp(0.0, 1.0),
                   heightFactor: 1,
                   child: AnimatedContainer(
                     duration: colorDuration,
-                    curve: LeakGuardMotion.enterCurve,
+                    curve: CoinPouchMotion.enterCurve,
                     decoration: BoxDecoration(
                       color: fillColor,
                       borderRadius: radius,

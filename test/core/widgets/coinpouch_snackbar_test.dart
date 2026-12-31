@@ -1,5 +1,5 @@
+import 'package:coinpouch/core/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _buildHost({
@@ -32,14 +32,14 @@ Widget _buildHost({
 }
 
 void main() {
-  group('showLeakGuardSnackBar', () {
+  group('showCoinPouchSnackBar', () {
     testWidgets('auto-dismisses SnackBar without action after 3 seconds', (
       tester,
     ) async {
       await tester.pumpWidget(
         _buildHost(
           onPrimaryTap: (context) {
-            showLeakGuardSnackBar(context, message: 'Saved successfully');
+            showCoinPouchSnackBar(context, message: 'Saved successfully');
           },
         ),
       );
@@ -66,7 +66,7 @@ void main() {
           _buildHost(
             accessibleNavigation: false,
             onPrimaryTap: (context) {
-              showLeakGuardSnackBar(
+              showCoinPouchSnackBar(
                 context,
                 message: '报销状态已更新',
                 action: SnackBarAction(
@@ -89,7 +89,7 @@ void main() {
         expect(snackBar.persist, isFalse);
         expect(snackBar.behavior, SnackBarBehavior.floating);
         expect(snackBar.dismissDirection, DismissDirection.horizontal);
-        expect(snackBar.duration, kLeakGuardSnackBarActionDuration);
+        expect(snackBar.duration, kCoinPouchSnackBarActionDuration);
 
         // Still visible just before 4s.
         await tester.pump(const Duration(milliseconds: 3900));
@@ -110,7 +110,7 @@ void main() {
           _buildHost(
             accessibleNavigation: true,
             onPrimaryTap: (context) {
-              showLeakGuardSnackBar(
+              showCoinPouchSnackBar(
                 context,
                 message: '报销状态已更新',
                 action: SnackBarAction(
@@ -139,19 +139,19 @@ void main() {
     );
 
     testWidgets(
-      'calling showLeakGuardSnackBar twice replaces previous SnackBar without stacking',
+      'calling showCoinPouchSnackBar twice replaces previous SnackBar without stacking',
       (tester) async {
         await tester.pumpWidget(
           _buildHost(
             onPrimaryTap: (context) {
-              showLeakGuardSnackBar(
+              showCoinPouchSnackBar(
                 context,
                 message: 'First status',
                 action: SnackBarAction(label: '撤销', onPressed: () {}),
               );
             },
             onSecondaryTap: (context) {
-              showLeakGuardSnackBar(context, message: 'Second status');
+              showCoinPouchSnackBar(context, message: 'Second status');
             },
           ),
         );
@@ -175,10 +175,10 @@ void main() {
     );
 
     testWidgets(
-      'showLeakGuardSnackBarWithMessenger handles null safely and renders on captured messenger',
+      'showCoinPouchSnackBarWithMessenger handles null safely and renders on captured messenger',
       (tester) async {
         expect(
-          showLeakGuardSnackBarWithMessenger(null, message: 'No messenger'),
+          showCoinPouchSnackBarWithMessenger(null, message: 'No messenger'),
           isNull,
         );
 
@@ -186,7 +186,7 @@ void main() {
           _buildHost(
             onPrimaryTap: (context) {
               final messenger = ScaffoldMessenger.maybeOf(context);
-              showLeakGuardSnackBarWithMessenger(
+              showCoinPouchSnackBarWithMessenger(
                 messenger,
                 message: 'Captured messenger toast',
               );

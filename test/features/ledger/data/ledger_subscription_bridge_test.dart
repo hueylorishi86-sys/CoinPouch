@@ -1,19 +1,19 @@
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/claims/data/claims_repository_impl.dart';
+import 'package:coinpouch/features/ledger/data/drift_ledger_repository.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/data/ledger_subscription_bridge_impl.dart';
+import 'package:coinpouch/features/ledger/domain/ledger_repository.dart';
+import 'package:coinpouch/features/ledger/domain/ledger_subscription_bridge.dart';
+import 'package:coinpouch/features/subscriptions/data/drift_subscription_repository.dart';
+import 'package:coinpouch/features/subscriptions/domain/renewal_scheduler.dart';
+import 'package:coinpouch/features/subscriptions/domain/subscription_repository.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/claims/data/claims_repository_impl.dart';
-import 'package:leakguard/features/ledger/data/drift_ledger_repository.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/ledger/data/ledger_subscription_bridge_impl.dart';
-import 'package:leakguard/features/ledger/domain/ledger_repository.dart';
-import 'package:leakguard/features/ledger/domain/ledger_subscription_bridge.dart';
-import 'package:leakguard/features/subscriptions/data/drift_subscription_repository.dart';
-import 'package:leakguard/features/subscriptions/domain/renewal_scheduler.dart';
-import 'package:leakguard/features/subscriptions/domain/subscription_repository.dart';
 
 void main() {
   group('LedgerSubscriptionBridgeService (BRIDGE-01..BRIDGE-08)', () {

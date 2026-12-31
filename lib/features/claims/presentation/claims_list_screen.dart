@@ -1,21 +1,21 @@
 import 'dart:async';
 
+import 'package:coinpouch/app/l10n/l10n_extensions.dart';
+import 'package:coinpouch/app/router/app_router.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/data/claims_providers.dart';
+import 'package:coinpouch/features/claims/domain/claims_repository.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
+import 'package:coinpouch/features/settlements/presentation/quick_settlement_sheet.dart';
+import 'package:coinpouch/features/settlements/presentation/settlement_payment_sheet.dart';
+import 'package:coinpouch/features/settlements/settlements.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:leakguard/app/l10n/l10n_extensions.dart';
-import 'package:leakguard/app/router/app_router.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/data/claims_providers.dart';
-import 'package:leakguard/features/claims/domain/claims_repository.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/settings/presentation/settings_providers.dart';
-import 'package:leakguard/features/settlements/presentation/quick_settlement_sheet.dart';
-import 'package:leakguard/features/settlements/presentation/settlement_payment_sheet.dart';
-import 'package:leakguard/features/settlements/settlements.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'claim_detail_screen.dart';
@@ -237,7 +237,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     if (saved != null && mounted) {
       final l10n = context.l10n;
       final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
-      showLeakGuardSnackBar(
+      showCoinPouchSnackBar(
         context,
         message: l10n.settlementSavedToast(
           saved.title,
@@ -323,7 +323,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            maxWidth: LeakGuardBreakpoints.tabletContentMaxWidth,
+            maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
           ),
           child: innerBody,
         ),
@@ -387,20 +387,20 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.all(LeakGuardSpacing.xl),
+      padding: const EdgeInsets.all(CoinPouchSpacing.xl),
       child: ElevatedSurfaceCard(
         backgroundColor: colorScheme.errorContainer.withValues(alpha: 0.72),
         borderColor: colorScheme.error,
-        padding: const EdgeInsets.all(LeakGuardSpacing.lg),
+        padding: const EdgeInsets.all(CoinPouchSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.error_outline_rounded,
-              size: LeakGuardIconSize.lg,
+              size: CoinPouchIconSize.lg,
               color: colorScheme.onErrorContainer,
             ),
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             Text(
               l10n.errorDatabaseLoad,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -408,7 +408,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
             FilledButton(
               onPressed: () {
                 ref.invalidate(projectsStreamProvider);
@@ -436,7 +436,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     if (_selectedFilter == filter) {
       return;
     }
-    unawaited(LeakGuardHaptics.selection());
+    unawaited(CoinPouchHaptics.selection());
     setState(() => _selectedFilter = filter);
   }
 
@@ -516,10 +516,10 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              LeakGuardSpacing.md,
-              LeakGuardSpacing.sm,
-              LeakGuardSpacing.md,
-              LeakGuardSpacing.xs,
+              CoinPouchSpacing.md,
+              CoinPouchSpacing.sm,
+              CoinPouchSpacing.md,
+              CoinPouchSpacing.xs,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -539,7 +539,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
                   onQuickAdd: (kind) => _openNewSettlement(initialKind: kind),
                   onSelectFilter: _selectFilter,
                 ),
-                const SizedBox(height: LeakGuardSpacing.sm),
+                const SizedBox(height: CoinPouchSpacing.sm),
                 _buildFilterChips(context),
               ],
             ),
@@ -555,7 +555,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
             hasScrollBody: false,
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.all(LeakGuardSpacing.xl),
+                padding: const EdgeInsets.all(CoinPouchSpacing.xl),
                 child: EmptyStateCard(
                   icon: Icons.filter_list_off_rounded,
                   title: l10n.settlementEmptyTitle,
@@ -563,7 +563,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
                   primaryActionLabel: l10n.actionClearFilter,
                   primaryActionIcon: Icons.clear_all_rounded,
                   onPrimaryAction: () {
-                    LeakGuardHaptics.selection();
+                    CoinPouchHaptics.selection();
                     setState(() {
                       _selectedFilter = _ClaimsFilter.all;
                       _searchController.clear();
@@ -578,15 +578,15 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
         else
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
-              LeakGuardSpacing.md,
-              LeakGuardSpacing.xs,
-              LeakGuardSpacing.md,
-              LeakGuardSpacing.bottomNavClearance,
+              CoinPouchSpacing.md,
+              CoinPouchSpacing.xs,
+              CoinPouchSpacing.md,
+              CoinPouchSpacing.bottomNavClearance,
             ),
             sliver: SliverList.separated(
               itemCount: entries.length,
               separatorBuilder: (context, index) =>
-                  const SizedBox(height: LeakGuardSpacing.sm),
+                  const SizedBox(height: CoinPouchSpacing.sm),
               itemBuilder: (context, index) {
                 final entry = entries[index];
                 return switch (entry) {
@@ -628,13 +628,13 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
       child: Row(
         children: [
           for (var i = 0; i < options.length; i++) ...[
-            if (i > 0) const SizedBox(width: LeakGuardSpacing.xs),
+            if (i > 0) const SizedBox(width: CoinPouchSpacing.xs),
             ChoiceChip(
               key: ValueKey('claims_filter_${options[i].$1.name}'),
               label: Text(options[i].$2),
               selected: _selectedFilter == options[i].$1,
               onSelected: (_) {
-                LeakGuardHaptics.selection();
+                CoinPouchHaptics.selection();
                 setState(() => _selectedFilter = options[i].$1);
               },
             ),
@@ -648,7 +648,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     final l10n = context.l10n;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(LeakGuardSpacing.xl),
+        padding: const EdgeInsets.all(CoinPouchSpacing.xl),
         child: EmptyStateCard(
           key: const ValueKey('claims_empty_create_cta'),
           icon: Icons.account_balance_wallet_outlined,
@@ -779,7 +779,7 @@ class _SettlementSummaryStrip extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.16),
-        borderRadius: LeakGuardRadius.pillBorderRadius,
+        borderRadius: CoinPouchRadius.pillBorderRadius,
         border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
       ),
       child: Text(
@@ -829,19 +829,19 @@ class _SettlementSummaryStrip extends ConsumerWidget {
                   color: heroTokens.onHeroPrimary,
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: LeakGuardRadius.pillBorderRadius,
+                  borderRadius: CoinPouchRadius.pillBorderRadius,
                   borderSide: BorderSide(
                     color: Colors.white.withValues(alpha: 0.28),
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: LeakGuardRadius.pillBorderRadius,
+                  borderRadius: CoinPouchRadius.pillBorderRadius,
                   borderSide: BorderSide(
                     color: Colors.white.withValues(alpha: 0.28),
                   ),
                 ),
                 focusedBorder: const OutlineInputBorder(
-                  borderRadius: LeakGuardRadius.pillBorderRadius,
+                  borderRadius: CoinPouchRadius.pillBorderRadius,
                   borderSide: BorderSide(color: Colors.white),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
@@ -852,7 +852,7 @@ class _SettlementSummaryStrip extends ConsumerWidget {
               onChanged: onSearchChanged,
             ),
           ),
-          const SizedBox(width: LeakGuardSpacing.xs),
+          const SizedBox(width: CoinPouchSpacing.xs),
           IconButton(
             key: const ValueKey('claims_search_toggle'),
             tooltip: l10n.actionClose,
@@ -867,7 +867,7 @@ class _SettlementSummaryStrip extends ConsumerWidget {
         children: [
           Expanded(
             child: Wrap(
-              spacing: LeakGuardSpacing.xs,
+              spacing: CoinPouchSpacing.xs,
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -954,12 +954,12 @@ class _SettlementSummaryStrip extends ConsumerWidget {
       key: const ValueKey('claims_summary_hero_card'),
       variant: GradientHeroVariant.cashflow,
       opacity: 0.50,
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           headerRow,
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Text(
             l10n.settlementHeroNetReceivable,
             style: theme.textTheme.labelMedium?.copyWith(
@@ -972,14 +972,14 @@ class _SettlementSummaryStrip extends ConsumerWidget {
           const SizedBox(height: 2),
           AnimatedMoneyText(
             netReceivable,
-            style: LeakGuardTypography.heroMoney(
+            style: CoinPouchTypography.heroMoney(
               context,
               color: heroTokens.onHeroPrimary,
             ),
             forcePlusSign: netReceivable.isPositive,
             scaleDown: true,
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           LayoutBuilder(
             builder: (context, constraints) {
               if (isLargeText || constraints.maxWidth < 300) {
@@ -987,9 +987,9 @@ class _SettlementSummaryStrip extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     reimbursePill,
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     lendPill,
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     borrowPill,
                   ],
                 );
@@ -997,15 +997,15 @@ class _SettlementSummaryStrip extends ConsumerWidget {
               return Row(
                 children: [
                   Expanded(child: reimbursePill),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Expanded(child: lendPill),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Expanded(child: borrowPill),
                 ],
               );
             },
           ),
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           LayoutBuilder(
             builder: (context, constraints) {
               if (isLargeText || constraints.maxWidth < 310) {
@@ -1013,9 +1013,9 @@ class _SettlementSummaryStrip extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     quickReimburseBtn,
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     quickLendBtn,
-                    const SizedBox(height: LeakGuardSpacing.xs),
+                    const SizedBox(height: CoinPouchSpacing.xs),
                     quickBorrowBtn,
                   ],
                 );
@@ -1023,9 +1023,9 @@ class _SettlementSummaryStrip extends ConsumerWidget {
               return Row(
                 children: [
                   Expanded(child: quickReimburseBtn),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Expanded(child: quickLendBtn),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                   Expanded(child: quickBorrowBtn),
                 ],
               );
@@ -1075,7 +1075,7 @@ class _HeroActionPillButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () {
-            unawaited(LeakGuardHaptics.selection());
+            unawaited(CoinPouchHaptics.selection());
             onPressed();
           },
           child: ConstrainedBox(
@@ -1138,8 +1138,8 @@ class _SettlementRecordCard extends ConsumerWidget {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (record.isOpen) {
       await repo.markSettled(record.id);
-      unawaited(LeakGuardHaptics.confirm());
-      showLeakGuardSnackBarWithMessenger(
+      unawaited(CoinPouchHaptics.confirm());
+      showCoinPouchSnackBarWithMessenger(
         messenger,
         message: l10n.settlementSettledToast,
         action: SnackBarAction(
@@ -1151,8 +1151,8 @@ class _SettlementRecordCard extends ConsumerWidget {
       );
     } else {
       await repo.reopen(record.id);
-      unawaited(LeakGuardHaptics.selection());
-      showLeakGuardSnackBarWithMessenger(
+      unawaited(CoinPouchHaptics.selection());
+      showCoinPouchSnackBarWithMessenger(
         messenger,
         message: l10n.settlementMarkReopen,
         action: SnackBarAction(
@@ -1190,7 +1190,7 @@ class _SettlementRecordCard extends ConsumerWidget {
     );
     if (confirmed == true) {
       await ref.read(settlementRepositoryProvider).delete(record.id);
-      unawaited(LeakGuardHaptics.error());
+      unawaited(CoinPouchHaptics.error());
     }
   }
 
@@ -1261,7 +1261,7 @@ class _SettlementRecordCard extends ConsumerWidget {
     return ElevatedSurfaceCard(
       onTap: onEdit,
       enableRefraction: false,
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1273,13 +1273,13 @@ class _SettlementRecordCard extends ConsumerWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: effectiveBg,
-                  borderRadius: LeakGuardRadius.squircleBorderRadius,
+                  borderRadius: CoinPouchRadius.squircleBorderRadius,
                 ),
                 child: ExcludeSemantics(
                   child: Icon(effectiveIcon, size: 20, color: effectiveFg),
                 ),
               ),
-              const SizedBox(width: LeakGuardSpacing.sm),
+              const SizedBox(width: CoinPouchSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1328,7 +1328,7 @@ class _SettlementRecordCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: LeakGuardSpacing.xs),
+              const SizedBox(width: CoinPouchSpacing.xs),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 140),
                 child: Column(
@@ -1339,7 +1339,7 @@ class _SettlementRecordCard extends ConsumerWidget {
                       showCode: showCode,
                       scaleDown: true,
                       textAlign: TextAlign.end,
-                      style: LeakGuardTypography.ledgerMoney(
+                      style: CoinPouchTypography.ledgerMoney(
                         context,
                         color: amountColor,
                       ),
@@ -1362,16 +1362,16 @@ class _SettlementRecordCard extends ConsumerWidget {
             ],
           ),
           if (record.isOpen) ...[
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             ClipRRect(
-              borderRadius: LeakGuardRadius.pillBorderRadius,
+              borderRadius: CoinPouchRadius.pillBorderRadius,
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(end: progressRatio),
-                duration: LeakGuardMotion.resolveDuration(
+                duration: CoinPouchMotion.resolveDuration(
                   context,
-                  LeakGuardMotion.counterRoll,
+                  CoinPouchMotion.counterRoll,
                 ),
-                curve: LeakGuardMotion.fluidSpring,
+                curve: CoinPouchMotion.fluidSpring,
                 builder: (context, animatedValue, _) =>
                     LinearProgressIndicator(
                       value: animatedValue.clamp(0.0, 1.0),
@@ -1396,10 +1396,10 @@ class _SettlementRecordCard extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ],
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           Wrap(
-            spacing: LeakGuardSpacing.sm,
-            runSpacing: LeakGuardSpacing.xxs,
+            spacing: CoinPouchSpacing.sm,
+            runSpacing: CoinPouchSpacing.xxs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (record.counterparty.trim().isNotEmpty)
@@ -1448,7 +1448,7 @@ class _SettlementRecordCard extends ConsumerWidget {
             ],
           ),
           if (record.notes.trim().isNotEmpty) ...[
-            const SizedBox(height: LeakGuardSpacing.xxs),
+            const SizedBox(height: CoinPouchSpacing.xxs),
             Text(
               record.notes,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -1458,13 +1458,13 @@ class _SettlementRecordCard extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ],
-          const SizedBox(height: LeakGuardSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.sm),
           Row(
             children: [
               Expanded(
                 child: Wrap(
-                  spacing: LeakGuardSpacing.xs,
-                  runSpacing: LeakGuardSpacing.xs,
+                  spacing: CoinPouchSpacing.xs,
+                  runSpacing: CoinPouchSpacing.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: record.isOpen
                       ? [
@@ -1476,7 +1476,7 @@ class _SettlementRecordCard extends ConsumerWidget {
                             ),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(
-                                LeakGuardSpacing.minTouchTarget,
+                                CoinPouchSpacing.minTouchTarget,
                                 38,
                               ),
                               padding: const EdgeInsets.symmetric(
@@ -1499,7 +1499,7 @@ class _SettlementRecordCard extends ConsumerWidget {
                             onPressed: () => _toggleSettled(context, ref),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(
-                                LeakGuardSpacing.minTouchTarget,
+                                CoinPouchSpacing.minTouchTarget,
                                 38,
                               ),
                               padding: const EdgeInsets.symmetric(
@@ -1524,7 +1524,7 @@ class _SettlementRecordCard extends ConsumerWidget {
                             onPressed: () => _toggleSettled(context, ref),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(
-                                LeakGuardSpacing.minTouchTarget,
+                                CoinPouchSpacing.minTouchTarget,
                                 38,
                               ),
                               padding: const EdgeInsets.symmetric(
@@ -1547,7 +1547,7 @@ class _SettlementRecordCard extends ConsumerWidget {
                             ),
                             style: TextButton.styleFrom(
                               minimumSize: const Size(
-                                LeakGuardSpacing.minTouchTarget,
+                                CoinPouchSpacing.minTouchTarget,
                                 38,
                               ),
                               padding: const EdgeInsets.symmetric(
@@ -1757,7 +1757,7 @@ class _ClaimProjectCard extends ConsumerWidget {
     return ElevatedSurfaceCard(
       onTap: onTap,
       enableRefraction: false,
-      padding: const EdgeInsets.all(LeakGuardSpacing.md),
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1765,7 +1765,7 @@ class _ClaimProjectCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               leadingSquircle,
-              const SizedBox(width: LeakGuardSpacing.sm),
+              const SizedBox(width: CoinPouchSpacing.sm),
               Expanded(
                 child: Text(
                   project.title,
@@ -1774,13 +1774,13 @@ class _ClaimProjectCard extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: LeakGuardSpacing.sm),
+              const SizedBox(width: CoinPouchSpacing.sm),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     total.format(showCode: true),
-                    style: LeakGuardTypography.ledgerMoney(context),
+                    style: CoinPouchTypography.ledgerMoney(context),
                     textAlign: TextAlign.end,
                   ),
                   if (totalsByOriginal.length > 1)
@@ -1795,25 +1795,25 @@ class _ClaimProjectCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: badges,
           ),
           if (budget != null && budgetPercent != null) ...[
-            const SizedBox(height: LeakGuardSpacing.sm),
+            const SizedBox(height: CoinPouchSpacing.sm),
             ClipRRect(
               borderRadius: const BorderRadius.all(
-                Radius.circular(LeakGuardRadius.sm),
+                Radius.circular(CoinPouchRadius.sm),
               ),
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(begin: 0.0, end: budgetRatio),
-                duration: LeakGuardMotion.resolveDuration(
+                duration: CoinPouchMotion.resolveDuration(
                   context,
                   const Duration(milliseconds: 300),
                 ),
-                curve: LeakGuardMotion.emphasizedDecel,
+                curve: CoinPouchMotion.emphasizedDecel,
                 builder: (context, animatedValue, _) => LinearProgressIndicator(
                   value: animatedValue.clamp(0.0, 1.0),
                   minHeight: 7,
@@ -1822,7 +1822,7 @@ class _ClaimProjectCard extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: LeakGuardSpacing.xxs),
+            const SizedBox(height: CoinPouchSpacing.xxs),
             Text(
               l10n.claimBudgetUsage(
                 total.format(),
@@ -1832,13 +1832,13 @@ class _ClaimProjectCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall?.tabular,
             ),
           ],
-          const SizedBox(height: LeakGuardSpacing.xs),
+          const SizedBox(height: CoinPouchSpacing.xs),
           Row(
             children: [
               Expanded(
                 child: Wrap(
-                  spacing: LeakGuardSpacing.sm,
-                  runSpacing: LeakGuardSpacing.xxs,
+                  spacing: CoinPouchSpacing.sm,
+                  runSpacing: CoinPouchSpacing.xxs,
                   children: [
                     Text(
                       l10n.commonItemCount(expenseCount),

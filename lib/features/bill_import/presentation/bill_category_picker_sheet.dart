@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/enums.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../ledger/presentation/ledger_ui_helpers.dart';
@@ -21,7 +21,7 @@ Future<LedgerCategory?> showBillCategoryPickerSheet(
     showDragHandle: false,
     backgroundColor: Colors.transparent,
     constraints: const BoxConstraints(
-      maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+      maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
     ),
     builder: (sheetContext) {
       return _BillCategoryPickerSheet(
@@ -51,7 +51,7 @@ class _BillCategoryPickerSheet extends StatelessWidget {
 
     return GlassSurface(
       variant: GlassSurfaceVariant.sheet,
-      borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+      borderRadius: CoinPouchRadius.sheetTopBorderRadius,
       child: SafeArea(
         top: false,
         child: ConstrainedBox(
@@ -67,20 +67,20 @@ class _BillCategoryPickerSheet extends StatelessWidget {
                   width: 36,
                   height: 4,
                   margin: const EdgeInsets.only(
-                    top: LeakGuardSpacing.sm,
-                    bottom: LeakGuardSpacing.xs,
+                    top: CoinPouchSpacing.sm,
+                    bottom: CoinPouchSpacing.xs,
                   ),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.onSurfaceVariant.withValues(
                       alpha: 0.35,
                     ),
-                    borderRadius: LeakGuardRadius.pillBorderRadius,
+                    borderRadius: CoinPouchRadius.pillBorderRadius,
                   ),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: LeakGuardSpacing.lg,
+                  horizontal: CoinPouchSpacing.lg,
                 ),
                 child: Row(
                   children: <Widget>[
@@ -105,7 +105,7 @@ class _BillCategoryPickerSheet extends StatelessWidget {
                   child: ListView.separated(
                     shrinkWrap: true,
                     padding: const EdgeInsets.symmetric(
-                      vertical: LeakGuardSpacing.xs,
+                      vertical: CoinPouchSpacing.xs,
                     ),
                     itemCount: categories.length,
                     separatorBuilder: (_, _) =>
@@ -134,7 +134,7 @@ class _BillCategoryPickerSheet extends StatelessWidget {
                               )
                             : null,
                         onTap: () {
-                          LeakGuardHaptics.selection();
+                          CoinPouchHaptics.selection();
                           Navigator.of(context).pop(category);
                         },
                       );

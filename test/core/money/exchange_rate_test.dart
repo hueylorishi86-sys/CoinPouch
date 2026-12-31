@@ -1,9 +1,9 @@
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/money/exchange_rate.dart';
+import 'package:coinpouch/core/money/exchange_rate_repository.dart';
+import 'package:coinpouch/core/money/money.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/money/exchange_rate.dart';
-import 'package:leakguard/core/money/exchange_rate_repository.dart';
-import 'package:leakguard/core/money/money.dart';
 
 void main() {
   group('ExchangeRate TDD Matrix (MON-16)', () {

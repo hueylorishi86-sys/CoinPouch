@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
-import '../../app/theme/leakguard_semantic_colors.dart';
+import '../../app/theme/coinpouch_semantic_colors.dart';
 import '../money/money.dart';
 
 /// Pure-Flutter data point representing one day's total spending in
@@ -85,7 +85,7 @@ class _DailySpendingBarChartState extends State<DailySpendingBarChart> {
     final current = _effectiveSelectedIndex;
     final next = (toggleSame && current == index) ? null : index;
     if (haptic && next != current) {
-      LeakGuardHaptics.selection();
+      CoinPouchHaptics.selection();
     }
     if (widget.selectedIndex == null) {
       setState(() {
@@ -140,11 +140,11 @@ class _DailySpendingBarChartState extends State<DailySpendingBarChart> {
         ? colorScheme.onPrimaryContainer
         : colorScheme.onSurfaceVariant;
 
-    final calloutDuration = LeakGuardMotion.resolveDuration(
+    final calloutDuration = CoinPouchMotion.resolveDuration(
       context,
-      LeakGuardMotion.stateChange,
+      CoinPouchMotion.stateChange,
     );
-    final growthDuration = LeakGuardMotion.resolveDuration(
+    final growthDuration = CoinPouchMotion.resolveDuration(
       context,
       _growthDuration,
     );
@@ -156,8 +156,8 @@ class _DailySpendingBarChartState extends State<DailySpendingBarChart> {
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: LeakGuardSpacing.xs,
-          runSpacing: LeakGuardSpacing.xs,
+          spacing: CoinPouchSpacing.xs,
+          runSpacing: CoinPouchSpacing.xs,
           children: <Widget>[
             Text(
               widget.title,
@@ -172,16 +172,16 @@ class _DailySpendingBarChartState extends State<DailySpendingBarChart> {
                   : calloutText,
               child: AnimatedContainer(
                 duration: calloutDuration,
-                curve: LeakGuardMotion.emphasizedDecel,
+                curve: CoinPouchMotion.emphasizedDecel,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: calloutBg,
-                  borderRadius: LeakGuardRadius.pillBorderRadius,
+                  borderRadius: CoinPouchRadius.pillBorderRadius,
                 ),
                 child: AnimatedSwitcher(
                   duration: calloutDuration,
-                  switchInCurve: LeakGuardMotion.emphasizedDecel,
-                  switchOutCurve: LeakGuardMotion.exitCurve,
+                  switchInCurve: CoinPouchMotion.emphasizedDecel,
+                  switchOutCurve: CoinPouchMotion.exitCurve,
                   child: Text(
                     calloutText,
                     key: ValueKey<String>(calloutText),
@@ -197,7 +197,7 @@ class _DailySpendingBarChartState extends State<DailySpendingBarChart> {
             ),
           ],
         ),
-        const SizedBox(height: LeakGuardSpacing.sm),
+        const SizedBox(height: CoinPouchSpacing.sm),
         if (isEmpty)
           SizedBox(
             height: math.min(widget.height, 112),
@@ -237,7 +237,7 @@ class _DailySpendingBarChartState extends State<DailySpendingBarChart> {
                     end: 1.0,
                   ),
                   duration: growthDuration,
-                  curve: LeakGuardMotion.emphasizedDecel,
+                  curve: CoinPouchMotion.emphasizedDecel,
                   builder: (context, growth, _) {
                     return RepaintBoundary(
                       child: SizedBox(

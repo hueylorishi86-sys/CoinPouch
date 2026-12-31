@@ -1,27 +1,27 @@
 import 'dart:io';
 
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/platform/speech_input_channel.dart';
+import 'package:coinpouch/app/providers/app_preferences_provider.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/core/security/app_lock_service.dart';
+import 'package:coinpouch/core/widgets/widgets.dart';
+import 'package:coinpouch/features/claims/presentation/claims_ui_helpers.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/presentation/monthly_budget_sheet.dart';
+import 'package:coinpouch/features/onboarding/onboarding.dart';
+import 'package:coinpouch/features/settings/presentation/app_lock_gate.dart';
+import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
+import 'package:coinpouch/features/settings/presentation/settings_screen.dart';
+import 'package:coinpouch/features/settings/presentation/work_mode_provider.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/platform/speech_input_channel.dart';
-import 'package:leakguard/app/providers/app_preferences_provider.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/core/security/app_lock_service.dart';
-import 'package:leakguard/core/widgets/widgets.dart';
-import 'package:leakguard/features/claims/presentation/claims_ui_helpers.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/ledger/presentation/monthly_budget_sheet.dart';
-import 'package:leakguard/features/onboarding/onboarding.dart';
-import 'package:leakguard/features/settings/presentation/app_lock_gate.dart';
-import 'package:leakguard/features/settings/presentation/settings_providers.dart';
-import 'package:leakguard/features/settings/presentation/settings_screen.dart';
-import 'package:leakguard/features/settings/presentation/work_mode_provider.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -223,8 +223,8 @@ class _SettingsHarnessApp extends ConsumerWidget {
     final themeMode = ref.watch(appThemeModeProvider);
     final locale = ref.watch(appLocaleProvider);
     return MaterialApp(
-      theme: LeakGuardTheme.light,
-      darkTheme: LeakGuardTheme.dark,
+      theme: CoinPouchTheme.light,
+      darkTheme: CoinPouchTheme.dark,
       themeMode: themeMode,
       locale: locale ?? const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
@@ -249,7 +249,7 @@ void main() {
     late Directory tempDir;
 
     setUp(() {
-      tempDir = Directory.systemTemp.createTempSync('leakguard_settings_test_');
+      tempDir = Directory.systemTemp.createTempSync('coinpouch_settings_test_');
     });
 
     tearDown(() {
@@ -431,13 +431,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(openedSystemSettings, isTrue);
 
-        // 8. Local-first privacy statement, v3.2.2 version & no onboarding replay entry
+        // 8. Local-first privacy statement, v1.0.0 version & no onboarding replay entry
         await tester.scrollUntilVisible(
           find.textContaining('100% offline-first'),
           200,
         );
         expect(find.textContaining('100% offline-first'), findsOneWidget);
-        expect(find.text('v3.2.2 (Build 13)'), findsOneWidget);
+        expect(find.text('v1.0.0 (Build 1)'), findsOneWidget);
         expect(find.byKey(const ValueKey('settings_user_guide_tile')), findsNothing);
 
         await disposeWidgetAndDb(tester, db);

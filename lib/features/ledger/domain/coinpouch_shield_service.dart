@@ -14,7 +14,7 @@ import 'radar_calendar_service.dart';
 typedef ShieldBadgeId = GuardBadgeId;
 typedef ShieldGuardGrade = GuardRatingGrade;
 typedef ShieldBadgeStatus = GuardBadgeStatus;
-typedef LeakGuardShieldSnapshot = LeakGuardShieldSummary;
+typedef CoinPouchShieldSnapshot = CoinPouchShieldSummary;
 
 /// Canonical collectible offline badges derived purely from local user data.
 enum GuardBadgeId {
@@ -185,8 +185,8 @@ final class ThermalReceiptSnapshot {
 /// Complete offline Money-Saved Shield summary derived without any DB schema
 /// changes (`docs/UI_V3_SPEC.md` §5.2).
 @immutable
-final class LeakGuardShieldSummary {
-  const LeakGuardShieldSummary({
+final class CoinPouchShieldSummary {
+  const CoinPouchShieldSummary({
     required this.displayCurrency,
     required this.claimsRecoveredTotal,
     required this.reimbursedProjectCount,
@@ -243,7 +243,7 @@ final class LeakGuardShieldSummary {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is LeakGuardShieldSummary &&
+      other is CoinPouchShieldSummary &&
           other.displayCurrency == displayCurrency &&
           other.claimsRecoveredTotal == claimsRecoveredTotal &&
           other.reimbursedProjectCount == reimbursedProjectCount &&
@@ -279,14 +279,14 @@ final class LeakGuardShieldSummary {
 
   @override
   String toString() =>
-      'LeakGuardShieldSummary($displayCurrency rescued: $totalValueRescued, badges: $unlockedBadgeCount/${badges.length}, grade: ${grade.name})';
+      'CoinPouchShieldSummary($displayCurrency rescued: $totalValueRescued, badges: $unlockedBadgeCount/${badges.length}, grade: ${grade.name})';
 }
 
 /// Pure-Dart integer Money-Saved Shield & Monthly Thermal Receipt engine
 /// (`docs/UI_V3_SPEC.md` §5). Strictly ZERO floats, ZERO DB mutations,
 /// and explicit UTC clock injection.
-final class LeakGuardShieldService {
-  const LeakGuardShieldService({
+final class CoinPouchShieldService {
+  const CoinPouchShieldService({
     RenewalScheduler? scheduler,
     this.analytics,
     this.calendarService,
@@ -300,9 +300,9 @@ final class LeakGuardShieldService {
   static const int _sevenDayTarget = 7;
   static const int _ledgerStarterTarget = 10;
 
-  /// Computes complete [LeakGuardShieldSummary] + [ThermalReceiptSnapshot] for
+  /// Computes complete [CoinPouchShieldSummary] + [ThermalReceiptSnapshot] for
   /// `(receiptYear, receiptMonth)` strictly via integer [Money] arithmetic.
-  LeakGuardShieldSummary compute({
+  CoinPouchShieldSummary compute({
     required int receiptYear,
     required int receiptMonth,
     required Iterable<LedgerTransaction> allTransactions,
@@ -550,7 +550,7 @@ final class LeakGuardShieldService {
       topCategories: topCategories,
     );
 
-    return LeakGuardShieldSummary(
+    return CoinPouchShieldSummary(
       displayCurrency: currency,
       claimsRecoveredTotal: claimsRecoveredTotal,
       reimbursedProjectCount: reimbursedProjectCount,

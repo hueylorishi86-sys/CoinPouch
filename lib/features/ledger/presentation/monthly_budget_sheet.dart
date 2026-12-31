@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
-import '../../../app/theme/leakguard_theme.dart';
+import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -24,13 +24,13 @@ Future<MonthlyBudget?> showMonthlyBudgetSheet(
   DateTime? referenceTodayUtc,
   Money? currentMonthEffectiveSpent,
 }) {
-  final enterDuration = LeakGuardMotion.resolveDuration(
+  final enterDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetEnter,
+    CoinPouchMotion.sheetEnter,
   );
-  final exitDuration = LeakGuardMotion.resolveDuration(
+  final exitDuration = CoinPouchMotion.resolveDuration(
     context,
-    LeakGuardMotion.sheetExit,
+    CoinPouchMotion.sheetExit,
   );
   return showModalBottomSheet<MonthlyBudget?>(
     context: context,
@@ -42,10 +42,10 @@ Future<MonthlyBudget?> showMonthlyBudgetSheet(
     sheetAnimationStyle: AnimationStyle(
       duration: enterDuration,
       reverseDuration: exitDuration,
-      curve: LeakGuardMotion.emphasizedDecel,
+      curve: CoinPouchMotion.emphasizedDecel,
     ),
     constraints: const BoxConstraints(
-      maxWidth: LeakGuardBreakpoints.tabletSheetMaxWidth,
+      maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
     ),
     builder: (sheetContext) => MonthlyBudgetSheet(
       yearMonth: yearMonth,
@@ -163,7 +163,7 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
   }
 
   void _applyPreset(Money preset) {
-    LeakGuardHaptics.selection();
+    CoinPouchHaptics.selection();
     final text = preset.toDecimalString();
     _amountController.value = TextEditingValue(
       text: text,
@@ -178,7 +178,7 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
     final l10n = context.l10n;
     final parsed = _parsedPositiveBudget();
     if (parsed == null) {
-      unawaited(LeakGuardHaptics.error());
+      unawaited(CoinPouchHaptics.error());
       setState(() {
         _errorText = l10n.ledgerCalcErrorPositive;
       });
@@ -197,12 +197,12 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
         budget: parsed,
         excludeReimbursable: _excludeReimbursable,
       );
-      unawaited(LeakGuardHaptics.confirm());
+      unawaited(CoinPouchHaptics.confirm());
       if (mounted) {
         Navigator.of(context).pop(saved);
       }
     } catch (_) {
-      unawaited(LeakGuardHaptics.error());
+      unawaited(CoinPouchHaptics.error());
       if (mounted) {
         setState(() {
           _submitting = false;
@@ -270,17 +270,17 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
     return GlassSurface(
       key: const ValueKey('monthly_budget_glass_sheet'),
       variant: GlassSurfaceVariant.sheet,
-      borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+      borderRadius: CoinPouchRadius.sheetTopBorderRadius,
       child: SafeArea(
         top: false,
         child: Padding(
           padding: EdgeInsets.only(bottom: bottomInset),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-              LeakGuardSpacing.lg,
-              LeakGuardSpacing.xs,
-              LeakGuardSpacing.lg,
-              LeakGuardSpacing.lg,
+              CoinPouchSpacing.lg,
+              CoinPouchSpacing.xs,
+              CoinPouchSpacing.lg,
+              CoinPouchSpacing.lg,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -290,10 +290,10 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
                   child: Container(
                     width: 36,
                     height: 4,
-                    margin: const EdgeInsets.only(bottom: LeakGuardSpacing.sm),
+                    margin: const EdgeInsets.only(bottom: CoinPouchSpacing.sm),
                     decoration: BoxDecoration(
                       color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                      borderRadius: LeakGuardRadius.pillBorderRadius,
+                      borderRadius: CoinPouchRadius.pillBorderRadius,
                     ),
                   ),
                 ),
@@ -305,7 +305,7 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
                   iconOverride: Icons.savings_rounded,
                   size: CategorySquircleSize.standard,
                 ),
-                const SizedBox(width: LeakGuardSpacing.sm),
+                const SizedBox(width: CoinPouchSpacing.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,12 +330,12 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             Text(
               l10n.budgetSheetSubtitle,
               style: textTheme.bodyMedium,
             ),
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
             TextField(
               key: const ValueKey('monthly_budget_amount_field'),
               controller: _amountController,
@@ -353,15 +353,15 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
                 errorText: _errorText,
               ),
             ),
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
             Text(
               l10n.budgetPresetsLabel,
               style: textTheme.labelLarge,
             ),
-            const SizedBox(height: LeakGuardSpacing.xs),
+            const SizedBox(height: CoinPouchSpacing.xs),
             Wrap(
-              spacing: LeakGuardSpacing.xs,
-              runSpacing: LeakGuardSpacing.xs,
+              spacing: CoinPouchSpacing.xs,
+              runSpacing: CoinPouchSpacing.xs,
               children: presets.map((preset) {
                 final isMatched = parsedBudget == preset;
                 return ChoiceChip(
@@ -375,11 +375,11 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
                 );
               }).toList(growable: false),
             ),
-            const SizedBox(height: LeakGuardSpacing.md),
+            const SizedBox(height: CoinPouchSpacing.md),
             ElevatedSurfaceCard(
               padding: const EdgeInsets.symmetric(
-                horizontal: LeakGuardSpacing.sm,
-                vertical: LeakGuardSpacing.xxs,
+                horizontal: CoinPouchSpacing.sm,
+                vertical: CoinPouchSpacing.xxs,
               ),
               shadows: const <BoxShadow>[],
               backgroundColor: colorScheme.surfaceContainerLow,
@@ -392,7 +392,7 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
                   onChanged: _submitting
                       ? null
                       : (value) {
-                          LeakGuardHaptics.selection();
+                          CoinPouchHaptics.selection();
                           setState(() => _excludeReimbursable = value);
                         },
                   title: Text(
@@ -403,16 +403,16 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
               ),
             ),
             if (previewDailySafe != null) ...<Widget>[
-              const SizedBox(height: LeakGuardSpacing.sm),
+              const SizedBox(height: CoinPouchSpacing.sm),
               Container(
                 key: const ValueKey('monthly_budget_safe_preview'),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: LeakGuardSpacing.sm,
-                  vertical: LeakGuardSpacing.sm,
+                  horizontal: CoinPouchSpacing.sm,
+                  vertical: CoinPouchSpacing.sm,
                 ),
                 decoration: BoxDecoration(
                   color: semantic.successContainer,
-                  borderRadius: LeakGuardRadius.cardBorderRadius,
+                  borderRadius: CoinPouchRadius.cardBorderRadius,
                   border: Border.all(
                     color: semantic.successBorder.withValues(alpha: 0.45),
                   ),
@@ -426,7 +426,7 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
                         color: semantic.onSuccessContainer,
                       ),
                     ),
-                    const SizedBox(width: LeakGuardSpacing.xs),
+                    const SizedBox(width: CoinPouchSpacing.xs),
                     Expanded(
                       child: Text(
                         l10n.budgetDailySafePreview(
@@ -443,7 +443,7 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
                 ),
               ),
             ],
-            const SizedBox(height: LeakGuardSpacing.lg),
+            const SizedBox(height: CoinPouchSpacing.lg),
             Row(
               children: <Widget>[
                 if (widget.currentBudget != null) ...<Widget>[
@@ -465,7 +465,7 @@ class _MonthlyBudgetSheetState extends ConsumerState<MonthlyBudgetSheet> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: LeakGuardSpacing.xs),
+                  const SizedBox(width: CoinPouchSpacing.xs),
                 ],
                 Expanded(
                   flex: 3,

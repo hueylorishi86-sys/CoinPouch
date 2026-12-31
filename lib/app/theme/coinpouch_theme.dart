@@ -4,31 +4,31 @@ import 'package:material_ui/material_ui.dart';
 import 'app_color_schemes.dart';
 import 'app_tokens.dart';
 import 'app_typography.dart';
-import 'leakguard_category_colors.dart';
-import 'leakguard_glass_tokens.dart';
-import 'leakguard_hero_tokens.dart';
-import 'leakguard_semantic_colors.dart';
+import 'coinpouch_category_colors.dart';
+import 'coinpouch_glass_tokens.dart';
+import 'coinpouch_hero_tokens.dart';
+import 'coinpouch_semantic_colors.dart';
 
 export 'app_color_schemes.dart';
 export 'app_tokens.dart';
 export 'app_typography.dart';
-export 'leakguard_category_colors.dart';
-export 'leakguard_glass_tokens.dart';
-export 'leakguard_hero_tokens.dart';
-export 'leakguard_semantic_colors.dart';
+export 'coinpouch_category_colors.dart';
+export 'coinpouch_glass_tokens.dart';
+export 'coinpouch_hero_tokens.dart';
+export 'coinpouch_semantic_colors.dart';
 
-/// Complete Material 3 Light & Dark [ThemeData] definitions for LeakGuard
+/// Complete Material 3 Light & Dark [ThemeData] definitions for CoinPouch
 /// (报账卫士), adhering strictly to `docs/UI_SPECS.md` & `docs/UI_V2_UPGRADE_SPEC.md`.
-abstract final class LeakGuardTheme {
+abstract final class CoinPouchTheme {
   static final ThemeData light = _buildTheme(
-    colorScheme: LeakGuardColorSchemes.light,
-    semanticColors: LeakGuardSemanticColors.light,
-    heroTokens: LeakGuardHeroTokens.light,
-    categoryColors: LeakGuardCategoryColors.light,
-    glassTokens: LeakGuardGlassTokens.light,
-    cardColor: LeakGuardColorSchemes.light.surfaceContainerLowest,
-    sheetColor: LeakGuardGlassTokens.light.sheetFill,
-    navBarColor: LeakGuardColorSchemes.light.surfaceContainerLowest,
+    colorScheme: CoinPouchColorSchemes.light,
+    semanticColors: CoinPouchSemanticColors.light,
+    heroTokens: CoinPouchHeroTokens.light,
+    categoryColors: CoinPouchCategoryColors.light,
+    glassTokens: CoinPouchGlassTokens.light,
+    cardColor: CoinPouchColorSchemes.light.surfaceContainerLowest,
+    sheetColor: CoinPouchGlassTokens.light.sheetFill,
+    navBarColor: CoinPouchColorSchemes.light.surfaceContainerLowest,
     overlayStyle: SystemUiOverlayStyle.dark.copyWith(
       statusBarColor: Colors.transparent,
       systemNavigationBarColor: Colors.transparent,
@@ -36,14 +36,14 @@ abstract final class LeakGuardTheme {
   );
 
   static final ThemeData dark = _buildTheme(
-    colorScheme: LeakGuardColorSchemes.dark,
-    semanticColors: LeakGuardSemanticColors.dark,
-    heroTokens: LeakGuardHeroTokens.dark,
-    categoryColors: LeakGuardCategoryColors.dark,
-    glassTokens: LeakGuardGlassTokens.dark,
-    cardColor: LeakGuardColorSchemes.dark.surfaceContainer,
-    sheetColor: LeakGuardGlassTokens.dark.sheetFill,
-    navBarColor: LeakGuardColorSchemes.dark.surfaceContainerLow,
+    colorScheme: CoinPouchColorSchemes.dark,
+    semanticColors: CoinPouchSemanticColors.dark,
+    heroTokens: CoinPouchHeroTokens.dark,
+    categoryColors: CoinPouchCategoryColors.dark,
+    glassTokens: CoinPouchGlassTokens.dark,
+    cardColor: CoinPouchColorSchemes.dark.surfaceContainer,
+    sheetColor: CoinPouchGlassTokens.dark.sheetFill,
+    navBarColor: CoinPouchColorSchemes.dark.surfaceContainerLow,
     overlayStyle: SystemUiOverlayStyle.light.copyWith(
       statusBarColor: Colors.transparent,
       systemNavigationBarColor: Colors.transparent,
@@ -52,35 +52,35 @@ abstract final class LeakGuardTheme {
 
   static ThemeData _buildTheme({
     required ColorScheme colorScheme,
-    required LeakGuardSemanticColors semanticColors,
-    required LeakGuardHeroTokens heroTokens,
-    required LeakGuardCategoryColors categoryColors,
-    required LeakGuardGlassTokens glassTokens,
+    required CoinPouchSemanticColors semanticColors,
+    required CoinPouchHeroTokens heroTokens,
+    required CoinPouchCategoryColors categoryColors,
+    required CoinPouchGlassTokens glassTokens,
     required Color cardColor,
     required Color sheetColor,
     required Color navBarColor,
     required SystemUiOverlayStyle overlayStyle,
   }) {
     final isDark = colorScheme.brightness == Brightness.dark;
-    final textTheme = LeakGuardTypography.buildTextTheme(colorScheme);
+    final textTheme = CoinPouchTypography.buildTextTheme(colorScheme);
     final outlineBorder = OutlineInputBorder(
-      borderRadius: LeakGuardRadius.cardBorderRadius,
+      borderRadius: CoinPouchRadius.cardBorderRadius,
       borderSide: BorderSide(color: colorScheme.outline),
     );
     final focusedBorder = OutlineInputBorder(
-      borderRadius: LeakGuardRadius.cardBorderRadius,
+      borderRadius: CoinPouchRadius.cardBorderRadius,
       borderSide: BorderSide(color: colorScheme.primary, width: 2),
     );
     final errorBorder = OutlineInputBorder(
-      borderRadius: LeakGuardRadius.cardBorderRadius,
+      borderRadius: CoinPouchRadius.cardBorderRadius,
       borderSide: BorderSide(color: colorScheme.error, width: 1.5),
     );
 
     return ThemeData(
       useMaterial3: true,
       brightness: colorScheme.brightness,
-      fontFamily: LeakGuardTypography.primaryFontFamily,
-      fontFamilyFallback: LeakGuardTypography.cjkFallback,
+      fontFamily: CoinPouchTypography.primaryFontFamily,
+      fontFamilyFallback: CoinPouchTypography.cjkFallback,
       colorScheme: colorScheme,
       textTheme: textTheme,
       scaffoldBackgroundColor: colorScheme.surface,
@@ -112,7 +112,7 @@ abstract final class LeakGuardTheme {
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: LeakGuardRadius.elevatedCardBorderRadius,
+          borderRadius: CoinPouchRadius.elevatedCardBorderRadius,
           side: BorderSide(color: glassTokens.cardGlassBorderBottom),
         ),
       ),
@@ -129,12 +129,12 @@ abstract final class LeakGuardTheme {
           if (states.contains(WidgetState.selected)) {
             return IconThemeData(
               color: colorScheme.onPrimaryContainer,
-              size: LeakGuardIconSize.md,
+              size: CoinPouchIconSize.md,
             );
           }
           return IconThemeData(
             color: colorScheme.onSurfaceVariant,
-            size: LeakGuardIconSize.md,
+            size: CoinPouchIconSize.md,
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -153,11 +153,11 @@ abstract final class LeakGuardTheme {
         indicatorShape: const StadiumBorder(),
         selectedIconTheme: IconThemeData(
           color: colorScheme.onPrimaryContainer,
-          size: LeakGuardIconSize.md,
+          size: CoinPouchIconSize.md,
         ),
         unselectedIconTheme: IconThemeData(
           color: colorScheme.onSurfaceVariant,
-          size: LeakGuardIconSize.md,
+          size: CoinPouchIconSize.md,
         ),
         selectedLabelTextStyle: textTheme.labelMedium!.copyWith(
           color: colorScheme.primary,
@@ -174,17 +174,17 @@ abstract final class LeakGuardTheme {
         elevation: 4,
         highlightElevation: 6,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(LeakGuardRadius.lg)),
+          borderRadius: BorderRadius.all(Radius.circular(CoinPouchRadius.lg)),
         ),
       ),
 
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(LeakGuardSpacing.minTouchTarget, 48),
+          minimumSize: const Size(CoinPouchSpacing.minTouchTarget, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           elevation: 0,
           shape: const RoundedRectangleBorder(
-            borderRadius: LeakGuardRadius.cardBorderRadius,
+            borderRadius: CoinPouchRadius.cardBorderRadius,
           ),
           textStyle: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
@@ -192,11 +192,11 @@ abstract final class LeakGuardTheme {
 
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(LeakGuardSpacing.minTouchTarget, 48),
+          minimumSize: const Size(CoinPouchSpacing.minTouchTarget, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           side: BorderSide(color: colorScheme.outline),
           shape: const RoundedRectangleBorder(
-            borderRadius: LeakGuardRadius.cardBorderRadius,
+            borderRadius: CoinPouchRadius.cardBorderRadius,
           ),
           textStyle: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
@@ -204,10 +204,10 @@ abstract final class LeakGuardTheme {
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: const Size(LeakGuardSpacing.minTouchTarget, 48),
+          minimumSize: const Size(CoinPouchSpacing.minTouchTarget, 48),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(LeakGuardRadius.sm)),
+            borderRadius: BorderRadius.all(Radius.circular(CoinPouchRadius.sm)),
           ),
           textStyle: textTheme.titleSmall,
         ),
@@ -216,8 +216,8 @@ abstract final class LeakGuardTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size(
-            LeakGuardSpacing.minTouchTarget,
-            LeakGuardSpacing.minTouchTarget,
+            CoinPouchSpacing.minTouchTarget,
+            CoinPouchSpacing.minTouchTarget,
           ),
         ),
       ),
@@ -259,7 +259,7 @@ abstract final class LeakGuardTheme {
         dragHandleSize: const Size(36, 4),
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: LeakGuardRadius.sheetTopBorderRadius,
+          borderRadius: CoinPouchRadius.sheetTopBorderRadius,
           side: BorderSide(color: glassTokens.specularRimAll),
         ),
       ),
@@ -270,7 +270,7 @@ abstract final class LeakGuardTheme {
         elevation: 6,
         barrierColor: colorScheme.scrim,
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(LeakGuardRadius.lg)),
+          borderRadius: const BorderRadius.all(Radius.circular(CoinPouchRadius.lg)),
           side: BorderSide(color: colorScheme.outlineVariant),
         ),
         titleTextStyle: textTheme.headlineSmall,
@@ -291,7 +291,7 @@ abstract final class LeakGuardTheme {
         actionTextColor: colorScheme.inversePrimary,
         behavior: SnackBarBehavior.floating,
         shape: const RoundedRectangleBorder(
-          borderRadius: LeakGuardRadius.cardBorderRadius,
+          borderRadius: CoinPouchRadius.cardBorderRadius,
         ),
       ),
     );

@@ -3,26 +3,26 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:coinpouch/app/app.dart';
+import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/platform/share_intent_channel.dart';
+import 'package:coinpouch/app/router/app_router.dart';
+import 'package:coinpouch/app/theme/coinpouch_theme.dart';
+import 'package:coinpouch/core/database/app_database.dart';
+import 'package:coinpouch/core/domain/domain.dart';
+import 'package:coinpouch/core/security/app_lock_service.dart';
+import 'package:coinpouch/features/bill_import/bill_import.dart';
+import 'package:coinpouch/features/dashboard/presentation/quick_capture_sheet.dart';
+import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/presentation/ledger_screen.dart';
+import 'package:coinpouch/features/onboarding/onboarding.dart';
+import 'package:coinpouch/features/settings/presentation/settings_screen.dart';
+import 'package:coinpouch/features/settings/presentation/work_mode_provider.dart';
+import 'package:coinpouch/features/subscriptions/data/subscription_providers.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/app/app.dart';
-import 'package:leakguard/app/l10n/app_localizations.dart';
-import 'package:leakguard/app/platform/share_intent_channel.dart';
-import 'package:leakguard/app/router/app_router.dart';
-import 'package:leakguard/app/theme/leakguard_theme.dart';
-import 'package:leakguard/core/database/app_database.dart';
-import 'package:leakguard/core/domain/domain.dart';
-import 'package:leakguard/core/security/app_lock_service.dart';
-import 'package:leakguard/features/bill_import/bill_import.dart';
-import 'package:leakguard/features/dashboard/presentation/quick_capture_sheet.dart';
-import 'package:leakguard/features/ledger/data/ledger_providers.dart';
-import 'package:leakguard/features/ledger/presentation/ledger_screen.dart';
-import 'package:leakguard/features/onboarding/onboarding.dart';
-import 'package:leakguard/features/settings/presentation/settings_screen.dart';
-import 'package:leakguard/features/settings/presentation/work_mode_provider.dart';
-import 'package:leakguard/features/subscriptions/data/subscription_providers.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -184,8 +184,8 @@ Widget _wrapBillImportApp({
       ...extraOverrides,
     ],
     child: MaterialApp(
-      theme: LeakGuardTheme.light,
-      darkTheme: LeakGuardTheme.dark,
+      theme: CoinPouchTheme.light,
+      darkTheme: CoinPouchTheme.dark,
       themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -580,7 +580,7 @@ void main() {
       'auto-loads SharedBillFilePayload on first frame and wires all 4 entry points + Share routing',
       (tester) async {
         final tempDir = Directory.systemTemp.createTempSync(
-          'leakguard_bill_share_test_',
+          'coinpouch_bill_share_test_',
         );
         addTearDown(() {
           if (tempDir.existsSync()) {
@@ -703,7 +703,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.byType(BillImportScreen), findsOneWidget);
 
-          // 5. Android Share Intent routing in LeakGuardApp (.csv -> /bill-import)
+          // 5. Android Share Intent routing in CoinPouchApp (.csv -> /bill-import)
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump();
           final shareFake = _FakeShareIntentChannel();
@@ -733,7 +733,7 @@ void main() {
                 shareIntentChannelProvider.overrideWithValue(shareFake),
                 appRouterProvider.overrideWithValue(router),
               ],
-              child: const LeakGuardApp(
+              child: const CoinPouchApp(
                 enableAppLock: false,
                 enableStartupReconciliation: false,
               ),

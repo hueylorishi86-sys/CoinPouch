@@ -9,7 +9,7 @@ import '../../features/ledger/data/v3_insights_providers.dart';
 import '../../features/ledger/presentation/ledger_screen.dart';
 import '../../features/settings/presentation/work_mode_provider.dart';
 import '../l10n/l10n_extensions.dart';
-import '../theme/leakguard_theme.dart';
+import '../theme/coinpouch_theme.dart';
 import 'app_router.dart';
 
 /// Tab 0 (Default Home) dual-mode Workspace Hub hosting BOTH [LedgerScreen]
@@ -42,7 +42,7 @@ class WorkspaceHubScreen extends ConsumerWidget {
   final void Function(String location, {bool push, Object? extra})? onNavigate;
 
   void _openShield(BuildContext context) {
-    LeakGuardHaptics.lightTap();
+    CoinPouchHaptics.lightTap();
     if (onNavigate != null) {
       onNavigate!(AppRoutePaths.shield, push: true);
       return;
@@ -58,7 +58,7 @@ class WorkspaceHubScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final workMode = ref.watch(workModeProvider);
-    LeakGuardShieldSummary? shieldSummary;
+    CoinPouchShieldSummary? shieldSummary;
     try {
       shieldSummary = ref.watch(currentMonthShieldSummaryProvider).value;
     } catch (_) {
@@ -82,10 +82,10 @@ class WorkspaceHubScreen extends ConsumerWidget {
             height: 52,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                LeakGuardSpacing.md,
+                CoinPouchSpacing.md,
                 4,
-                LeakGuardSpacing.md,
-                LeakGuardSpacing.xs,
+                CoinPouchSpacing.md,
+                CoinPouchSpacing.xs,
               ),
               child: Center(
                 child: Semantics(

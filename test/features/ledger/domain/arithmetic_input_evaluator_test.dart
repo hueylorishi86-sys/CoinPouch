@@ -1,6 +1,6 @@
+import 'package:coinpouch/core/money/money.dart';
+import 'package:coinpouch/features/ledger/domain/arithmetic_input_evaluator.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leakguard/core/money/money.dart';
-import 'package:leakguard/features/ledger/domain/arithmetic_input_evaluator.dart';
 
 void main() {
   const evaluator = ArithmeticInputEvaluator();

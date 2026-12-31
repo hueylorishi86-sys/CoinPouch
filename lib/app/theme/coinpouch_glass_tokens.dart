@@ -9,8 +9,8 @@ import 'package:material_ui/material_ui.dart';
 /// modal bottom sheets, and hero metric pills / overlays (max 3 simultaneous
 /// blur regions on screen; NEVER inside scrolling list items).
 @immutable
-final class LeakGuardGlassTokens extends ThemeExtension<LeakGuardGlassTokens> {
-  const LeakGuardGlassTokens({
+final class CoinPouchGlassTokens extends ThemeExtension<CoinPouchGlassTokens> {
+  const CoinPouchGlassTokens({
     required this.navBarFill,
     required this.navBarBlurSigma,
     required this.sheetFill,
@@ -87,7 +87,7 @@ final class LeakGuardGlassTokens extends ThemeExtension<LeakGuardGlassTokens> {
   /// Secondary translucent surface fill alias matching [pillFill].
   Color get secondaryGlassFill => pillFill;
 
-  static const LeakGuardGlassTokens light = LeakGuardGlassTokens(
+  static const CoinPouchGlassTokens light = CoinPouchGlassTokens(
     navBarFill: Color(0x38FFFFFF), // Crystal-clear translucent liquid glass dock
     navBarBlurSigma: 18.0,
     sheetFill: Color(0xCCFFFFFF), // Airy frosted crystal sheet
@@ -113,7 +113,7 @@ final class LeakGuardGlassTokens extends ThemeExtension<LeakGuardGlassTokens> {
     auroraColors: _defaultLightAuroraColors,
   );
 
-  static const LeakGuardGlassTokens dark = LeakGuardGlassTokens(
+  static const CoinPouchGlassTokens dark = CoinPouchGlassTokens(
     navBarFill: Color(0x380A1428), // Crystal-clear midnight liquid glass dock
     navBarBlurSigma: 18.0,
     sheetFill: Color(0xC80D172B), // Translucent obsidian-slate glass sheet
@@ -140,7 +140,7 @@ final class LeakGuardGlassTokens extends ThemeExtension<LeakGuardGlassTokens> {
   );
 
   @override
-  LeakGuardGlassTokens copyWith({
+  CoinPouchGlassTokens copyWith({
     Color? navBarFill,
     double? navBarBlurSigma,
     Color? sheetFill,
@@ -162,7 +162,7 @@ final class LeakGuardGlassTokens extends ThemeExtension<LeakGuardGlassTokens> {
     Color? auroraBaseBottom,
     List<Color>? auroraColors,
   }) {
-    return LeakGuardGlassTokens(
+    return CoinPouchGlassTokens(
       navBarFill: navBarFill ?? this.navBarFill,
       navBarBlurSigma: navBarBlurSigma ?? this.navBarBlurSigma,
       sheetFill: sheetFill ?? this.sheetFill,
@@ -188,14 +188,14 @@ final class LeakGuardGlassTokens extends ThemeExtension<LeakGuardGlassTokens> {
   }
 
   @override
-  LeakGuardGlassTokens lerp(
-    covariant ThemeExtension<LeakGuardGlassTokens>? other,
+  CoinPouchGlassTokens lerp(
+    covariant ThemeExtension<CoinPouchGlassTokens>? other,
     double t,
   ) {
-    if (other is! LeakGuardGlassTokens) {
+    if (other is! CoinPouchGlassTokens) {
       return this;
     }
-    return LeakGuardGlassTokens(
+    return CoinPouchGlassTokens(
       navBarFill: Color.lerp(navBarFill, other.navBarFill, t)!,
       navBarBlurSigma: lerpDouble(navBarBlurSigma, other.navBarBlurSigma, t)!,
       sheetFill: Color.lerp(sheetFill, other.sheetFill, t)!,
@@ -234,11 +234,11 @@ final class LeakGuardGlassTokens extends ThemeExtension<LeakGuardGlassTokens> {
   }
 }
 
-/// Convenience accessor for [LeakGuardGlassTokens] on [ThemeData].
-extension LeakGuardGlassTokensThemeX on ThemeData {
-  LeakGuardGlassTokens get glassTokens =>
-      extension<LeakGuardGlassTokens>() ??
+/// Convenience accessor for [CoinPouchGlassTokens] on [ThemeData].
+extension CoinPouchGlassTokensThemeX on ThemeData {
+  CoinPouchGlassTokens get glassTokens =>
+      extension<CoinPouchGlassTokens>() ??
       (brightness == Brightness.dark
-          ? LeakGuardGlassTokens.dark
-          : LeakGuardGlassTokens.light);
+          ? CoinPouchGlassTokens.dark
+          : CoinPouchGlassTokens.light);
 }
