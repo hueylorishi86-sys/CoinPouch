@@ -8,12 +8,27 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>CoinPouch</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh</string>
+		<string>en</string>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>CoinPouch uses the camera to scan paper receipts and invoices completely offline.</string>
+	<string>小钱兜使用相机离线扫描纸质票据与发票，图片仅保存在本地加密沙箱。CoinPouch uses the camera to scan paper receipts and invoices completely offline; images stay in your local encrypted sandbox.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>CoinPouch accesses selected photos to import receipt screenshots into your local encrypted vault.</string>
+	<string>小钱兜访问您选择的照片以导入票据截图到本地加密账本。CoinPouch accesses selected photos to import receipt screenshots into your local encrypted vault.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>小钱兜需要保存月度账单长图与票据汇总图片到您的系统相册。CoinPouch saves generated monthly receipt summary images to your photo library.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>小钱兜使用麦克风支持本地语音记账与听写输入，音频仅在设备端处理且绝不上传。CoinPouch uses the microphone for local voice bookkeeping and dictation; audio never leaves your device.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>小钱兜请求语音识别权限以支持设备端听写记账，语音内容仅在本地处理。CoinPouch uses speech recognition for local dictation bookkeeping on your device.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>CoinPouch uses Face ID to protect your local reimbursement records and subscriptions.</string>
+	<string>小钱兜使用面容 ID / 触控 ID 保护您的本地加密账本、报销记录与订阅信息。CoinPouch uses Face ID / Touch ID to protect your local encrypted ledger, reimbursement records, and subscriptions.</string>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>小钱兜使用本地通知向您发送订阅续费与报销/借还到期提醒，所有提醒均在设备端离线触发。CoinPouch uses local notifications to remind you of upcoming subscription renewals and reimbursement due dates offline.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

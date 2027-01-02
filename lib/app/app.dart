@@ -1,16 +1,25 @@
 import 'dart:async';
+import 'dart:ui' show FrameTiming;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/domain/entities.dart' show toUtcCalendarDate;
 import '../core/domain/ports.dart' show notificationSchedulerProvider;
 import '../core/domain/reminder_plan.dart' show LocalWallTime;
+import '../core/widgets/dynamic_glass_backdrop.dart';
+import '../features/dashboard/presentation/dashboard_providers.dart'
+    show dashboardExactAlarmPermissionProvider;
 import '../features/onboarding/presentation/brand_splash_overlay.dart';
 import '../features/settings/presentation/app_lock_gate.dart';
+import '../features/subscriptions/presentation/subscription_ui_helpers.dart'
+    show subscriptionsExactAlarmPermissionProvider;
 import 'l10n/app_localizations.dart';
+import 'platform/app_permissions_channel.dart';
 import 'platform/share_intent_channel.dart';
 import 'providers/app_preferences_provider.dart';
+import 'providers/visual_preferences_provider.dart';
 import 'router/app_router.dart';
 import 'theme/coinpouch_theme.dart';
 
@@ -54,12 +63,21 @@ class CoinPouchApp extends ConsumerStatefulWidget {
   ConsumerState<CoinPouchApp> createState() => _CoinPouchAppState();
 }
 
-class _CoinPouchAppState extends ConsumerState<CoinPouchApp> {
+class _CoinPouchAppState extends ConsumerState<CoinPouchApp>
+    with WidgetsBindingObserver {
   StreamSubscription<List<SharedAttachmentFile>>? _shareSubscription;
+  final FpsDegradeEvaluator _fpsEvaluator = FpsDegradeEvaluator();
+  bool _timingsCallbackRegistered = false;
+  bool _fpsDegradeDispatched = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (!DynamicGlassBackdrop.isTestBinding) {
+      WidgetsBinding.instance.addTimingsCallback(_onFrameTimings);
+      _timingsCallbackRegistered = true;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _listenToIncomingShares();
@@ -71,8 +89,70 @@ class _CoinPouchAppState extends ConsumerState<CoinPouchApp> {
 
   @override
   void dispose() {
+    if (_timingsCallbackRegistered) {
+      WidgetsBinding.instance.removeTimingsCallback(_onFrameTimings);
+      _timingsCallbackRegistered = false;
+    }
+    WidgetsBinding.instance.removeObserver(this);
     unawaited(_shareSubscription?.cancel());
     super.dispose();
+  }
+
+  void _onFrameTimings(List<FrameTiming> timings) {
+    if (!mounted) {
+      return;
+    }
+    final prefs = ref.read(visualPreferencesProvider);
+    if (!prefs.isLoaded ||
+        !prefs.glassEffectEnabled ||
+        prefs.manualGlassOverride) {
+      if (_fpsEvaluator.sampleCount > 0 || _fpsDegradeDispatched) {
+        _fpsEvaluator.reset();
+        _fpsDegradeDispatched = false;
+      }
+      return;
+    }
+    if (_fpsDegradeDispatched) {
+      return;
+    }
+    for (final timing in timings) {
+      final workDuration = FpsDegradeEvaluator.effectiveFrameWorkDuration(
+        timing.buildDuration,
+        timing.rasterDuration,
+      );
+      if (_fpsEvaluator.recordFrame(workDuration)) {
+        _fpsDegradeDispatched = true;
+        _fpsEvaluator.reset();
+        unawaited(
+          ref
+              .read(visualPreferencesProvider.notifier)
+              .markAutoDegradedForLowFps(),
+        );
+        break;
+      }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) {
+      return;
+    }
+    try {
+      unawaited(ref.read(appPermissionsControllerProvider.notifier).refresh());
+    } catch (_) {
+      // Safe fallback for isolated tests without full provider overrides.
+    }
+    try {
+      ref.invalidate(dashboardExactAlarmPermissionProvider);
+    } catch (_) {
+      // Safe fallback for isolated tests without full provider overrides.
+    }
+    try {
+      ref.invalidate(subscriptionsExactAlarmPermissionProvider);
+    } catch (_) {
+      // Safe fallback for isolated tests without full provider overrides.
+    }
   }
 
   void _listenToIncomingShares() {
@@ -147,6 +227,7 @@ class _CoinPouchAppState extends ConsumerState<CoinPouchApp> {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(appThemeModeProvider);
     final locale = ref.watch(appLocaleProvider);
+    final visualPrefs = ref.watch(visualPreferencesProvider);
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
@@ -166,10 +247,19 @@ class _CoinPouchAppState extends ConsumerState<CoinPouchApp> {
         final content = BrandSplashOverlay(
           child: child ?? const SizedBox.shrink(),
         );
-        if (!widget.enableAppLock) {
-          return content;
-        }
-        return AppLockGate(child: content);
+        final gated = widget.enableAppLock
+            ? AppLockGate(child: content)
+            : content;
+        return LiquidGlassWidgets.wrap(
+          brightnessResolver: Theme.maybeBrightnessOf,
+          respectSystemAccessibility: true,
+          child: CoinPouchGlassScope(
+            glassEffectEnabled: visualPrefs.glassEffectEnabled,
+            bookingSuccessFeedbackEnabled:
+                visualPrefs.bookingSuccessFeedbackEnabled,
+            child: gated,
+          ),
+        );
       },
     );
   }

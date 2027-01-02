@@ -3,10 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/l10n/l10n_extensions.dart';
+import '../../../app/theme/coinpouch_icons.dart';
 import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../domain/category_catalog.dart';
+
+export '../../../app/theme/coinpouch_icons.dart' show PaymentAccountBrandIcon;
 
 /// Localized label for every canonical [LedgerCategory] (23 expense + 6 income).
 String ledgerCategoryLabel(AppLocalizations l10n, LedgerCategory category) =>
@@ -73,15 +76,9 @@ String paymentAccountLabel(AppLocalizations l10n, PaymentAccount account) =>
       PaymentAccount.other => l10n.ledgerAccountOther,
     };
 
-/// Pure Material Rounded vector icon for every [PaymentAccount].
-IconData paymentAccountIcon(PaymentAccount account) => switch (account) {
-  PaymentAccount.wechat => Icons.chat_bubble_rounded,
-  PaymentAccount.alipay => Icons.account_balance_wallet_rounded,
-  PaymentAccount.bankCard => Icons.account_balance_rounded,
-  PaymentAccount.creditCard => Icons.credit_card_rounded,
-  PaymentAccount.cash => Icons.payments_rounded,
-  PaymentAccount.other => Icons.wallet_rounded,
-};
+/// Unified Lucide vector icon for every [PaymentAccount].
+IconData paymentAccountIcon(PaymentAccount account) =>
+    CoinPouchIcons.paymentAccount(account);
 
 /// Localized label for [LedgerTransactionType] (`Expense` / `Income`).
 String ledgerTransactionTypeLabel(

@@ -283,15 +283,15 @@ TOTAL £12.50
 注
 开票人：
 成品油
-26000000000000000001
+26512000004789536526
 2026年10月27日
-示例建筑工程有限公司
-91510000000000001A
-示例城市加油站
-91510000000000002B
+四川省鼎富建筑劳务有限公司
+915105215582466320
+成都市新都区开源加油站
+915101147203191165
 ¥360.18 ¥46.82
 肆佰零柒圆整 ¥407.00
-张开票
+芶丹
 *汽油*汽油92# 92# 升 50.8045977011494 7.6991150442478 391.15 13% 50.85
 *汽油*汽油92# -30.97 13% -4.03
 ''';
@@ -306,9 +306,9 @@ TOTAL £12.50
       expect(result.amount.needsReview, isFalse);
       expect(result.incurredDate.value, equals(DateTime.utc(2026, 10, 27)));
       expect(result.incurredDate.needsReview, isFalse);
-      expect(result.merchant.value, equals('示例城市加油站'));
+      expect(result.merchant.value, equals('成都市新都区开源加油站'));
       expect(result.merchant.needsReview, isFalse);
-      expect(result.invoiceNumber.value, equals('26000000000000000001'));
+      expect(result.invoiceNumber.value, equals('26512000004789536526'));
       expect(result.invoiceNumber.needsReview, isFalse);
       expect(result.category.value, equals(ExpenseCategory.transport));
       expect(result.warnings, isEmpty);
@@ -317,14 +317,14 @@ TOTAL £12.50
     test('Regression (Bug 2B): parses inline-row China 全电发票 (成品油/汽油) OCR text accurately', () {
       const inlineFuelInvoice = '''
 电子发票（普通发票） 成品油
-发票号码：26000000000000000001
+发票号码：26512000004789536526
 开票日期：2026年10月27日
 购买方信息
-名称：示例建筑工程有限公司
-统一社会信用代码/纳税人识别号：91510000000000001A
+名称：四川省鼎富建筑劳务有限公司
+统一社会信用代码/纳税人识别号：915105215582466320
 销售方信息
-名称：示例城市加油站
-统一社会信用代码/纳税人识别号：91510000000000002B
+名称：成都市新都区开源加油站
+统一社会信用代码/纳税人识别号：915101147203191165
 项目名称 规格型号 单位 数量 单价 金额 税率/征收率 税额
 *汽油*汽油92# 92# 升 50.8045977011494 7.6991150442478 391.15 13% 50.85
 *汽油*汽油92# -30.97 13% -4.03
@@ -342,9 +342,9 @@ TOTAL £12.50
       expect(result.amount.needsReview, isFalse);
       expect(result.incurredDate.value, equals(DateTime.utc(2026, 10, 27)));
       expect(result.incurredDate.needsReview, isFalse);
-      expect(result.merchant.value, equals('示例城市加油站'));
+      expect(result.merchant.value, equals('成都市新都区开源加油站'));
       expect(result.merchant.needsReview, isFalse);
-      expect(result.invoiceNumber.value, equals('26000000000000000001'));
+      expect(result.invoiceNumber.value, equals('26512000004789536526'));
       expect(result.invoiceNumber.needsReview, isFalse);
       expect(result.category.value, equals(ExpenseCategory.transport));
       expect(result.warnings, isEmpty);

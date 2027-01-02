@@ -2,25 +2,37 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:coinpouch/app/l10n/l10n_extensions.dart';
+import 'package:coinpouch/app/platform/app_permissions_channel.dart';
+import 'package:coinpouch/app/platform/platform_capabilities.dart';
 import 'package:coinpouch/app/platform/speech_input_channel.dart';
+import 'package:coinpouch/app/providers/visual_preferences_provider.dart';
 import 'package:coinpouch/app/router/app_router.dart';
+import 'package:coinpouch/app/theme/coinpouch_icons.dart';
 import 'package:coinpouch/app/theme/coinpouch_theme.dart';
 import 'package:coinpouch/core/domain/domain.dart';
 import 'package:coinpouch/core/money/money.dart';
 import 'package:coinpouch/core/widgets/widgets.dart';
 import 'package:coinpouch/features/bill_import/bill_import.dart';
 import 'package:coinpouch/features/claims/presentation/claims_ui_helpers.dart';
+import 'package:coinpouch/features/dashboard/presentation/dashboard_providers.dart'
+    show dashboardExactAlarmPermissionProvider;
 import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/data/monthly_goals_provider.dart';
 import 'package:coinpouch/features/ledger/data/v3_insights_providers.dart';
 import 'package:coinpouch/features/ledger/presentation/ledger_ui_helpers.dart';
 import 'package:coinpouch/features/ledger/presentation/monthly_budget_sheet.dart';
 import 'package:coinpouch/features/ledger/presentation/voice_guide_sheet.dart';
+import 'package:coinpouch/features/subscriptions/presentation/subscription_ui_helpers.dart'
+    show subscriptionsExactAlarmPermissionProvider;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../data/plaintext_csv_export_service.dart';
+import '../domain/backup_reminder_state.dart';
+import 'backup_reminder_provider.dart';
 import 'settings_providers.dart';
 import 'work_mode_provider.dart';
 
@@ -33,8 +45,13 @@ const Duration _kFluidMotionDuration = Duration(milliseconds: 280);
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({
     super.key,
+    this.initialAction,
     this.onNavigate,
   });
+
+  /// Optional deep-link action (e.g. `'backup'`) to auto-open the corresponding
+  /// flow once when entering the screen.
+  final String? initialAction;
 
   /// Optional navigation override for isolated widget tests; defaults to GoRouter.
   final void Function(String location)? onNavigate;
@@ -43,19 +60,88 @@ class SettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen>
+    with AutomaticKeepAliveClientMixin<SettingsScreen>, WidgetsBindingObserver {
+  final ScrollController _scrollController = ScrollController();
   bool? _hasExactAlarmPermission;
   bool _checkingNotifications = false;
+  bool _exportingPlaintext = false;
+  String? _handledInitialAction;
   SpeechAvailability _voiceAvailability = const SpeechAvailability(
     available: false,
     hasPermission: false,
   );
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Future<void>.microtask(_refreshNotificationHealth);
     Future<void>.microtask(_refreshVoiceAvailability);
+    if (widget.initialAction == 'backup') {
+      _scheduleInitialBackupAction();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SettingsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialAction != oldWidget.initialAction) {
+      if (widget.initialAction == 'backup' &&
+          _handledInitialAction != 'backup') {
+        _scheduleInitialBackupAction();
+      } else if (widget.initialAction == null ||
+          widget.initialAction!.isEmpty) {
+        _handledInitialAction = null;
+      }
+    }
+  }
+
+  void _scheduleInitialBackupAction() {
+    _handledInitialAction = 'backup';
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(_showBackupExportDialog());
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(_refreshOnResume());
+    }
+  }
+
+  Future<void> _refreshOnResume() async {
+    try {
+      await ref.read(appPermissionsControllerProvider.notifier).refresh();
+    } catch (_) {
+      // Safe guard for isolated widget tests without native channels.
+    }
+    if (!mounted) {
+      return;
+    }
+    await Future.wait<void>(<Future<void>>[
+      _refreshNotificationHealth(),
+      _refreshVoiceAvailability(),
+    ]);
+  }
+
+  Future<SpeechAvailability> _refreshVoiceAvailabilityAndReturn() async {
+    await _refreshVoiceAvailability();
+    return _voiceAvailability;
   }
 
   Future<void> _refreshVoiceAvailability() async {
@@ -95,10 +181,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _openVoiceGuide() async {
     unawaited(CoinPouchHaptics.selection());
-    final availability = _voiceAvailability;
+    AppPermissionSnapshot permissions = AppPermissionSnapshot.unknown;
+    try {
+      permissions = ref.read(appPermissionsControllerProvider);
+    } catch (_) {
+      permissions = AppPermissionSnapshot.unknown;
+    }
+    final availability = permissions.isLoaded && _voiceAvailability.available
+        ? SpeechAvailability(
+            available: _voiceAvailability.available,
+            hasPermission: permissions.microphoneGranted,
+            hasRecognitionService: _voiceAvailability.hasRecognitionService,
+            isOfflineEngine: _voiceAvailability.isOfflineEngine,
+          )
+        : _voiceAvailability;
     await showVoiceGuideSheet(
       context,
       availability: availability,
+      onRefreshAvailability: _refreshVoiceAvailabilityAndReturn,
       onOpenSettings: () async {
         await ref
             .read(appLockControllerProvider.notifier)
@@ -107,6 +207,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
         if (mounted) {
           await _refreshVoiceAvailability();
+          try {
+            await ref.read(appPermissionsControllerProvider.notifier).refresh();
+          } catch (_) {}
         }
       },
     );
@@ -178,6 +281,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             account,
                           ),
                           size: CategorySquircleSize.compact,
+                          iconBuilder:
+                              account == PaymentAccount.wechat ||
+                                  account == PaymentAccount.alipay
+                              ? (iconSize, iconColor) =>
+                                    PaymentAccountBrandIcon(
+                                      account: account,
+                                      size: iconSize,
+                                      iconColor: iconColor,
+                                      showBadge: false,
+                                    )
+                              : null,
                         ),
                         title: Text(paymentAccountLabel(l10n, account)),
                         trailing: account == currentAccount
@@ -246,6 +360,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _requestSinglePermission(AppPermissionType type) async {
+    unawaited(CoinPouchHaptics.selection());
+    try {
+      await ref.read(appPermissionsControllerProvider.notifier).request(type);
+    } catch (_) {
+      // Safe guard for isolated widget tests.
+    }
+    if (!mounted) {
+      return;
+    }
+    if (type == AppPermissionType.notifications ||
+        type == AppPermissionType.exactAlarm) {
+      await _refreshNotificationHealth();
+      try {
+        ref.invalidate(dashboardExactAlarmPermissionProvider);
+      } catch (_) {}
+      try {
+        ref.invalidate(subscriptionsExactAlarmPermissionProvider);
+      } catch (_) {}
+    } else if (type == AppPermissionType.microphone) {
+      await _refreshVoiceAvailability();
+    }
+  }
+
   Future<void> _requestNotificationPermissions() async {
     final l10n = context.l10n;
     final scheduler = tryReadOptionalProvider(ref, notificationSchedulerProvider);
@@ -261,6 +399,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await scheduler.requestPermissions();
       await _refreshNotificationHealth();
+      try {
+        await ref.read(appPermissionsControllerProvider.notifier).refresh();
+      } catch (_) {}
+      try {
+        ref.invalidate(dashboardExactAlarmPermissionProvider);
+      } catch (_) {}
+      try {
+        ref.invalidate(subscriptionsExactAlarmPermissionProvider);
+      } catch (_) {}
     } catch (_) {
       if (mounted) {
         showCoinPouchSnackBar(
@@ -275,6 +422,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final opener = ref.read(openNotificationSettingsProvider);
     await opener();
     await _refreshNotificationHealth();
+    try {
+      await ref.read(appPermissionsControllerProvider.notifier).refresh();
+    } catch (_) {}
   }
 
   Future<void> _resyncReminders() async {
@@ -412,6 +562,80 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  Future<void> _confirmAndExportPlaintextCsv() async {
+    if (_exportingPlaintext) {
+      return;
+    }
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const ValueKey('plaintext_export_confirm_dialog'),
+        title: Text(l10n.plaintextExportWarningTitle),
+        content: Text(l10n.plaintextExportWarningBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            key: const ValueKey('plaintext_export_confirm_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.plaintextExportConfirmAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    setState(() => _exportingPlaintext = true);
+    try {
+      final baseDir = await ref.read(backupExportDirectoryProvider)();
+      final result = await ref
+          .read(plaintextCsvExportServiceProvider)
+          .exportAllToDirectory(baseDir);
+      await ref
+          .read(appLockControllerProvider.notifier)
+          .runWithLockSuppressed(
+            () => ref.read(packSharePortProvider).shareFiles(
+              result.filePaths,
+              subject: l10n.settingsPlaintextExportLabel,
+            ),
+          );
+      showCoinPouchSnackBarWithMessenger(
+        messenger,
+        message: l10n.plaintextExportSuccess(
+          result.filePaths.length,
+          formatFileSizeBytes(result.totalFileSizeBytes),
+        ),
+      );
+    } catch (_) {
+      showCoinPouchSnackBarWithMessenger(
+        messenger,
+        message: l10n.errorUnexpected,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _exportingPlaintext = false);
+      }
+    }
+  }
+
+  Future<void> _dismissBackupReminder() async {
+    unawaited(CoinPouchHaptics.selection());
+    final l10n = context.l10n;
+    await ref.read(backupReminderControllerProvider.notifier).dismiss();
+    if (mounted) {
+      showCoinPouchSnackBar(
+        context,
+        message: l10n.backupReminderDismissedToast,
+      );
+    }
+  }
+
   Future<void> _showBackupRestoreDialog() {
     return showDialog<void>(
       context: context,
@@ -499,14 +723,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context);
     final localeStr = locale.toString();
     final prefs = ref.watch(appPreferencesProvider);
+    final visualPrefs = ref.watch(visualPreferencesProvider);
     final workMode = ref.watch(workModeProvider);
     final defaultAccount = ref.watch(lastUsedPaymentAccountProvider);
     final lockState = ref.watch(appLockControllerProvider);
+    final backupReminder = ref.watch(backupReminderControllerProvider);
+    AppPermissionSnapshot permissions = AppPermissionSnapshot.unknown;
+    try {
+      permissions = ref.watch(appPermissionsControllerProvider);
+    } catch (_) {
+      permissions = AppPermissionSnapshot.unknown;
+    }
     final colorScheme = theme.colorScheme;
     final semantic = theme.semanticColors;
     final categoryColors = theme.categoryColors;
@@ -517,6 +750,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       shieldSummary = ref.watch(currentMonthShieldSummaryProvider).value;
     } catch (_) {
       shieldSummary = null;
+    }
+    MonthlyGoalsSummary? goalsSummary;
+    try {
+      goalsSummary = ref.watch(currentMonthGoalsSummaryProvider).value;
+    } catch (_) {
+      goalsSummary = null;
     }
 
     final nowUtc = ref.watch(ledgerClockProvider)().toUtc();
@@ -569,17 +808,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       }),
     );
 
+    final isIOS = PlatformCapabilities.current.isIOS;
+    final effectiveExactAlarmGranted = permissions.isLoaded
+        ? permissions.exactAlarmGranted
+        : _hasExactAlarmPermission == true;
+    final effectiveNotificationsGranted = permissions.isLoaded
+        ? permissions.notificationsGranted
+        : false;
+    final effectiveMicrophoneGranted = permissions.isLoaded
+        ? permissions.microphoneGranted
+        : _voiceAvailability.hasPermission;
+    final effectiveCameraGranted = permissions.isLoaded
+        ? permissions.cameraGranted
+        : false;
+    final effectiveVoiceAvailability =
+        permissions.isLoaded && _voiceAvailability.available
+        ? SpeechAvailability(
+            available: _voiceAvailability.available,
+            hasPermission: permissions.microphoneGranted,
+            hasRecognitionService: _voiceAvailability.hasRecognitionService,
+            isOfflineEngine: _voiceAvailability.isOfflineEngine,
+          )
+        : _voiceAvailability;
+
     final (
       StatusBadgeTone voiceBadgeTone,
       IconData voiceBadgeIcon,
       String voiceBadgeLabel,
-    ) = _voiceAvailability.isReady
+    ) = effectiveVoiceAvailability.isReady
         ? (
             StatusBadgeTone.success,
             Icons.check_circle_rounded,
             l10n.voiceGuideStatusReady,
           )
-        : _voiceAvailability.available && !_voiceAvailability.hasPermission
+        : effectiveVoiceAvailability.available &&
+              !effectiveVoiceAvailability.hasPermission
         ? (
             StatusBadgeTone.warning,
             Icons.mic_off_rounded,
@@ -593,8 +856,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return Scaffold(
       appBar: BrandAppBar(
-        shieldLitCount: shieldSummary?.unlockedBadgeCount,
-        shieldTotalCount: shieldSummary?.badges.length,
+        shieldLitCount:
+            goalsSummary?.completedCount ?? shieldSummary?.unlockedBadgeCount,
+        shieldTotalCount:
+            goalsSummary?.totalCount ?? shieldSummary?.badges.length,
         shieldPillKey: const ValueKey('settings_brand_shield_pill'),
         onShieldPressed: _openShield,
       ),
@@ -606,6 +871,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
             ),
             child: ListView(
+              key: const PageStorageKey<String>('settings_scroll_view'),
+              controller: _scrollController,
               padding: const EdgeInsets.fromLTRB(
                 CoinPouchSpacing.md,
                 CoinPouchSpacing.sm,
@@ -634,7 +901,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 children: [
                                   CategorySquircle(
                                     token: categoryColors.transport.copyWith(
-                                      icon: Icons.swap_horiz_rounded,
+                                      icon: CoinPouchIcons.transfer,
                                     ),
                                     size: CategorySquircleSize.compact,
                                   ),
@@ -691,6 +958,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               defaultAccount,
                             ),
                             size: CategorySquircleSize.standard,
+                            iconBuilder:
+                                defaultAccount == PaymentAccount.wechat ||
+                                    defaultAccount == PaymentAccount.alipay
+                                ? (iconSize, iconColor) =>
+                                      PaymentAccountBrandIcon(
+                                        account: defaultAccount,
+                                        size: iconSize,
+                                        iconColor: iconColor,
+                                        showBadge: false,
+                                      )
+                                : null,
                           ),
                           title: Text(l10n.settingsDefaultAccountTitle),
                           subtitle: Column(
@@ -716,7 +994,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                             ],
                           ),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(CoinPouchIcons.chevronRight),
                           onTap: () =>
                               _showPaymentAccountPicker(defaultAccount),
                         ),
@@ -725,7 +1003,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           key: const ValueKey('settings_voice_guide_tile'),
                           leading: CategorySquircle(
                             token: categoryColors.social.copyWith(
-                              icon: Icons.mic_rounded,
+                              icon: CoinPouchIcons.settingsVoice,
                             ),
                             size: CategorySquircleSize.standard,
                           ),
@@ -760,7 +1038,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                             ],
                           ),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(CoinPouchIcons.chevronRight),
                           onTap: _openVoiceGuide,
                         ),
                         const Divider(indent: 64),
@@ -768,7 +1046,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           key: const ValueKey('settings_monthly_budget_tile'),
                           leading: CategorySquircle(
                             token: categoryColors.salary.copyWith(
-                              icon: Icons.savings_rounded,
+                              icon: CoinPouchIcons.piggyBank,
                             ),
                             size: CategorySquircleSize.standard,
                           ),
@@ -807,7 +1085,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     ),
                             ),
                           ),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(CoinPouchIcons.chevronRight),
                           onTap: () => _showMonthlyBudgetSheet(
                             yearMonth: currentYearMonth,
                             currencyCode: prefs.defaultBaseCurrency,
@@ -819,7 +1097,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           key: const ValueKey('settings_currency_tile'),
                           leading: CategorySquircle(
                             token: categoryColors.education.copyWith(
-                              icon: Icons.currency_exchange_rounded,
+                              icon: CoinPouchIcons.settingsCurrency,
                             ),
                             size: CategorySquircleSize.standard,
                           ),
@@ -828,7 +1106,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             formatCurrencyOption(currentCurrencyInfo, locale),
                             style: theme.textTheme.bodyMedium?.tabular,
                           ),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(CoinPouchIcons.chevronRight),
                           onTap: () =>
                               _showCurrencyPicker(prefs.defaultBaseCurrency),
                         ),
@@ -852,13 +1130,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           key: const ValueKey('settings_piggy_bank_tile'),
                           leading: CategorySquircle(
                             token: categoryColors.health.copyWith(
-                              icon: Icons.savings_rounded,
+                              icon: CoinPouchIcons.piggyBank,
                             ),
                             size: CategorySquircleSize.standard,
                           ),
                           title: Text(l10n.piggyTitle),
                           subtitle: Text(l10n.piggyQuickEntrySub),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(CoinPouchIcons.chevronRight),
                           onTap: _openPiggyBank,
                         ),
                         const Divider(indent: 64),
@@ -866,13 +1144,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           key: const ValueKey('settings_settlements_tile'),
                           leading: CategorySquircle(
                             token: categoryColors.travel.copyWith(
-                              icon: Icons.receipt_long_rounded,
+                              icon: CoinPouchIcons.settingsSettlements,
                             ),
                             size: CategorySquircleSize.standard,
                           ),
                           title: Text(l10n.settingsSettlementsTileTitle),
                           subtitle: Text(l10n.settingsSettlementsTileSub),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(CoinPouchIcons.chevronRight),
                           onTap: _openSettlements,
                         ),
                         const Divider(indent: 64),
@@ -880,13 +1158,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           key: const ValueKey('settings_shield_tile'),
                           leading: CategorySquircle(
                             token: categoryColors.salary.copyWith(
-                              icon: Icons.shield_rounded,
+                              icon: CoinPouchIcons.shield,
                             ),
                             size: CategorySquircleSize.standard,
                           ),
                           title: Text(l10n.settingsShieldEntryTitle),
                           subtitle: Text(l10n.settingsShieldEntrySub),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(CoinPouchIcons.chevronRight),
                           onTap: _openShield,
                         ),
                       ],
@@ -917,7 +1195,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               children: [
                                 CategorySquircle(
                                   token: categoryColors.utilities.copyWith(
-                                    icon: Icons.translate_rounded,
+                                    icon: CoinPouchIcons.settingsLanguage,
                                   ),
                                   size: CategorySquircleSize.compact,
                                 ),
@@ -985,7 +1263,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               children: [
                                 CategorySquircle(
                                   token: categoryColors.entertainment.copyWith(
-                                    icon: Icons.palette_rounded,
+                                    icon: CoinPouchIcons.settingsTheme,
                                   ),
                                   size: CategorySquircleSize.compact,
                                 ),
@@ -1034,6 +1312,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ],
                         ),
                       ),
+                      const Divider(indent: 64),
+                      SwitchListTile(
+                        key: const ValueKey('settings_glass_effect_switch'),
+                        secondary: CategorySquircle(
+                          token: categoryColors.entertainment.copyWith(
+                            icon: CoinPouchIcons.settingsGlassEffect,
+                          ),
+                          size: CategorySquircleSize.standard,
+                        ),
+                        title: Text(l10n.settingsGlassEffectTitle),
+                        subtitle: Text(
+                          visualPrefs.autoDegradedForFps
+                              ? l10n.settingsGlassEffectAutoDegraded
+                              : (visualPrefs.glassEffectEnabled
+                                    ? l10n.settingsGlassEffectSubOn
+                                    : l10n.settingsGlassEffectSubOff),
+                        ),
+                        value: visualPrefs.glassEffectEnabled,
+                        onChanged: (value) {
+                          CoinPouchHaptics.selection();
+                          unawaited(
+                            ref
+                                .read(visualPreferencesProvider.notifier)
+                                .setGlassEffectEnabled(value),
+                          );
+                        },
+                      ),
+                      const Divider(indent: 64),
+                      SwitchListTile(
+                        key: const ValueKey('settings_booking_feedback_switch'),
+                        secondary: CategorySquircle(
+                          token: categoryColors.salary.copyWith(
+                            icon: CoinPouchIcons.settingsBookingFeedback,
+                          ),
+                          size: CategorySquircleSize.standard,
+                        ),
+                        title: Text(l10n.settingsBookingFeedbackTitle),
+                        subtitle: Text(l10n.settingsBookingFeedbackSub),
+                        value: visualPrefs.bookingSuccessFeedbackEnabled,
+                        onChanged: (value) {
+                          CoinPouchHaptics.selection();
+                          unawaited(
+                            ref
+                                .read(visualPreferencesProvider.notifier)
+                                .setBookingSuccessFeedbackEnabled(value),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -1043,6 +1369,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                 // Group 4: Security & Local Backup
                 _SectionTitle(title: l10n.settingsGroupSecurity),
+                if (backupReminder.shouldShow) ...[
+                  _SettingsBackupReminderBanner(
+                    reminder: backupReminder,
+                    onBackupNow: _showBackupExportDialog,
+                    onDismiss: _dismissBackupReminder,
+                  ),
+                  const SizedBox(height: CoinPouchSpacing.xs),
+                ],
                 ElevatedSurfaceCard(
                   enableRefraction: true,
                   child: Material(
@@ -1053,7 +1387,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         key: const ValueKey('settings_app_lock_switch'),
                         secondary: CategorySquircle(
                           token: categoryColors.subscription.copyWith(
-                            icon: Icons.fingerprint_rounded,
+                            icon: CoinPouchIcons.settingsSecurity,
                           ),
                           size: CategorySquircleSize.standard,
                         ),
@@ -1067,7 +1401,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         key: const ValueKey('settings_pin_tile'),
                         leading: CategorySquircle(
                           token: categoryColors.travel.copyWith(
-                            icon: Icons.pin_outlined,
+                            icon: CoinPouchIcons.settingsBiometric,
                           ),
                           size: CategorySquircleSize.standard,
                         ),
@@ -1104,27 +1438,66 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         key: const ValueKey('settings_backup_export_tile'),
                         leading: CategorySquircle(
                           token: categoryColors.housing.copyWith(
-                            icon: Icons.enhanced_encryption_rounded,
+                            icon: CoinPouchIcons.settingsBackup,
                           ),
                           size: CategorySquircleSize.standard,
                         ),
                         title: Text(l10n.settingsBackupExportLabel),
-                        subtitle: Text(l10n.settingsBackupDescV5),
-                        trailing: const Icon(Icons.chevron_right_rounded),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.settingsBackupDescV5),
+                            if (backupReminder.shouldShow) ...[
+                              const SizedBox(height: CoinPouchSpacing.xxs),
+                              StatusBadge(
+                                key: const ValueKey('settings_backup_due_badge'),
+                                tone: StatusBadgeTone.warning,
+                                icon: CoinPouchIcons.subscriptionCalendar,
+                                label: l10n.backupReminderBadgeDue,
+                                compact: true,
+                              ),
+                            ],
+                          ],
+                        ),
+                        trailing: const Icon(CoinPouchIcons.chevronRight),
                         onTap: _showBackupExportDialog,
+                      ),
+                      const Divider(indent: 64),
+                      ListTile(
+                        key: const ValueKey('settings_plaintext_export_tile'),
+                        leading: CategorySquircle(
+                          token: categoryColors.education.copyWith(
+                            icon: CoinPouchIcons.settingsExport,
+                          ),
+                          size: CategorySquircleSize.standard,
+                        ),
+                        title: Text(l10n.settingsPlaintextExportLabel),
+                        subtitle: Text(l10n.settingsPlaintextExportSub),
+                        trailing: _exportingPlaintext
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(CoinPouchIcons.chevronRight),
+                        onTap: _exportingPlaintext
+                            ? null
+                            : _confirmAndExportPlaintextCsv,
                       ),
                       const Divider(indent: 64),
                       ListTile(
                         key: const ValueKey('settings_backup_restore_tile'),
                         leading: CategorySquircle(
                           token: categoryColors.food.copyWith(
-                            icon: Icons.restore_rounded,
+                            icon: CoinPouchIcons.settingsRestore,
                           ),
                           size: CategorySquircleSize.standard,
                         ),
                         title: Text(l10n.settingsBackupRestoreLabel),
                         subtitle: Text(l10n.settingsBackupRestoreSub),
-                        trailing: const Icon(Icons.chevron_right_rounded),
+                        trailing: const Icon(CoinPouchIcons.chevronRight),
                         onTap: _showBackupRestoreDialog,
                       ),
                       const Divider(indent: 64),
@@ -1132,7 +1505,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         key: const ValueKey('settings_bill_import_tile'),
                         leading: CategorySquircle(
                           token: categoryColors.utilities.copyWith(
-                            icon: Icons.upload_file_rounded,
+                            icon: CoinPouchIcons.settingsRestore,
                           ),
                           size: CategorySquircleSize.standard,
                         ),
@@ -1141,7 +1514,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           l10n.billImportSettingsSub(importBatchCount),
                           style: theme.textTheme.bodyMedium?.tabular,
                         ),
-                        trailing: const Icon(Icons.chevron_right_rounded),
+                        trailing: const Icon(CoinPouchIcons.chevronRight),
                         onTap: _openBillImport,
                       ),
                     ],
@@ -1168,12 +1541,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             Row(
                               children: [
                                 CategorySquircle(
-                                  token: _hasExactAlarmPermission == true
+                                  token: effectiveExactAlarmGranted
                                       ? categoryColors.health.copyWith(
-                                          icon: Icons.notifications_active_rounded,
+                                          icon: CoinPouchIcons.settingsNotifications,
                                         )
                                       : categoryColors.food.copyWith(
-                                          icon: Icons.notifications_off_outlined,
+                                          icon: CoinPouchIcons.settingsNotifications,
                                         ),
                                   size: CategorySquircleSize.standard,
                                 ),
@@ -1203,16 +1576,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           key: const ValueKey(
                                             'settings_exact_alarm_badge',
                                           ),
-                                          tone: _hasExactAlarmPermission == true
+                                          tone: effectiveExactAlarmGranted
                                               ? StatusBadgeTone.success
                                               : StatusBadgeTone.warning,
-                                          icon: _hasExactAlarmPermission == true
+                                          icon: effectiveExactAlarmGranted
                                               ? Icons.check_circle_rounded
                                               : Icons.warning_amber_rounded,
-                                          label:
-                                              _hasExactAlarmPermission == true
-                                              ? l10n.badgeOcrVerified
-                                              : l10n.badgeOcrReview,
+                                          label: effectiveExactAlarmGranted
+                                              ? l10n.permissionStatusGranted
+                                              : l10n.permissionStatusDenied,
                                           compact: true,
                                         ),
                                 ),
@@ -1222,6 +1594,135 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             Text(
                               l10n.permissionBannerBody,
                               style: theme.textTheme.bodySmall,
+                            ),
+                            if (isIOS) ...[
+                              const SizedBox(height: CoinPouchSpacing.sm),
+                              Container(
+                                key: const ValueKey(
+                                  'settings_ios_capability_notice',
+                                ),
+                                padding: const EdgeInsets.all(
+                                  CoinPouchSpacing.sm,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: highContrast
+                                      ? colorScheme.surfaceContainerLow
+                                      : colorScheme.primaryContainer.withValues(
+                                          alpha: isDark ? 0.28 : 0.45,
+                                        ),
+                                  borderRadius:
+                                      CoinPouchRadius.cardBorderRadius,
+                                  border: Border.all(
+                                    color: highContrast
+                                        ? colorScheme.outlineVariant
+                                        : colorScheme.primary.withValues(
+                                            alpha: isDark ? 0.35 : 0.25,
+                                          ),
+                                  ),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      Icons.info_outline_rounded,
+                                      size: 20,
+                                      color: colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: CoinPouchSpacing.xs),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            l10n.iosPlatformNoticeTitle,
+                                            style: theme.textTheme.labelLarge,
+                                          ),
+                                          const SizedBox(
+                                            height: CoinPouchSpacing.xxs,
+                                          ),
+                                          Text(
+                                            l10n.iosPlatformNoticeBody,
+                                            style: theme.textTheme.bodySmall,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: CoinPouchSpacing.sm),
+                            _PermissionStatusRow(
+                              key: const ValueKey(
+                                'settings_perm_row_notifications',
+                              ),
+                              actionKey: const ValueKey(
+                                'settings_perm_action_notifications',
+                              ),
+                              icon: CoinPouchIcons.settingsNotifications,
+                              label: l10n.permissionItemNotifications,
+                              granted: effectiveNotificationsGranted,
+                              grantedLabel: l10n.permissionStatusGranted,
+                              deniedLabel: l10n.permissionStatusDenied,
+                              actionLabel: l10n.permissionActionAuthorize,
+                              onAuthorize: () => _requestSinglePermission(
+                                AppPermissionType.notifications,
+                              ),
+                            ),
+                            if (!isIOS) ...[
+                              const SizedBox(height: CoinPouchSpacing.xs),
+                              _PermissionStatusRow(
+                                key: const ValueKey(
+                                  'settings_perm_row_exactAlarm',
+                                ),
+                                actionKey: const ValueKey(
+                                  'settings_perm_action_exactAlarm',
+                                ),
+                                icon: CoinPouchIcons.subscriptionCalendar,
+                                label: l10n.permissionItemExactAlarm,
+                                granted: effectiveExactAlarmGranted,
+                                grantedLabel: l10n.permissionStatusGranted,
+                                deniedLabel: l10n.permissionStatusDenied,
+                                actionLabel: l10n.permissionActionAuthorize,
+                                onAuthorize: () => _requestSinglePermission(
+                                  AppPermissionType.exactAlarm,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: CoinPouchSpacing.xs),
+                            _PermissionStatusRow(
+                              key: const ValueKey(
+                                'settings_perm_row_microphone',
+                              ),
+                              actionKey: const ValueKey(
+                                'settings_perm_action_microphone',
+                              ),
+                              icon: CoinPouchIcons.settingsVoice,
+                              label: l10n.permissionItemMicrophone,
+                              granted: effectiveMicrophoneGranted,
+                              grantedLabel: l10n.permissionStatusGranted,
+                              deniedLabel: l10n.permissionStatusDenied,
+                              actionLabel: l10n.permissionActionAuthorize,
+                              onAuthorize: () => _requestSinglePermission(
+                                AppPermissionType.microphone,
+                              ),
+                            ),
+                            const SizedBox(height: CoinPouchSpacing.xs),
+                            _PermissionStatusRow(
+                              key: const ValueKey('settings_perm_row_camera'),
+                              actionKey: const ValueKey(
+                                'settings_perm_action_camera',
+                              ),
+                              icon: CoinPouchIcons.camera,
+                              label: l10n.permissionItemCamera,
+                              granted: effectiveCameraGranted,
+                              grantedLabel: l10n.permissionStatusGranted,
+                              deniedLabel: l10n.permissionStatusDenied,
+                              actionLabel: l10n.permissionActionAuthorize,
+                              onAuthorize: () => _requestSinglePermission(
+                                AppPermissionType.camera,
+                              ),
                             ),
                             const SizedBox(height: CoinPouchSpacing.sm),
                             Wrap(
@@ -1248,40 +1749,47 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: CoinPouchSpacing.sm),
-                            Container(
-                              padding: const EdgeInsets.all(CoinPouchSpacing.sm),
-                              decoration: BoxDecoration(
-                                color: highContrast
-                                    ? colorScheme.surfaceContainerLow
-                                    : glassTokens.cardGlassFill.withValues(
-                                        alpha: isDark ? 0.36 : 0.45,
-                                      ),
-                                borderRadius: CoinPouchRadius.cardBorderRadius,
-                                border: Border.all(
+                            if (!isIOS) ...[
+                              const SizedBox(height: CoinPouchSpacing.sm),
+                              Container(
+                                padding: const EdgeInsets.all(
+                                  CoinPouchSpacing.sm,
+                                ),
+                                decoration: BoxDecoration(
                                   color: highContrast
-                                      ? colorScheme.outlineVariant
-                                      : glassTokens.cardGlassBorderTop
-                                            .withValues(
-                                              alpha: isDark ? 0.25 : 0.50,
-                                            ),
+                                      ? colorScheme.surfaceContainerLow
+                                      : glassTokens.cardGlassFill.withValues(
+                                          alpha: isDark ? 0.36 : 0.45,
+                                        ),
+                                  borderRadius:
+                                      CoinPouchRadius.cardBorderRadius,
+                                  border: Border.all(
+                                    color: highContrast
+                                        ? colorScheme.outlineVariant
+                                        : glassTokens.cardGlassBorderTop
+                                              .withValues(
+                                                alpha: isDark ? 0.25 : 0.50,
+                                              ),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.permissionOemTipsTitle,
+                                      style: theme.textTheme.labelLarge,
+                                    ),
+                                    const SizedBox(
+                                      height: CoinPouchSpacing.xxs,
+                                    ),
+                                    Text(
+                                      l10n.permissionOemTipsBody,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.permissionOemTipsTitle,
-                                    style: theme.textTheme.labelLarge,
-                                  ),
-                                  const SizedBox(height: CoinPouchSpacing.xxs),
-                                  Text(
-                                    l10n.permissionOemTipsBody,
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -1295,7 +1803,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               children: [
                                 CategorySquircle(
                                   token: categoryColors.otherExpense.copyWith(
-                                    icon: Icons.verified_user_rounded,
+                                    icon: CoinPouchIcons.shieldCheck,
                                   ),
                                   size: CategorySquircleSize.compact,
                                 ),
@@ -1386,6 +1894,100 @@ class _SectionTitle extends StatelessWidget {
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
           color: Theme.of(context).colorScheme.primary,
         ),
+      ),
+    );
+  }
+}
+
+class _SettingsBackupReminderBanner extends StatelessWidget {
+  const _SettingsBackupReminderBanner({
+    required this.reminder,
+    required this.onBackupNow,
+    required this.onDismiss,
+  });
+
+  final BackupReminderState reminder;
+  final VoidCallback onBackupNow;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final semantic = theme.semanticColors;
+    final title = reminder.lastBackupAtUtc == null
+        ? l10n.backupReminderBannerNeverTitle
+        : l10n.backupReminderBannerOverdueTitle(
+            reminder.daysSinceLastBackup ?? 0,
+          );
+
+    return ElevatedSurfaceCard(
+      key: const ValueKey('settings_backup_reminder_banner'),
+      enableRefraction: false,
+      padding: const EdgeInsets.fromLTRB(
+        CoinPouchSpacing.md,
+        CoinPouchSpacing.sm,
+        CoinPouchSpacing.xs,
+        CoinPouchSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  Icons.shield_outlined,
+                  size: CoinPouchIconSize.md,
+                  color: semantic.warning,
+                ),
+              ),
+              const SizedBox(width: CoinPouchSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: CoinPouchSpacing.xxs),
+                    Text(
+                      l10n.backupReminderBannerBody,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('settings_backup_reminder_dismiss'),
+                tooltip: l10n.actionClose,
+                visualDensity: VisualDensity.compact,
+                onPressed: onDismiss,
+                icon: const Icon(Icons.close_rounded, size: 18),
+              ),
+            ],
+          ),
+          const SizedBox(height: CoinPouchSpacing.xs),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Padding(
+              padding: const EdgeInsets.only(right: CoinPouchSpacing.xs),
+              child: FilledButton.tonalIcon(
+                key: const ValueKey('settings_backup_reminder_cta'),
+                onPressed: onBackupNow,
+                icon: const Icon(Icons.enhanced_encryption_outlined, size: 18),
+                label: Text(l10n.backupReminderActionNow),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1572,6 +2174,9 @@ class _BackupExportDialogState extends ConsumerState<_BackupExportDialog> {
       final outPath = p.join(backupDir.path, 'coinpouch_backup_$stamp.lgbk');
 
       final res = await backupPort.exportEncryptedBackup(passphrase, outPath);
+      await ref
+          .read(backupReminderControllerProvider.notifier)
+          .recordSuccessfulBackup(res.exportedAtUtc);
       if (mounted) {
         setState(() {
           _exporting = false;
@@ -1802,6 +2407,102 @@ class _BackupRestoreDialogState extends ConsumerState<_BackupRestoreDialog> {
               : Text(l10n.actionConfirm),
         ),
       ],
+    );
+  }
+}
+
+class _PermissionStatusRow extends StatelessWidget {
+  const _PermissionStatusRow({
+    super.key,
+    required this.actionKey,
+    required this.icon,
+    required this.label,
+    required this.granted,
+    required this.grantedLabel,
+    required this.deniedLabel,
+    required this.actionLabel,
+    required this.onAuthorize,
+  });
+
+  final Key actionKey;
+  final IconData icon;
+  final String label;
+  final bool granted;
+  final String grantedLabel;
+  final String deniedLabel;
+  final String actionLabel;
+  final VoidCallback onAuthorize;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final glassTokens = theme.glassTokens;
+    final isDark = theme.brightness == Brightness.dark;
+    final highContrast = MediaQuery.highContrastOf(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: CoinPouchSpacing.sm,
+        vertical: CoinPouchSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: highContrast
+            ? colorScheme.surfaceContainerLow
+            : glassTokens.cardGlassFill.withValues(alpha: isDark ? 0.30 : 0.42),
+        borderRadius: CoinPouchRadius.cardBorderRadius,
+        border: Border.all(
+          color: highContrast
+              ? colorScheme.outlineVariant
+              : glassTokens.cardGlassBorderTop.withValues(
+                  alpha: isDark ? 0.22 : 0.45,
+                ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            size: CoinPouchIconSize.sm,
+            color: granted
+                ? colorScheme.primary
+                : colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: CoinPouchSpacing.xs),
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: CoinPouchSpacing.xs),
+          StatusBadge(
+            tone: granted ? StatusBadgeTone.success : StatusBadgeTone.warning,
+            icon: granted
+                ? Icons.check_circle_rounded
+                : Icons.warning_amber_rounded,
+            label: granted ? grantedLabel : deniedLabel,
+            compact: true,
+          ),
+          const SizedBox(width: CoinPouchSpacing.xs),
+          TextButton(
+            key: actionKey,
+            onPressed: onAuthorize,
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(
+                horizontal: CoinPouchSpacing.xs,
+              ),
+              minimumSize: const Size(0, 32),
+            ),
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
     );
   }
 }

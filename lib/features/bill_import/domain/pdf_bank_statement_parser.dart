@@ -1026,7 +1026,7 @@ final class PdfBankStatementParser {
     }
 
     // Plain-text / space-separated OCR Chengdu Bank record:
-    // `20261223 网联前置 支付宝支付 -2.00 2.09 2088000000000001 测试用户 支付宝-支付宝小荷包-自动攒`
+    // `20261223 网联前置 支付宝支付 -2.00 2.09 2088232446818383 胡翔宇 支付宝-支付宝小荷包-自动攒`
     final joined = chunk.join(' ');
     final occurredAtUtc = _extractDatePrefix(joined);
     if (occurredAtUtc == null) {
@@ -1351,7 +1351,7 @@ final class PdfBankStatementParser {
       case _PdfBankProfile.icbc:
         // ICBC rule: when 摘要 is generic (`消费`, `转账`, `充值`, `银联入账`,
         // `无卡支付`, `还款`, `网转`, `退款`, etc.), prefer 对方户名 unless blank/（空）;
-        // when 摘要 is descriptive (`ATM存款`, `微信零钱提现`, `测试用户支付宝余额提现`),
+        // when 摘要 is descriptive (`ATM存款`, `微信零钱提现`, `胡翔宇支付宝余额提现`),
         // prefer 摘要!
         final isGenericSummary =
             cleanSummary.isEmpty ||

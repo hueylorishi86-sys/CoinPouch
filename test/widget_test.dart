@@ -7,6 +7,7 @@ import 'package:coinpouch/app/platform/share_intent_channel.dart';
 import 'package:coinpouch/app/providers/app_preferences_provider.dart';
 import 'package:coinpouch/app/router/app_router.dart';
 import 'package:coinpouch/app/router/workspace_hub_screen.dart';
+import 'package:coinpouch/app/theme/coinpouch_icons.dart';
 import 'package:coinpouch/app/theme/coinpouch_theme.dart';
 import 'package:coinpouch/core/database/app_database.dart';
 import 'package:coinpouch/core/domain/domain.dart';
@@ -147,7 +148,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('dashboard_kpi_pending_claims')),
-          matching: find.text('Reimburse & IOU'),
+          matching: find.text('Balances'),
         ),
         findsOneWidget,
       );
@@ -363,7 +364,12 @@ void main() {
         ProviderScope.containerOf(claimsContext).read(workModeProvider),
         WorkMode.claims,
       );
-      expect(find.text('No reimbursement or IOU records'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('No balance records yet'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('No balance records yet'), findsOneWidget);
 
       // Deep link to /ledger?view=charts lands in Ledger mode Charts sub-view
       router.go(AppRoutePaths.ledgerPath(view: 'charts'));
@@ -423,7 +429,7 @@ void main() {
         expect(
           find.descendant(
             of: tab0,
-            matching: find.byIcon(Icons.account_balance_wallet_rounded),
+            matching: find.byIcon(CoinPouchIcons.settingsDefaultAccount),
           ),
           findsOneWidget,
         );
@@ -443,23 +449,28 @@ void main() {
         // Switch WorkspaceHubScreen pill toggle to WorkMode.claims
         final switcher = find.byKey(const ValueKey('workspace_mode_switcher'));
         await tester.tap(
-          find.descendant(of: switcher, matching: find.text('Reimburse & IOU')),
+          find.descendant(of: switcher, matching: find.text('Balances')),
         );
         await tester.pumpAndSettle();
 
-        // Tab 0 nav destination updates dynamically to IOU + receipt_long_rounded
+        // Tab 0 nav destination updates dynamically to Balances + receipt_long_rounded
         expect(
-          find.descendant(of: tab0, matching: find.text('IOU')),
+          find.descendant(of: tab0, matching: find.text('Balances')),
           findsOneWidget,
         );
         expect(
           find.descendant(
             of: tab0,
-            matching: find.byIcon(Icons.receipt_long_rounded),
+            matching: find.byIcon(CoinPouchIcons.navClaims),
           ),
           findsOneWidget,
         );
-        expect(find.text('No reimbursement or IOU records'), findsOneWidget);
+        await tester.scrollUntilVisible(
+        find.text('No balance records yet'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('No balance records yet'), findsOneWidget);
 
         // v3.2 hides the duplicate corner FAB on Tab 0 (Claims/IOU mode too);
         // the center (+) dock button remains the primary quick-entry trigger.
@@ -476,7 +487,7 @@ void main() {
         expect(
           find.descendant(
             of: tab0,
-            matching: find.byIcon(Icons.account_balance_wallet_rounded),
+            matching: find.byIcon(CoinPouchIcons.settingsDefaultAccount),
           ),
           findsOneWidget,
         );
@@ -576,7 +587,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('dashboard_kpi_pending_claims')),
-          matching: find.text('Reimburse & IOU'),
+          matching: find.text('Balances'),
         ),
         findsOneWidget,
       );
@@ -601,6 +612,11 @@ void main() {
         expect(
           ProviderScope.containerOf(hubContext).read(workModeProvider),
           WorkMode.claims,
+        );
+        await tester.scrollUntilVisible(
+          find.text('Dec Shanghai Trip'),
+          200,
+          scrollable: find.byType(Scrollable).first,
         );
         expect(find.text('Dec Shanghai Trip'), findsOneWidget);
 

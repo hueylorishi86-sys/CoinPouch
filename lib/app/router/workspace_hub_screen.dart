@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/domain/enums.dart';
 import '../../core/widgets/widgets.dart';
 import '../../features/claims/presentation/claims_list_screen.dart';
+import '../../features/ledger/data/monthly_goals_provider.dart';
 import '../../features/ledger/data/v3_insights_providers.dart';
 import '../../features/ledger/presentation/ledger_screen.dart';
 import '../../features/settings/presentation/work_mode_provider.dart';
@@ -64,6 +65,12 @@ class WorkspaceHubScreen extends ConsumerWidget {
     } catch (_) {
       shieldSummary = null;
     }
+    MonthlyGoalsSummary? goalsSummary;
+    try {
+      goalsSummary = ref.watch(currentMonthGoalsSummaryProvider).value;
+    } catch (_) {
+      goalsSummary = null;
+    }
 
     final compactLabels =
         MediaQuery.textScalerOf(context).scale(14) >= 21 ||
@@ -73,8 +80,10 @@ class WorkspaceHubScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: BrandAppBar(
-        shieldLitCount: shieldSummary?.unlockedBadgeCount,
-        shieldTotalCount: shieldSummary?.badges.length,
+        shieldLitCount:
+            goalsSummary?.completedCount ?? shieldSummary?.unlockedBadgeCount,
+        shieldTotalCount:
+            goalsSummary?.totalCount ?? shieldSummary?.badges.length,
         onShieldPressed: () => _openShield(context),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(52),
@@ -113,6 +122,18 @@ class WorkspaceHubScreen extends ConsumerWidget {
                         onChanged: (mode) {
                           // ignore: discarded_futures
                           ref.read(workModeProvider.notifier).setMode(mode);
+                          if (mode == WorkMode.ledger) {
+                            final router = GoRouter.maybeOf(context);
+                            final params = router?.state.uri.queryParameters;
+                            if (params != null &&
+                                (params.containsKey('action') ||
+                                    params.containsKey('filter'))) {
+                              final cleanLocation = AppRoutePaths.workspacePath(
+                                ledgerView: params['view'],
+                              );
+                              router?.go(cleanLocation);
+                            }
+                          }
                         },
                       ),
                     ),

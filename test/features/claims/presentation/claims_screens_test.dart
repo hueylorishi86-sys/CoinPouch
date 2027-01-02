@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:coinpouch/app/l10n/app_localizations.dart';
 import 'package:coinpouch/app/providers/app_preferences_provider.dart';
@@ -23,6 +22,7 @@ import 'package:coinpouch/features/settings/presentation/app_lock_gate.dart';
 import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
 import 'package:coinpouch/features/settlements/presentation/quick_settlement_sheet.dart';
 import 'package:coinpouch/features/settlements/settlements.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -995,9 +995,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('报销借还'), findsOneWidget);
-        expect(find.text('暂无报销或借还记录'), findsOneWidget);
-        final ctx = tester.element(find.text('报销借还'));
+        expect(find.text('往来账'), findsOneWidget);
+        expect(find.text('暂无往来账记录'), findsOneWidget);
+        final ctx = tester.element(find.text('往来账'));
         expect(Theme.of(ctx).brightness, Brightness.dark);
 
         await _closeDbAndUnmount(tester, db, () => dbClosed = true);
@@ -1193,11 +1193,11 @@ void main() {
         );
         await tester.enterText(
           find.byKey(const ValueKey('receipt_merchant_field')),
-          '示例城市加油站',
+          '成都市新都区开源加油站',
         );
         await tester.enterText(
           find.byKey(const ValueKey('receipt_invoice_field')),
-          '26000000000000000001',
+          '26512000004789536526',
         );
         await tester.pump();
 
@@ -1215,8 +1215,8 @@ void main() {
         expect(find.byKey(const ValueKey('open_capture_btn')), findsOneWidget);
         expect(poppedResult, isNotNull);
         expect(poppedResult!.amount, Money(amountMinor: 40700, currencyCode: 'CNY'));
-        expect(poppedResult!.merchant, '示例城市加油站');
-        expect(poppedResult!.invoiceNumber, '26000000000000000001');
+        expect(poppedResult!.merchant, '成都市新都区开源加油站');
+        expect(poppedResult!.invoiceNumber, '26512000004789536526');
 
         // Verify persisted in Drift DB
         final expenses = await db.claimsDao.getExpensesForProject(project.id);
@@ -1245,6 +1245,349 @@ void main() {
         await tester.pump(Duration.zero);
         dbClosed = true;
         await db.close();
+      },
+    );
+
+    testWidgets(
+      'ClaimsListScreen shows Owed to Me / I Owe clarity, due-date badge, and offline reminder text sheet with tone switching and copy',
+      (tester) async {
+        final vault = _FakeAttachmentVault(tempDir);
+        final nowLocal = DateTime.now();
+        final todayUtc = DateTime.utc(
+          nowLocal.year,
+          nowLocal.month,
+          nowLocal.day,
+        );
+        final overdueDateUtc = todayUtc.subtract(const Duration(days: 3));
+
+        final settlementRepo = DriftSettlementRepository(
+          db: db,
+          clockUtc: () => todayUtc,
+        );
+        final lendRecord = await settlementRepo.add(
+          SettlementDraft(
+            kind: SettlementKind.lend,
+            title: '借给小林聚餐费',
+            counterparty: '小林',
+            amount: Money(amountMinor: 28000, currencyCode: 'CNY'),
+            occurredAtUtc: todayUtc.subtract(const Duration(days: 10)),
+            dueAtUtc: overdueDateUtc,
+          ),
+        );
+        await settlementRepo.add(
+          SettlementDraft(
+            kind: SettlementKind.borrow,
+            title: '欠老周停车费',
+            counterparty: '老周',
+            amount: Money(amountMinor: 5000, currencyCode: 'CNY'),
+            occurredAtUtc: todayUtc.subtract(const Duration(days: 2)),
+          ),
+        );
+
+        await tester.pumpWidget(
+          _wrapTestApp(
+            locale: const Locale('zh'),
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              attachmentVaultProvider.overrideWithValue(vault),
+              settlementRepositoryProvider.overrideWithValue(settlementRepo),
+              settlementClockProvider.overrideWithValue(() => todayUtc),
+            ],
+            child: const Scaffold(
+              body: ClaimsListScreen(embeddedInHub: true),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Clarity tiles: 别人欠我 & 我欠别人
+        expect(
+          find.byKey(const ValueKey('balances_owed_to_me_card')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('balances_i_owe_card')),
+          findsOneWidget,
+        );
+        expect(find.text('别人欠我'), findsOneWidget);
+        expect(find.text('我欠别人'), findsOneWidget);
+
+        // Overdue due-date badge rendered on the lend card
+        final overdueFinder = find.text('已逾期 3 天');
+        await tester.scrollUntilVisible(
+          overdueFinder,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(overdueFinder, findsOneWidget);
+
+        // Tap reminder text button -> opens offline reminder sheet
+        final reminderBtn = find.byKey(
+          ValueKey('settlement_reminder_btn_${lendRecord.id}'),
+        );
+        await tester.scrollUntilVisible(
+          reminderBtn,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(reminderBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(reminderBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.text('一键生成催还文案'), findsOneWidget);
+        expect(find.byType(ChoiceChip), findsAtLeastNWidgets(3));
+        expect(
+          find.byKey(const ValueKey('settlement_reminder_tone_gentle')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('settlement_reminder_tone_direct')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('settlement_reminder_tone_reimburse')),
+          findsOneWidget,
+        );
+
+        // Switch tone to direct
+        await tester.tap(
+          find.byKey(const ValueKey('settlement_reminder_tone_direct')),
+        );
+        await tester.pumpAndSettle();
+        final directChip = tester.widget<ChoiceChip>(
+          find.byKey(const ValueKey('settlement_reminder_tone_direct')),
+        );
+        expect(directChip.selected, isTrue);
+
+        // Copy button is present and tappable without throwing
+        final copyBtn = find.text('复制文案');
+        expect(copyBtn, findsOneWidget);
+        await tester.tap(copyBtn);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        await _closeDbAndUnmount(tester, db, () => dbClosed = true);
+      },
+    );
+
+    test(
+      'l10n/app_zh.arb contains zero legacy 报销借还 / 报销与借还 / 报销管理 wording',
+      () {
+        final zhArb = File('l10n/app_zh.arb').readAsStringSync();
+        expect(zhArb.contains('报销借还'), isFalse);
+        expect(zhArb.contains('报销与借还'), isFalse);
+        expect(zhArb.contains('报销管理'), isFalse);
+        expect(zhArb, contains('"settlementSectionTitle": "往来账"'));
+        expect(zhArb, contains('"a11yModeSwitcher": "切换日常记账与往来账模式"'));
+      },
+    );
+
+    testWidgets(
+      'Balances hero net math, receivable/payable direct filtering, due-date urgency sorting, and receivable-only reminder copy flow (<= 3 taps)',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 915);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        String? copiedClipboardText;
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') {
+              final args = call.arguments as Map<Object?, Object?>?;
+              copiedClipboardText = args?['text'] as String?;
+            }
+            return null;
+          },
+        );
+        addTearDown(() {
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          );
+        });
+
+        final vault = _FakeAttachmentVault(tempDir);
+        final nowLocal = DateTime.now();
+        final todayUtc = DateTime.utc(
+          nowLocal.year,
+          nowLocal.month,
+          nowLocal.day,
+        );
+        final settlementRepo = DriftSettlementRepository(
+          db: db,
+          clockUtc: () => todayUtc,
+        );
+
+        // Undated newer record (occurred today)
+        final undatedReimburse = await settlementRepo.add(
+          SettlementDraft(
+            kind: SettlementKind.reimburse,
+            title: '近期报销单',
+            counterparty: '财务部',
+            amount: Money(amountMinor: 15050, currencyCode: 'CNY'),
+            occurredAtUtc: todayUtc,
+          ),
+        );
+        // Due soon (+2 days)
+        final dueSoonBorrow = await settlementRepo.add(
+          SettlementDraft(
+            kind: SettlementKind.borrow,
+            title: '两天后到期欠款',
+            counterparty: '老周',
+            amount: Money(amountMinor: 10025, currencyCode: 'CNY'),
+            occurredAtUtc: todayUtc.subtract(const Duration(days: 5)),
+            dueAtUtc: todayUtc.add(const Duration(days: 2)),
+          ),
+        );
+        // Overdue (-4 days)
+        final overdueLend = await settlementRepo.add(
+          SettlementDraft(
+            kind: SettlementKind.lend,
+            title: '已逾期借出款',
+            counterparty: '阿明',
+            amount: Money(amountMinor: 32075, currencyCode: 'CNY'),
+            occurredAtUtc: todayUtc.subtract(const Duration(days: 14)),
+            dueAtUtc: todayUtc.subtract(const Duration(days: 4)),
+          ),
+        );
+
+        await tester.pumpWidget(
+          _wrapTestApp(
+            locale: const Locale('zh'),
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              attachmentVaultProvider.overrideWithValue(vault),
+              settlementRepositoryProvider.overrideWithValue(settlementRepo),
+              settlementClockProvider.overrideWithValue(() => todayUtc),
+            ],
+            child: const Scaffold(
+              body: ClaimsListScreen(embeddedInHub: true),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Exact integer math:
+        // Owed to Me = 150.50 + 320.75 = 471.25
+        // I Owe = 100.25
+        // Net = +371.00
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('balances_net_position_row')),
+            matching: find.text('+¥371.00'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('balances_owed_to_me_card')),
+            matching: find.text('¥471.25'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('balances_i_owe_card')),
+            matching: find.text('¥100.25'),
+          ),
+          findsOneWidget,
+        );
+        // Urgent due count chip reflects 2 items (overdue + due in 2 days)
+        expect(
+          find.byKey(const ValueKey('claims_hero_due_urgent_chip')),
+          findsOneWidget,
+        );
+        expect(find.text('2 笔到期提醒'), findsOneWidget);
+
+        // Verify due-date urgency sort order: overdue -> due soon -> undated.
+        final overdueY = tester
+            .getTopLeft(find.byKey(ValueKey('settlement_card_${overdueLend.id}')))
+            .dy;
+        final dueSoonY = tester
+            .getTopLeft(find.byKey(ValueKey('settlement_card_${dueSoonBorrow.id}')))
+            .dy;
+        expect(overdueY, lessThan(dueSoonY));
+
+        // Reminder button exists on receivable (lend) but NOT on borrow card.
+        expect(
+          find.byKey(ValueKey('settlement_reminder_btn_${overdueLend.id}')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ValueKey('settlement_reminder_btn_${dueSoonBorrow.id}')),
+          findsNothing,
+        );
+
+        // Tapping "别人欠我" filters directly to receivables (reimburse + lend), hiding borrow.
+        await tester.tap(find.byKey(const ValueKey('balances_owed_to_me_card')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(ValueKey('settlement_card_${overdueLend.id}')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ValueKey('settlement_card_${undatedReimburse.id}')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ValueKey('settlement_card_${dueSoonBorrow.id}')),
+          findsNothing,
+        );
+
+        // Tapping "我欠别人" filters directly to borrow only.
+        await tester.tap(find.byKey(const ValueKey('balances_i_owe_card')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(ValueKey('settlement_card_${dueSoonBorrow.id}')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ValueKey('settlement_card_${overdueLend.id}')),
+          findsNothing,
+        );
+
+        // Toggle back to all and test <= 3-tap reminder copy flow on overdue lend.
+        await tester.tap(find.byKey(const ValueKey('balances_i_owe_card')));
+        await tester.pumpAndSettle();
+        final reminderBtn = find.byKey(
+          ValueKey('settlement_reminder_btn_${overdueLend.id}'),
+        );
+        await tester.ensureVisible(reminderBtn);
+        await tester.tap(reminderBtn); // Tap 1: open reminder sheet
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('settlement_reminder_copy_button')),
+        ); // Tap 2: copy to clipboard
+        await tester.pumpAndSettle();
+        expect(copiedClipboardText, isNotNull);
+        expect(copiedClipboardText, contains('阿明'));
+        expect(copiedClipboardText, contains('¥320.75'));
+        expect(copiedClipboardText, contains('已逾期 4 天'));
+        expect(find.text('催还文案已复制到剪贴板'), findsOneWidget);
+
+        // Settle & archive flow (1 tap) moves overdue lend into settled/archived.
+        final settleBtn = find.byKey(
+          ValueKey('settlement_settle_${overdueLend.id}'),
+        );
+        await tester.ensureVisible(settleBtn);
+        await tester.tap(settleBtn);
+        await tester.pumpAndSettle();
+        expect(find.text('已结清并归档'), findsOneWidget);
+
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('claims_filter_settled')),
+        );
+        await tester.tap(find.byKey(const ValueKey('claims_filter_settled')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(ValueKey('settlement_card_${overdueLend.id}')),
+          findsOneWidget,
+        );
+
+        await tester.pump(const Duration(seconds: 5));
+        await _closeDbAndUnmount(tester, db, () => dbClosed = true);
       },
     );
   });

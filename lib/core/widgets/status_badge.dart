@@ -23,6 +23,7 @@ class StatusBadge extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.tone,
+    this.leading,
     this.compact = false,
     this.borderRadius,
   });
@@ -224,6 +225,7 @@ class StatusBadge extends StatelessWidget {
   final String label;
   final IconData icon;
   final StatusBadgeTone tone;
+  final Widget? leading;
   final bool compact;
   final BorderRadius? borderRadius;
 
@@ -281,11 +283,19 @@ class StatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ExcludeSemantics(
-            child: Icon(
-              icon,
-              size: compact ? 13 : 14,
-              color: fg,
-            ),
+            child: leading != null
+                ? IconTheme(
+                    data: IconThemeData(
+                      color: fg,
+                      size: compact ? 13 : 14,
+                    ),
+                    child: leading!,
+                  )
+                : Icon(
+                    icon,
+                    size: compact ? 13 : 14,
+                    color: fg,
+                  ),
           ),
           const SizedBox(width: CoinPouchSpacing.xxs),
           Flexible(

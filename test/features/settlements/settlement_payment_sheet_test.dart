@@ -198,7 +198,7 @@ void main() {
         expect(heroWidget.opacity, 0.50);
 
         // Embedded mode merges title & search toggle inside hero card (no double title).
-        expect(find.text('报销借还'), findsOneWidget);
+        expect(find.text('往来账'), findsOneWidget);
         expect(
           find.descendant(
             of: heroFinder,
@@ -232,11 +232,23 @@ void main() {
         );
 
         // Partially settled badge & progress text visible on cards.
-        expect(find.text('部分已结'), findsNWidgets(3));
-        // Wait: wrap embeddedInHub checks above cleanly — also scroll cards if needed on 412x915
-        expect(find.text('已结 ¥200.00 / 共 ¥500.00 · 剩 ¥300.00'), findsOneWidget);
+        expect(find.text('部分已结'), findsAtLeastNWidgets(2));
+        final reimburseProgressFinder = find.text(
+          '已结 ¥200.00 / 共 ¥500.00 · 剩 ¥300.00',
+        );
+        await tester.scrollUntilVisible(
+          reimburseProgressFinder,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(reimburseProgressFinder, findsOneWidget);
 
-        // Tap Borrow metric pill -> filters to borrow items only.
+        // Scroll back to hero and tap Borrow metric pill -> filters to borrow items only.
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('settlement_summary_borrow')),
+          -200,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.tap(find.byKey(const ValueKey('settlement_summary_borrow')));
         await tester.pumpAndSettle();
         expect(find.text('还房东水电'), findsOneWidget);

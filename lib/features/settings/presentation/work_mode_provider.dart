@@ -113,10 +113,17 @@ final workModeStorageProvider = Provider<WorkModeStorage>(
 /// persists every mode change offline via [setMode].
 class WorkModeController extends Notifier<WorkMode> {
   int _revision = 0;
+  bool _hasHydrated = false;
+
+  /// Monotonic mutation counter incremented on every explicit mode change.
+  /// Route-sync microtasks capture this value before scheduling so they can
+  /// never overwrite a subsequent user toggle.
+  int get revision => _revision;
 
   @override
   WorkMode build() {
     _revision = 0;
+    _hasHydrated = false;
     final storage = ref.watch(workModeStorageProvider);
     unawaited(_hydrateFromStorage(storage, expectedRevision: _revision));
     return WorkMode.ledger;
@@ -127,16 +134,30 @@ class WorkModeController extends Notifier<WorkMode> {
     required int expectedRevision,
   }) async {
     final stored = await storage.read();
-    if (!ref.mounted || _revision != expectedRevision || stored == null) {
+    if (_hasHydrated || !ref.mounted || _revision != expectedRevision) {
       return;
     }
-    if (state != stored) {
+    _hasHydrated = true;
+    if (stored != null && state != stored) {
       state = stored;
     }
   }
 
+  /// Applies a route-driven mode sync only if no user interaction occurred
+  /// since [expectedRevision] was captured.
+  Future<void> syncFromRoute(
+    WorkMode mode, {
+    required int expectedRevision,
+  }) async {
+    if (!ref.mounted || _revision != expectedRevision) {
+      return;
+    }
+    await setMode(mode);
+  }
+
   /// Updates the live [WorkMode] immediately and persists it offline.
   Future<void> setMode(WorkMode mode) async {
+    _hasHydrated = true;
     _revision++;
     if (state != mode) {
       state = mode;

@@ -6,14 +6,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/l10n/l10n_extensions.dart';
+import '../../../app/platform/app_permissions_channel.dart';
 import '../../../app/router/app_router.dart';
+import '../../../app/theme/coinpouch_icons.dart';
 import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
 import '../../../core/notifications/local_notification_scheduler.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../ledger/data/ledger_providers.dart';
+import '../../ledger/data/monthly_goals_provider.dart';
 import '../../ledger/data/v3_insights_providers.dart';
+import '../../settings/presentation/settings_providers.dart'
+    show appLockControllerProvider;
 import '../data/subscription_providers.dart';
 import '../domain/renewal_scheduler.dart';
 import 'subscription_ui_helpers.dart';
@@ -53,7 +58,11 @@ class SubscriptionsScreen extends ConsumerStatefulWidget {
   ConsumerState<SubscriptionsScreen> createState() => _SubscriptionsScreenState();
 }
 
-class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
+class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen>
+    with AutomaticKeepAliveClientMixin<SubscriptionsScreen> {
+  final ScrollController _scrollController = ScrollController();
+  List<Subscription>? _lastSubscriptions;
+  Map<String, ExchangeRate>? _lastRates;
   SubscriptionBillingViewMode _viewMode = SubscriptionBillingViewMode.monthly;
   late SubscriptionFilterTab _activeFilter;
   bool _showOemTips = false;
@@ -61,9 +70,18 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   final Set<String> _loggingSubscriptionIds = <String>{};
 
   @override
+  bool get wantKeepAlive => true;
+
+  @override
   void initState() {
     super.initState();
     _activeFilter = _parseInitialFilter(widget.initialFilter);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -107,17 +125,32 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   }
 
   Future<void> _openNotificationSettings() async {
+    Future<void> perform() async {
+      try {
+        final scheduler = ref.read(notificationSchedulerProvider);
+        await scheduler.requestPermissions();
+        if (scheduler is LocalNotificationScheduler) {
+          await scheduler.openAppNotificationSettings();
+        }
+      } catch (_) {
+        if (mounted) {
+          _navigate(AppRoutePaths.settings, push: false);
+        }
+      }
+      try {
+        await ref.read(appPermissionsControllerProvider.notifier).refresh();
+      } catch (_) {}
+      try {
+        ref.invalidate(subscriptionsExactAlarmPermissionProvider);
+      } catch (_) {}
+    }
+
     try {
-      final scheduler = ref.read(notificationSchedulerProvider);
-      await scheduler.requestPermissions();
-      if (scheduler is LocalNotificationScheduler) {
-        await scheduler.openAppNotificationSettings();
-      }
-      ref.invalidate(subscriptionsExactAlarmPermissionProvider);
+      await ref
+          .read(appLockControllerProvider.notifier)
+          .runWithLockSuppressed(perform);
     } catch (_) {
-      if (mounted) {
-        _navigate(AppRoutePaths.settings, push: false);
-      }
+      await perform();
     }
   }
 
@@ -228,12 +261,19 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = context.l10n;
     final displayCurrency = CurrencyRegistry.of(
       ref.watch(subscriptionsBaseCurrencyProvider),
     ).code;
     final subsAsync = ref.watch(subscriptionsStreamProvider);
     final ratesAsync = ref.watch(subscriptionsExchangeRatesProvider(displayCurrency));
+    if (subsAsync.value != null) {
+      _lastSubscriptions = subsAsync.value;
+    }
+    if (ratesAsync.value != null) {
+      _lastRates = ratesAsync.value;
+    }
     final exactAlarmAsync = ref.watch(subscriptionsExactAlarmPermissionProvider);
     final scheduler = ref.watch(renewalSchedulerProvider);
     final todayUtc = toUtcCalendarDate(ref.watch(subscriptionsClockProvider)().toUtc());
@@ -248,11 +288,19 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
     } catch (_) {
       shieldSummary = null;
     }
+    MonthlyGoalsSummary? goalsSummary;
+    try {
+      goalsSummary = ref.watch(currentMonthGoalsSummaryProvider).value;
+    } catch (_) {
+      goalsSummary = null;
+    }
 
     return Scaffold(
       appBar: BrandAppBar(
-        shieldLitCount: shieldSummary?.unlockedBadgeCount,
-        shieldTotalCount: shieldSummary?.badges.length,
+        shieldLitCount:
+            goalsSummary?.completedCount ?? shieldSummary?.unlockedBadgeCount,
+        shieldTotalCount:
+            goalsSummary?.totalCount ?? shieldSummary?.badges.length,
         onShieldPressed: () {
           CoinPouchHaptics.lightTap();
           _navigate(AppRoutePaths.shield, push: true);
@@ -261,7 +309,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           IconButton(
             tooltip: l10n.subsNewTitle,
             onPressed: () => _navigate(AppRoutePaths.subscriptionNew),
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(CoinPouchIcons.add),
           ),
         ],
       ),
@@ -273,18 +321,17 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                 ? CoinPouchSpacing.xl
                 : CoinPouchSpacing.md;
 
-            if (subsAsync.hasError) {
+            if (subsAsync.hasError && _lastSubscriptions == null) {
               return _SubscriptionsErrorView(
                 horizontalPadding: horizontalPadding,
                 onRetry: () => ref.invalidate(subscriptionsStreamProvider),
               );
             }
-            if (subsAsync.isLoading || ratesAsync.isLoading) {
+            final allSubs = subsAsync.value ?? _lastSubscriptions;
+            final rates = ratesAsync.value ?? _lastRates;
+            if (allSubs == null || rates == null) {
               return _SubscriptionsLoadingView(horizontalPadding: horizontalPadding);
             }
-
-            final allSubs = subsAsync.value ?? const <Subscription>[];
-            final rates = ratesAsync.value ?? const <String, ExchangeRate>{};
 
             if (allSubs.isEmpty) {
               return Center(
@@ -301,11 +348,11 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                     ),
                     child: EmptyStateCard(
                       key: const ValueKey('subs_empty_state'),
-                      icon: Icons.event_available_rounded,
+                      icon: CoinPouchIcons.subscriptionCalendar,
                       title: l10n.subsEmptyTitle,
                       description: l10n.subsEmptyBody,
                       primaryActionLabel: l10n.subsEmptyPrimaryCta,
-                      primaryActionIcon: Icons.add_alarm_rounded,
+                      primaryActionIcon: CoinPouchIcons.add,
                       onPrimaryAction: () => _navigate(AppRoutePaths.subscriptionNew),
                     ),
                   ),
@@ -372,6 +419,8 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                   maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
                 ),
                 child: CustomScrollView(
+                  key: const PageStorageKey<String>('subscriptions_scroll_view'),
+                  controller: _scrollController,
                   slivers: [
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(
@@ -693,35 +742,35 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
       if (dueToday.isNotEmpty)
         _SubscriptionBucket(
           title: l10n.subsBucketDueToday,
-          icon: Icons.notifications_active_rounded,
+          icon: CoinPouchIcons.subscriptionAlert,
           tone: StatusBadgeTone.danger,
           items: dueToday,
         ),
       if (next7Days.isNotEmpty)
         _SubscriptionBucket(
           title: l10n.subsBucketNext7Days,
-          icon: Icons.alarm_rounded,
+          icon: CoinPouchIcons.subscriptionCalendar,
           tone: StatusBadgeTone.warning,
           items: next7Days,
         ),
       if (thisMonth.isNotEmpty)
         _SubscriptionBucket(
           title: l10n.subsBucketThisMonth,
-          icon: Icons.calendar_month_outlined,
+          icon: CoinPouchIcons.subscriptionCalendar,
           tone: StatusBadgeTone.info,
           items: thisMonth,
         ),
       if (later.isNotEmpty)
         _SubscriptionBucket(
           title: l10n.subsBucketLater,
-          icon: Icons.schedule_rounded,
+          icon: CoinPouchIcons.subscription,
           tone: StatusBadgeTone.neutral,
           items: later,
         ),
       if (cancelled.isNotEmpty)
         _SubscriptionBucket(
           title: l10n.subsBucketCancelled,
-          icon: Icons.cancel_outlined,
+          icon: CoinPouchIcons.close,
           tone: StatusBadgeTone.neutral,
           items: cancelled,
         ),
@@ -860,7 +909,7 @@ class _SpendHealthBannerCard extends StatelessWidget {
           const SizedBox(height: CoinPouchSpacing.md),
           HeroMetricPill(
             key: const ValueKey('subs_ledger_share_pill'),
-            leadingIcon: Icons.pie_chart_outline_rounded,
+            leadingIcon: CoinPouchIcons.chartPie,
             label: l10n.ledgerFilterSubscription,
             valueText: l10n.subLedgerSpendRatioPill(sharePercentText),
           ),
@@ -870,17 +919,17 @@ class _SpendHealthBannerCard extends StatelessWidget {
             runSpacing: CoinPouchSpacing.xs,
             children: [
               _HeroInlinePill(
-                icon: Icons.autorenew_rounded,
+                icon: CoinPouchIcons.subscription,
                 label: l10n.subsActiveCount(activeCount),
               ),
               if (trialCount > 0)
                 _HeroInlinePill(
-                  icon: Icons.timer_outlined,
+                  icon: CoinPouchIcons.subscriptionCalendar,
                   label: l10n.subsTrialCount(trialCount),
                 ),
               if (potentialMonthlySavings.isPositive)
                 _HeroInlinePill(
-                  icon: Icons.savings_outlined,
+                  icon: CoinPouchIcons.piggyBank,
                   label: l10n.subsPotentialSavings(
                     potentialMonthlySavings.format(locale: locale),
                   ),
@@ -1238,7 +1287,7 @@ class _SubscriptionTimelineCard extends StatelessWidget {
               if (!isCancelled && offsetsSummary.isNotEmpty)
                 StatusBadge(
                   label: offsetsSummary,
-                  icon: Icons.notifications_none_rounded,
+                  icon: CoinPouchIcons.subscriptionAlert,
                   tone: StatusBadgeTone.neutral,
                   compact: true,
                 ),
@@ -1269,7 +1318,7 @@ class _SubscriptionTimelineCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(
-                            Icons.add_task_rounded,
+                            CoinPouchIcons.check,
                             size: CoinPouchIconSize.sm,
                           ),
                     label: Text(l10n.subLedgerLogAndAdvance),
@@ -1309,7 +1358,7 @@ class _SubscriptionTimelineCard extends StatelessWidget {
           borderRadius: CoinPouchRadius.cardBorderRadius,
         ),
         child: Icon(
-          Icons.delete_outline_rounded,
+          CoinPouchIcons.delete,
           color: colorScheme.onErrorContainer,
         ),
       ),
@@ -1336,6 +1385,7 @@ class _NotificationPermissionBanner extends StatelessWidget {
     final semantic = theme.semanticColors;
 
     return ElevatedSurfaceCard(
+      enableRefraction: false,
       backgroundColor: semantic.warningContainer.withValues(alpha: 0.50),
       borderColor: semantic.warningBorder.withValues(alpha: 0.55),
       shadows: const <BoxShadow>[],
@@ -1348,7 +1398,7 @@ class _NotificationPermissionBanner extends StatelessWidget {
             children: [
               ExcludeSemantics(
                 child: Icon(
-                  Icons.notifications_off_outlined,
+                  CoinPouchIcons.subscriptionAlert,
                   color: semantic.onWarningContainer,
                 ),
               ),
@@ -1429,6 +1479,7 @@ class _ReminderErrorBanner extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return ElevatedSurfaceCard(
+      enableRefraction: false,
       backgroundColor: colorScheme.errorContainer.withValues(alpha: 0.55),
       borderColor: colorScheme.error.withValues(alpha: 0.55),
       shadows: const <BoxShadow>[],
@@ -1437,7 +1488,7 @@ class _ReminderErrorBanner extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: Icon(
-              Icons.error_outline_rounded,
+              CoinPouchIcons.warning,
               color: colorScheme.onErrorContainer,
             ),
           ),

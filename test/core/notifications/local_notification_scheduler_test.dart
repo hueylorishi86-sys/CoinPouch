@@ -30,8 +30,12 @@ final class _ScheduledCall {
 final class _FakeNotificationPluginAdapter implements NotificationPluginAdapter {
   bool initialized = false;
   bool permissionGranted = true;
+  bool notificationsEnabled = true;
   bool exactAlarmPermitted = true;
+  bool exactAlarmRequestResult = true;
   bool openedSettings = true;
+  int areNotificationsEnabledCalls = 0;
+  int requestExactAlarmPermissionCalls = 0;
 
   final List<_ScheduledCall> scheduledCalls = <_ScheduledCall>[];
   final List<int> cancelledIds = <int>[];
@@ -48,7 +52,19 @@ final class _FakeNotificationPluginAdapter implements NotificationPluginAdapter 
   Future<bool> requestPermissions() async => permissionGranted;
 
   @override
+  Future<bool> areNotificationsEnabled() async {
+    areNotificationsEnabledCalls++;
+    return notificationsEnabled;
+  }
+
+  @override
   Future<bool> hasExactAlarmPermission() async => exactAlarmPermitted;
+
+  @override
+  Future<bool> requestExactAlarmPermission() async {
+    requestExactAlarmPermissionCalls++;
+    return exactAlarmRequestResult;
+  }
 
   @override
   Future<bool> openAppNotificationSettings() async => openedSettings;
@@ -122,12 +138,28 @@ void main() {
     test('delegates permission checks and openAppNotificationSettings to plugin adapter', () async {
       fakePlugin
         ..permissionGranted = true
+        ..notificationsEnabled = true
         ..exactAlarmPermitted = false
+        ..exactAlarmRequestResult = true
         ..openedSettings = true;
 
       expect(await scheduler.requestPermissions(), isTrue);
+      expect(await scheduler.areNotificationsEnabled(), isTrue);
       expect(await scheduler.hasExactAlarmPermission(), isFalse);
+      expect(await scheduler.requestExactAlarmPermission(), isTrue);
       expect(await scheduler.openAppNotificationSettings(), isTrue);
+      expect(fakePlugin.areNotificationsEnabledCalls, 1);
+      expect(fakePlugin.requestExactAlarmPermissionCalls, 1);
+    });
+
+    test('areNotificationsEnabled and requestExactAlarmPermission reflect false cleanly', () async {
+      fakePlugin
+        ..notificationsEnabled = false
+        ..exactAlarmRequestResult = false;
+
+      expect(await scheduler.areNotificationsEnabled(), isFalse);
+      expect(await scheduler.requestExactAlarmPermission(), isFalse);
+      expect(fakePlugin.initialized, isTrue);
     });
   });
 

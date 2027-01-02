@@ -374,15 +374,39 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      final pressedScale = tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale;
-      expect(pressedScale, closeTo(0.95, 0.001));
+      final pressedTransform = tester.widget<Transform>(
+        find
+            .descendant(
+              of: find.byType(TactilePressScale),
+              matching: find.byType(Transform),
+            )
+            .first,
+      );
+      expect(pressedTransform.transform.storage[0], lessThan(1.0));
+      await tester.pumpAndSettle();
+      final settledPressedTransform = tester.widget<Transform>(
+        find
+            .descendant(
+              of: find.byType(TactilePressScale),
+              matching: find.byType(Transform),
+            )
+            .first,
+      );
+      expect(settledPressedTransform.transform.storage[0], closeTo(0.95, 0.005));
 
       await gesture.up();
       await tester.pumpAndSettle();
       expect(tapped, isTrue);
 
-      final releasedScale = tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale;
-      expect(releasedScale, closeTo(1.0, 0.001));
+      final releasedTransform = tester.widget<Transform>(
+        find
+            .descendant(
+              of: find.byType(TactilePressScale),
+              matching: find.byType(Transform),
+            )
+            .first,
+      );
+      expect(releasedTransform.transform.storage[0], closeTo(1.0, 0.005));
     });
 
     testWidgets('TactilePressScale suppresses transform under disableAnimations while keeping tap', (
@@ -409,7 +433,15 @@ void main() {
         tester.getCenter(find.text('Reduced Motion Press')),
       );
       await tester.pump();
-      expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1.0);
+      final reducedTransform = tester.widget<Transform>(
+        find
+            .descendant(
+              of: find.byType(TactilePressScale),
+              matching: find.byType(Transform),
+            )
+            .first,
+      );
+      expect(reducedTransform.transform.storage[0], 1.0);
       await gesture.up();
       await tester.pump();
       expect(tapped, isTrue);

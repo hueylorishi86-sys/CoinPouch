@@ -34,6 +34,7 @@ class GradientHeroCard extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.enablePressScale = true,
+    this.translucentGlassTint = false,
   });
 
   final Widget child;
@@ -49,6 +50,11 @@ class GradientHeroCard extends StatelessWidget {
   final VoidCallback? onTap;
   final String? semanticLabel;
   final bool enablePressScale;
+
+  /// When `true`, softens the hero gradient into a crystal-translucent tint
+  /// veil and omits duplicate outer shadows so an outer [GlassSurface] /
+  /// `AdaptiveGlass` refraction layer and specular rim shine through clearly.
+  final bool translucentGlassTint;
 
   static Gradient _applyOpacityToGradient(Gradient source, double opacity) {
     final factor = opacity.clamp(0.0, 1.0);
@@ -100,7 +106,8 @@ class GradientHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final heroTokens = Theme.of(context).heroTokens;
     final radius = BorderRadius.all(Radius.circular(borderRadius));
-    final clampedOpacity = opacity.clamp(0.0, 1.0);
+    final clampedOpacity = (translucentGlassTint ? opacity * 0.68 : opacity)
+        .clamp(0.0, 1.0);
     final baseGradient =
         gradient ??
         switch (variant) {
@@ -125,21 +132,23 @@ class GradientHeroCard extends StatelessWidget {
     final shadowScale = clampedOpacity >= 0.999
         ? 1.0
         : (0.45 + 0.55 * clampedOpacity);
-    final resolvedShadows = clampedOpacity >= 0.999
-        ? heroTokens.heroShadows
-        : heroTokens.heroShadows
-            .map(
-              (shadow) => BoxShadow(
-                color: shadow.color.withValues(
-                  alpha: shadow.color.a * shadowScale,
-                ),
-                offset: shadow.offset,
-                blurRadius: shadow.blurRadius,
-                spreadRadius: shadow.spreadRadius,
-                blurStyle: shadow.blurStyle,
-              ),
-            )
-            .toList(growable: false);
+    final resolvedShadows = translucentGlassTint
+        ? const <BoxShadow>[]
+        : (clampedOpacity >= 0.999
+              ? heroTokens.heroShadows
+              : heroTokens.heroShadows
+                    .map(
+                      (shadow) => BoxShadow(
+                        color: shadow.color.withValues(
+                          alpha: shadow.color.a * shadowScale,
+                        ),
+                        offset: shadow.offset,
+                        blurRadius: shadow.blurRadius,
+                        spreadRadius: shadow.spreadRadius,
+                        blurStyle: shadow.blurStyle,
+                      ),
+                    )
+                    .toList(growable: false));
 
     Widget body = Padding(
       padding: padding,

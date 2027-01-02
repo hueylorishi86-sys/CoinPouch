@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:coinpouch/app/providers/app_preferences_provider.dart';
@@ -23,12 +24,41 @@ final appLockClockProvider = Provider<DateTime Function()>(
 
 /// Holds the user's preferred default base currency (ISO 4217, e.g. `'CNY'`).
 class DefaultBaseCurrencyNotifier extends Notifier<String> {
+  int _revision = 0;
+  Future<void>? _hydrationFuture;
+
   @override
-  String build() => 'CNY';
+  String build() {
+    _revision = 0;
+    final coordinator = ref.watch(appPreferencesCoordinatorProvider);
+    _hydrationFuture = _hydrate(coordinator, expectedRevision: _revision);
+    unawaited(_hydrationFuture);
+    return 'CNY';
+  }
+
+  /// Waits for initial storage hydration to complete (useful in tests).
+  Future<void> ensureLoaded() => _hydrationFuture ?? Future<void>.value();
+
+  Future<void> _hydrate(
+    AppPreferencesStoreCoordinator coordinator, {
+    required int expectedRevision,
+  }) async {
+    final snapshot = await coordinator.loadInitial();
+    if (!ref.mounted || _revision != expectedRevision || snapshot == null) {
+      return;
+    }
+    if (state != snapshot.defaultBaseCurrency) {
+      state = snapshot.defaultBaseCurrency;
+    }
+  }
 
   void setCurrency(String currencyCode) {
     final normalized = CurrencyRegistry.of(currencyCode).code;
+    _revision++;
     state = normalized;
+    ref
+        .read(appPreferencesCoordinatorProvider)
+        .persistDefaultBaseCurrency(normalized);
   }
 }
 
@@ -154,6 +184,7 @@ class AppLockController extends Notifier<AppLockState> {
   int _suppressionCount = 0;
   int _activeAuthCount = 0;
   int _suppressionEpoch = 0;
+  int _revision = 0;
   DateTime? _suppressUntil;
   DateTime? _authGraceUntil;
 
@@ -217,6 +248,7 @@ class AppLockController extends Notifier<AppLockState> {
     _suppressionCount = 0;
     _activeAuthCount = 0;
     _suppressionEpoch = 0;
+    _revision = 0;
     _suppressUntil = null;
     _authGraceUntil = null;
     Future<void>.microtask(refresh);
@@ -224,12 +256,13 @@ class AppLockController extends Notifier<AppLockState> {
   }
 
   Future<void> refresh({bool preserveUnlockState = false}) async {
+    final expectedRevision = ++_revision;
     try {
       final service = ref.read(appLockServiceProvider);
       final enabled = await service.isLockEnabled();
       final hasPin = await service.hasPin();
       final biometricAvailable = await service.isBiometricAvailable();
-      if (!ref.mounted) return;
+      if (!ref.mounted || _revision != expectedRevision) return;
       final unlocked = preserveUnlockState
           ? (enabled ? state.isUnlocked : true)
           : !enabled;
@@ -243,12 +276,13 @@ class AppLockController extends Notifier<AppLockState> {
     } catch (_) {
       // Gracefully fall back when secure storage / biometric platform channels
       // are unavailable (e.g. standalone widget tests without lock overrides).
-      if (!ref.mounted) return;
+      if (!ref.mounted || _revision != expectedRevision) return;
       state = const AppLockState(isLoaded: true, isUnlocked: true);
     }
   }
 
   Future<void> setLockEnabled(bool enabled) async {
+    _revision++;
     final service = ref.read(appLockServiceProvider);
     await service.setLockEnabled(enabled);
     if (!ref.mounted) return;
@@ -260,6 +294,7 @@ class AppLockController extends Notifier<AppLockState> {
   }
 
   Future<void> setPin(String pin) async {
+    _revision++;
     final service = ref.read(appLockServiceProvider);
     await service.setPin(pin);
     if (!ref.mounted) return;
@@ -267,6 +302,7 @@ class AppLockController extends Notifier<AppLockState> {
   }
 
   Future<void> clearPin() async {
+    _revision++;
     final service = ref.read(appLockServiceProvider);
     await service.clearPin();
     if (!ref.mounted) return;

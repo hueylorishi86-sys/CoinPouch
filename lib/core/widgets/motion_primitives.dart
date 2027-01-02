@@ -1,11 +1,17 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/providers/visual_preferences_provider.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
 import '../../app/theme/coinpouch_glass_tokens.dart';
+import '../../app/theme/coinpouch_icons.dart';
+import '../../app/theme/coinpouch_semantic_colors.dart';
 import '../money/money.dart';
+import 'dynamic_glass_backdrop.dart';
 import 'glass_surface.dart';
 import 'money_text.dart';
 
@@ -144,25 +150,33 @@ class _AnimatedMoneyTextState extends State<AnimatedMoneyText> {
   }
 }
 
-/// Interruptible tactile press-scale wrapper (`0.975` default) with elastic
-/// spring-back ([CoinPouchMotion.fluidSpring]) and a subtle fingertip liquid
-/// specular bloom using a passive [Listener] so child [InkWell] /
-/// [GestureDetector] tap semantics are never intercepted (`docs/UI_V3_SPEC.md`
-/// §3.3 & v3.2 motion upgrade).
+/// Interruptible tactile press-scale wrapper (`0.97` default) driven by a
+/// physical [SpringSimulation] (`mass: 1.0, stiffness: 420.0, damping: 24.0`)
+/// and a subtle fingertip liquid specular bloom using a passive [Listener] so
+/// child [InkWell] / [GestureDetector] tap semantics are never intercepted.
 ///
-/// Under `MediaQuery.disableAnimationsOf(context) == true`, suppresses visual
-/// transform and bloom while preserving optional haptic acknowledgment.
+/// Under `MediaQuery.disableAnimationsOf(context) == true`, snaps immediately
+/// to `1.0` and suppresses visual bloom while preserving optional haptic
+/// acknowledgment.
 class TactilePressScale extends StatefulWidget {
   const TactilePressScale({
     super.key,
     required this.child,
-    this.pressedScale = 0.975,
+    this.pressedScale = 0.97,
     this.duration = const Duration(milliseconds: 140),
     this.enabled = true,
     this.enableHaptic = false,
     this.enableTouchGlow = true,
     this.hapticSlot = CoinPouchHapticSlot.selection,
   });
+
+  /// Physical iOS spring parameters used for press compression & release
+  /// overshoot (`zeta ~ 0.59`, crisp ~280–350ms settle feel).
+  static const SpringDescription pressSpring = SpringDescription(
+    mass: 1.0,
+    stiffness: 420.0,
+    damping: 24.0,
+  );
 
   final Widget child;
   final double pressedScale;
@@ -177,14 +191,19 @@ class TactilePressScale extends StatefulWidget {
 }
 
 class _TactilePressScaleState extends State<TactilePressScale>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   bool _pressed = false;
   Offset? _pointerLocalPosition;
+  late final AnimationController _scaleController;
   late final AnimationController _glowController;
 
   @override
   void initState() {
     super.initState();
+    _scaleController = AnimationController.unbounded(
+      vsync: this,
+      value: 1.0,
+    );
     _glowController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 220),
@@ -193,10 +212,28 @@ class _TactilePressScaleState extends State<TactilePressScale>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _snapToRest();
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant TactilePressScale oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.enabled && _pressed) {
       _pressed = false;
+      _snapToRest();
+    }
+  }
+
+  void _snapToRest() {
+    if (_scaleController.isAnimating || _scaleController.value != 1.0) {
+      _scaleController.stop();
+      _scaleController.value = 1.0;
+    }
+    if (_glowController.isAnimating || _glowController.value != 0.0) {
       _glowController.stop();
       _glowController.value = 0.0;
     }
@@ -204,6 +241,8 @@ class _TactilePressScaleState extends State<TactilePressScale>
 
   @override
   void dispose() {
+    _scaleController.stop();
+    _scaleController.dispose();
     _glowController.dispose();
     super.dispose();
   }
@@ -222,14 +261,26 @@ class _TactilePressScaleState extends State<TactilePressScale>
       CoinPouchHaptics.trigger(widget.hapticSlot);
     }
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    if (widget.enableTouchGlow && !disableAnimations) {
-      if (next) {
-        _glowController.forward();
-      } else {
-        _glowController.reverse();
+    if (disableAnimations) {
+      _snapToRest();
+    } else {
+      final targetScale = next ? widget.pressedScale : 1.0;
+      final simulation = SpringSimulation(
+        TactilePressScale.pressSpring,
+        _scaleController.value,
+        targetScale,
+        _scaleController.velocity,
+      );
+      _scaleController.animateWith(simulation);
+      if (widget.enableTouchGlow) {
+        if (next) {
+          _glowController.forward();
+        } else {
+          _glowController.reverse();
+        }
+      } else if (_glowController.value != 0.0) {
+        _glowController.value = 0.0;
       }
-    } else if (_glowController.value != 0.0) {
-      _glowController.value = 0.0;
     }
     setState(() {
       _pressed = next;
@@ -244,13 +295,6 @@ class _TactilePressScaleState extends State<TactilePressScale>
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final resolvedScale = (!disableAnimations && _pressed) ? widget.pressedScale : 1.0;
-    final scaleDuration = _pressed
-        ? Duration(milliseconds: math.min(95, widget.duration.inMilliseconds))
-        : widget.duration;
-    final scaleCurve = _pressed
-        ? CoinPouchMotion.softSpring
-        : CoinPouchMotion.fluidSpring;
 
     final innerChild = (widget.enableTouchGlow && !disableAnimations)
         ? CustomPaint(
@@ -270,11 +314,18 @@ class _TactilePressScaleState extends State<TactilePressScale>
       onPointerDown: (event) => _setPressed(true, localPosition: event.localPosition),
       onPointerUp: (_) => _setPressed(false),
       onPointerCancel: (_) => _setPressed(false),
-      child: AnimatedScale(
-        scale: resolvedScale,
-        duration: CoinPouchMotion.resolveDuration(context, scaleDuration),
-        curve: scaleCurve,
+      child: AnimatedBuilder(
+        animation: _scaleController,
         child: innerChild,
+        builder: (context, child) {
+          final currentScale = disableAnimations
+              ? 1.0
+              : _scaleController.value.clamp(0.85, 1.15);
+          return Transform.scale(
+            scale: currentScale,
+            child: child,
+          );
+        },
       ),
     );
   }
@@ -322,14 +373,14 @@ class _LiquidTouchBloomPainter extends CustomPainter {
   }
 }
 
-/// Timer-free bounded staggered entrance (`<= 320ms` total, capped at
+/// Timer-free bounded staggered entrance (`<= 380ms` total, capped at
 /// [maxStaggerIndex] steps) built on a single [TweenAnimationBuilder] +
 /// [Interval] curve (`docs/UI_V3_SPEC.md` §3.3).
 ///
 /// Guarantees ZERO `Future.delayed` / `Timer` allocations and cleanly passes
 /// [child] through untouched (and drops `Opacity` / `Transform` once settled)
 /// so all `pumpAndSettle()` widget tests complete swiftly and cleanly.
-class StaggeredEntrance extends StatelessWidget {
+class StaggeredEntrance extends StatefulWidget {
   const StaggeredEntrance({
     super.key,
     required this.child,
@@ -340,7 +391,15 @@ class StaggeredEntrance extends StatelessWidget {
     this.stepDelay = CoinPouchMotion.listStaggerStep,
   });
 
-  static const int _maxTotalBudgetMs = 320;
+  static const int _maxTotalBudgetMs = 380;
+
+  /// Physical iOS spring parameters used for press compression & release
+  /// overshoot (`zeta ~ 0.59`, crisp ~280–350ms settle feel).
+  static const SpringDescription pressSpring = SpringDescription(
+    mass: 1.0,
+    stiffness: 420.0,
+    damping: 24.0,
+  );
 
   final Widget child;
   final int index;
@@ -350,16 +409,25 @@ class StaggeredEntrance extends StatelessWidget {
   final Duration stepDelay;
 
   @override
+  State<StaggeredEntrance> createState() => _StaggeredEntranceState();
+}
+
+class _StaggeredEntranceState extends State<StaggeredEntrance> {
+  bool _hasSettled = false;
+
+  @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      return child;
+    if (_hasSettled || MediaQuery.disableAnimationsOf(context)) {
+      _hasSettled = true;
+      return widget.child;
     }
 
-    final clampedIndex = index.clamp(0, math.max(0, maxStaggerIndex)).toInt();
-    final delayMs = clampedIndex * stepDelay.inMilliseconds;
+    final clampedIndex =
+        widget.index.clamp(0, math.max(0, widget.maxStaggerIndex)).toInt();
+    final delayMs = clampedIndex * widget.stepDelay.inMilliseconds;
     final totalMs = math.min<int>(
-      _maxTotalBudgetMs,
-      math.max<int>(1, delayMs + duration.inMilliseconds),
+      StaggeredEntrance._maxTotalBudgetMs,
+      math.max<int>(1, delayMs + widget.duration.inMilliseconds),
     );
     final startFraction = (delayMs / totalMs).clamp(0.0, 0.55);
 
@@ -371,7 +439,14 @@ class StaggeredEntrance extends StatelessWidget {
         1.0,
         curve: CoinPouchMotion.emphasizedDecel,
       ),
-      child: child,
+      onEnd: () {
+        if (mounted && !_hasSettled) {
+          setState(() {
+            _hasSettled = true;
+          });
+        }
+      },
+      child: widget.child,
       builder: (context, progress, staticChild) {
         if (progress >= 1.0) {
           return staticChild!;
@@ -380,7 +455,7 @@ class StaggeredEntrance extends StatelessWidget {
         return Opacity(
           opacity: clamped,
           child: Transform.translate(
-            offset: Offset(0, slideOffsetY * (1.0 - clamped)),
+            offset: Offset(0, widget.slideOffsetY * (1.0 - clamped)),
             child: staticChild,
           ),
         );
@@ -707,6 +782,233 @@ class _PillSegmentButton<T> extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shows a lightweight, non-blocking floating overlay pill with a crisp
+/// spring-animated checkmark confirming a saved booking entry.
+///
+/// - No-ops when [CoinPouchGlassScope.bookingFeedbackEnabledOf] is `false`.
+/// - Respects `MediaQuery.disableAnimationsOf(context)` (snaps in/out cleanly).
+/// - Safe when `Overlay.maybeOf(context)` is `null`.
+/// - Skips overlay timer under [DynamicGlassBackdrop.isTestBinding] unless
+///   [allowInTests] is explicitly `true`.
+void showBookingSuccessFeedback(
+  BuildContext context, {
+  String? label,
+  bool allowInTests = false,
+}) {
+  if (!CoinPouchGlassScope.bookingFeedbackEnabledOf(context)) {
+    return;
+  }
+  if (DynamicGlassBackdrop.isTestBinding && !allowInTests) {
+    return;
+  }
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) {
+    return;
+  }
+
+  late final OverlayEntry entry;
+  var removed = false;
+  void removeEntry() {
+    if (removed) {
+      return;
+    }
+    removed = true;
+    entry.remove();
+  }
+
+  entry = OverlayEntry(
+    builder: (overlayContext) => _BookingSuccessFeedbackOverlay(
+      label: label,
+      onDismissed: removeEntry,
+    ),
+  );
+  overlay.insert(entry);
+}
+
+class _BookingSuccessFeedbackOverlay extends StatefulWidget {
+  const _BookingSuccessFeedbackOverlay({
+    this.label,
+    required this.onDismissed,
+  });
+
+  final String? label;
+  final VoidCallback onDismissed;
+
+  @override
+  State<_BookingSuccessFeedbackOverlay> createState() =>
+      _BookingSuccessFeedbackOverlayState();
+}
+
+class _BookingSuccessFeedbackOverlayState
+    extends State<_BookingSuccessFeedbackOverlay>
+    with SingleTickerProviderStateMixin {
+  static const Duration _enterDuration = Duration(milliseconds: 320);
+  static const Duration _exitDuration = Duration(milliseconds: 200);
+  static const Duration _holdDuration = Duration(milliseconds: 1100);
+
+  late final AnimationController _controller;
+  Timer? _dismissTimer;
+  bool _started = false;
+  bool _dismissing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: _enterDuration,
+      reverseDuration: _exitDuration,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) {
+      return;
+    }
+    _started = true;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      _controller.value = 1.0;
+    } else {
+      _controller.forward();
+    }
+    _dismissTimer = Timer(_holdDuration, _beginDismiss);
+  }
+
+  void _beginDismiss() {
+    if (!mounted || _dismissing) {
+      return;
+    }
+    _dismissing = true;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      widget.onDismissed();
+      return;
+    }
+    _controller.reverse().whenComplete(() {
+      if (mounted) {
+        widget.onDismissed();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _dismissTimer?.cancel();
+    _dismissTimer = null;
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final semantic = theme.semanticColors;
+    final isDark = theme.brightness == Brightness.dark;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final pillLabel = widget.label?.trim();
+    final hasLabel = pillLabel != null && pillLabel.isNotEmpty;
+
+    final pill = Material(
+      type: MaterialType.transparency,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: isDark
+              ? const Color(0xEB0F1E38)
+              : const Color(0xF5FFFFFF),
+          borderRadius: CoinPouchRadius.pillBorderRadius,
+          border: Border.all(
+            color: semantic.successBorder.withValues(alpha: 0.65),
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.12),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: hasLabel ? 14 : 12,
+            vertical: 10,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: semantic.success,
+                  shape: BoxShape.circle,
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Icon(
+                    CoinPouchIcons.check,
+                    size: 14,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              if (hasLabel) ...<Widget>[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    pillLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 16, left: 24, right: 24),
+              child: disableAnimations
+                  ? pill
+                  : AnimatedBuilder(
+                      animation: _controller,
+                      child: pill,
+                      builder: (context, child) {
+                        final t = _controller.value.clamp(0.0, 1.0);
+                        final curved = Curves.easeOutBack.transform(t);
+                        final scale = 0.84 + (0.16 * curved);
+                        final offsetY = -12.0 * (1.0 - t);
+                        return Opacity(
+                          opacity: t,
+                          child: Transform.translate(
+                            offset: Offset(0, offsetY),
+                            child: Transform.scale(
+                              scale: scale,
+                              child: child,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
             ),
           ),
         ),

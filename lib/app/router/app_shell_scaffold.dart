@@ -6,6 +6,7 @@ import '../../core/domain/enums.dart';
 import '../../core/widgets/widgets.dart';
 import '../../features/settings/presentation/work_mode_provider.dart';
 import '../l10n/l10n_extensions.dart';
+import '../theme/coinpouch_icons.dart';
 import '../theme/coinpouch_theme.dart';
 
 /// Top-level adaptive Material 3 V3.0 navigation shell hosting 4
@@ -17,7 +18,7 @@ import '../theme/coinpouch_theme.dart';
 /// - **Expanded (`width >= 840dp`)**: leading [NavigationRail] with the `+`
 ///   calculator button cleanly mounted as the leading action.
 /// - Corner FAB is shown ONLY on Tab 1 (`订阅`), staying hidden on Tab 0
-///   (both `记账` and `报销借还`), Tab 2 (`总览`), and Tab 3 (`我的`) so the
+///   (both `记账` and `往来账`), Tab 2 (`总览`), and Tab 3 (`我的`) so the
 ///   center `+` dock button remains the clean primary entry and never obscures
 ///   Overview cards or buttons.
 class AppShellScaffold extends ConsumerWidget {
@@ -33,10 +34,13 @@ class AppShellScaffold extends ConsumerWidget {
   final void Function(BuildContext context)? onCenterAddPressed;
 
   void _onDestinationSelected(int index) {
+    if (index == navigationShell.currentIndex) {
+      return;
+    }
     CoinPouchHaptics.selection();
     navigationShell.goBranch(
       index,
-      initialLocation: index == navigationShell.currentIndex,
+      initialLocation: false,
     );
   }
 
@@ -65,32 +69,32 @@ class AppShellScaffold extends ConsumerWidget {
       _ShellDestination(
         label: isLedgerMode ? l10n.navLedger : l10n.navClaims,
         icon: isLedgerMode
-            ? Icons.account_balance_wallet_outlined
-            : Icons.receipt_long_outlined,
+            ? CoinPouchIcons.settingsDefaultAccount
+            : CoinPouchIcons.navClaims,
         selectedIcon: isLedgerMode
-            ? Icons.account_balance_wallet_rounded
-            : Icons.receipt_long_rounded,
+            ? CoinPouchIcons.settingsDefaultAccount
+            : CoinPouchIcons.navClaims,
       ),
       _ShellDestination(
         label: l10n.navSubscriptions,
-        icon: Icons.event_repeat_outlined,
-        selectedIcon: Icons.event_repeat_rounded,
+        icon: CoinPouchIcons.navSubscriptions,
+        selectedIcon: CoinPouchIcons.navSubscriptions,
       ),
       _ShellDestination(
         label: l10n.navOverview,
-        icon: Icons.space_dashboard_outlined,
-        selectedIcon: Icons.space_dashboard_rounded,
+        icon: CoinPouchIcons.navOverview,
+        selectedIcon: CoinPouchIcons.navOverview,
       ),
       _ShellDestination(
         label: l10n.navSettings,
-        icon: Icons.person_outline_rounded,
-        selectedIcon: Icons.person_rounded,
+        icon: CoinPouchIcons.navSettings,
+        selectedIcon: CoinPouchIcons.navSettings,
       ),
     ];
 
     final fabIconData = navigationShell.currentIndex == 1
-        ? Icons.add_alarm_rounded
-        : Icons.add_rounded;
+        ? CoinPouchIcons.subscriptionAlert
+        : CoinPouchIcons.add;
     final fabKeySuffix = '${navigationShell.currentIndex}_$isLedgerMode';
     final fabAnimDuration = CoinPouchMotion.resolveDuration(
       context,
@@ -145,7 +149,7 @@ class AppShellScaffold extends ConsumerWidget {
 
     if (useRail) {
       return DynamicGlassBackdrop(
-        accentSeed: navigationShell.currentIndex,
+        accentSeed: 0,
         child: Scaffold(
           floatingActionButton: fab,
           body: SafeArea(
@@ -205,7 +209,7 @@ class AppShellScaffold extends ConsumerWidget {
     );
 
     return DynamicGlassBackdrop(
-      accentSeed: navigationShell.currentIndex,
+      accentSeed: 0,
       child: Scaffold(
         body: navigationShell,
         floatingActionButton: fab,
@@ -401,7 +405,7 @@ class _CenterCalculatorButton extends StatelessWidget {
                   height: 50,
                   child: Center(
                     child: Icon(
-                      Icons.add_rounded,
+                      CoinPouchIcons.add,
                       size: 28,
                       color: colorScheme.onPrimary,
                     ),

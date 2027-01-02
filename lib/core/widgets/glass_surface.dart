@@ -1,8 +1,11 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/providers/visual_preferences_provider.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/coinpouch_glass_tokens.dart';
 import '../../app/theme/coinpouch_hero_tokens.dart';
+import 'dynamic_glass_backdrop.dart';
 import 'liquid_glass_shader.dart';
 
 /// Semantic Liquid Glass surface roles (`docs/UI_V3_SPEC.md` §2.2 & v3.2).
@@ -56,6 +59,93 @@ class GlassSurface extends StatelessWidget {
   final bool enableRefraction;
   final bool wrapRepaintBoundary;
 
+  /// Quality tier used by [AdaptiveGlass] on Impeller.
+  ///
+  /// Only [GlassQuality.premium] activates real 3D optical refraction,
+  /// Fresnel specular rims, and chromatic dispersion on Impeller; `AdaptiveGlass`
+  /// automatically falls back cleanly on Skia / non-Impeller runtimes.
+  static const GlassQuality adaptiveGlassQuality = GlassQuality.premium;
+
+  /// Determines whether [GlassSurface] should mount [AdaptiveGlass] for the
+  /// given runtime and accessibility flags.
+  static bool shouldUseAdaptiveGlass({
+    required GlassSurfaceVariant variant,
+    required bool glassEnabled,
+    required bool enableBlur,
+    required bool enableRefraction,
+    required bool highContrast,
+    bool? isTestBinding,
+  }) {
+    final isAdaptiveVariant =
+        variant == GlassSurfaceVariant.navBar ||
+        variant == GlassSurfaceVariant.card ||
+        variant == GlassSurfaceVariant.sheet;
+    return glassEnabled &&
+        enableBlur &&
+        enableRefraction &&
+        !highContrast &&
+        !(isTestBinding ?? DynamicGlassBackdrop.isTestBinding) &&
+        isAdaptiveVariant;
+  }
+
+  /// Resolves the iOS 26 / Glisse-calibrated [LiquidGlassSettings] for a
+  /// given [GlassSurfaceVariant] and brightness mode.
+  static LiquidGlassSettings adaptiveGlassSettings({
+    required GlassSurfaceVariant variant,
+    required bool isDark,
+    Color? fillOverride,
+  }) {
+    return switch (variant) {
+      GlassSurfaceVariant.navBar => LiquidGlassSettings(
+        thickness: 28,
+        refractiveIndex: 1.32,
+        blur: 6,
+        frost: 3.0,
+        frostOpacity: 0.72,
+        chromaticAberration: 0.06,
+        lightIntensity: isDark ? 0.65 : 0.78,
+        fresnelStrength: 1.0,
+        rimLight: isDark ? 0.45 : 0.85,
+        saturation: isDark ? 1.45 : 1.65,
+        glassColor:
+            fillOverride ??
+            (isDark ? const Color(0x380F1E3A) : const Color(0x46FFFFFF)),
+      ),
+      GlassSurfaceVariant.sheet => LiquidGlassSettings(
+        thickness: 22,
+        refractiveIndex: 1.22,
+        blur: 12,
+        frost: 4.0,
+        frostOpacity: 0.85,
+        chromaticAberration: 0.02,
+        lightIntensity: isDark ? 0.46 : 0.56,
+        fresnelStrength: 0.80,
+        rimLight: isDark ? 0.32 : 0.68,
+        saturation: 1.25,
+        glassColor:
+            fillOverride ??
+            (isDark ? const Color(0xC40D172B) : const Color(0xC6FFFFFF)),
+      ),
+      GlassSurfaceVariant.card ||
+      GlassSurfaceVariant.pill ||
+      GlassSurfaceVariant.heroPill => LiquidGlassSettings(
+        thickness: 24,
+        refractiveIndex: 1.28,
+        blur: 6,
+        frost: 3.5,
+        frostOpacity: 0.75,
+        chromaticAberration: 0.045,
+        lightIntensity: isDark ? 0.58 : 0.72,
+        fresnelStrength: 0.95,
+        rimLight: isDark ? 0.40 : 0.80,
+        saturation: isDark ? 1.35 : 1.50,
+        glassColor:
+            fillOverride ??
+            (isDark ? const Color(0x4A12223E) : const Color(0x5CFFFFFF)),
+      ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -64,6 +154,7 @@ class GlassSurface extends StatelessWidget {
     final heroTokens = theme.heroTokens;
     final isDark = theme.brightness == Brightness.dark;
     final highContrast = MediaQuery.highContrastOf(context);
+    final glassEnabled = CoinPouchGlassScope.glassEnabledOf(context);
 
     final (
       Color variantFill,
@@ -141,8 +232,52 @@ class GlassSurface extends StatelessWidget {
 
     final effectiveSigma = (blurSigma ?? variantSigma).clamp(0.0, 24.0);
     final useBlur = enableBlur && !highContrast && effectiveSigma > 0;
-    final useRefraction = useBlur && enableRefraction;
+    final useRefraction = useBlur && enableRefraction && glassEnabled;
+    final useAdaptiveGlass = shouldUseAdaptiveGlass(
+      variant: variant,
+      glassEnabled: glassEnabled,
+      enableBlur: enableBlur,
+      enableRefraction: enableRefraction,
+      highContrast: highContrast,
+    );
     final effectiveShadows = shadows ?? variantShadows;
+
+    if (useAdaptiveGlass) {
+      final avgRadius =
+          (borderRadius.topLeft.x +
+              borderRadius.topRight.x +
+              borderRadius.bottomLeft.x +
+              borderRadius.bottomRight.x) *
+          0.25;
+      final adaptiveSettings = adaptiveGlassSettings(
+        variant: variant,
+        isDark: isDark,
+        fillOverride: fillColor,
+      );
+      final Widget adaptiveBody = padding != null
+          ? Padding(padding: padding!, child: child)
+          : child;
+      Widget adaptiveSurface = AdaptiveGlass(
+        shape: LiquidRoundedSuperellipse(borderRadius: avgRadius),
+        settings: adaptiveSettings,
+        quality: adaptiveGlassQuality,
+        useOwnLayer: true,
+        child: adaptiveBody,
+      );
+      if (effectiveShadows.isNotEmpty) {
+        adaptiveSurface = DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: borderRadius,
+            boxShadow: effectiveShadows,
+          ),
+          child: adaptiveSurface,
+        );
+      }
+      if (wrapRepaintBoundary) {
+        return RepaintBoundary(child: adaptiveSurface);
+      }
+      return adaptiveSurface;
+    }
 
     final Color resolvedFillTop;
     final Color resolvedFillBottom;

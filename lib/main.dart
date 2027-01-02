@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 
@@ -40,8 +42,10 @@ List<Override> buildCoinPouchProviderOverrides({
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LucideIcons.forceCompileTimeTreeShaking();
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   unawaited(LiquidGlassShaderCache.instance.preload().catchError((_) {}));
+  unawaited(LiquidGlassWidgets.initialize().catchError((_) {}));
   tz_data.initializeTimeZones();
 
   final database = AppDatabase.openEncrypted();

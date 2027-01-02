@@ -1,4 +1,6 @@
 import 'package:coinpouch/features/piggy_bank/piggy_bank.dart';
+// ignore: depend_on_referenced_packages
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,6 +100,11 @@ abstract final class AppRoutePaths {
   static String subscriptionNewPath({String? templateId}) => templateId == null
       ? subscriptionNew
       : '$subscriptionNew?templateId=${Uri.encodeQueryComponent(templateId)}';
+
+  static String settingsPath({String? action}) => action == null || action.isEmpty
+      ? settings
+      : Uri(path: settings, queryParameters: <String, String>{'action': action})
+            .toString();
 }
 
 /// Named route identifiers for programmatic `context.goNamed` / `context.pushNamed`.
@@ -120,17 +127,22 @@ abstract final class AppRouteNames {
   static const String settings = 'settings';
 }
 
-/// Shared cohesive route transition (`docs/UI_V3_SPEC.md` §3.3): subtle 4%
-/// directional slide + fade (`220ms` enter / `180ms` exit), honoring platform
-/// reduced-motion settings cleanly.
+/// Shared cohesive route transition: iOS-style [CupertinoPageTransition]
+/// (`300ms` enter / `260ms` exit) for horizontal push/pop routes, and subtle
+/// vertical slide + fade (`220ms` enter / `180ms` exit) for vertical capture
+/// sheets, honoring platform reduced-motion settings cleanly.
 CustomTransitionPage<T> buildCoinPouchPage<T>({
   required GoRouterState state,
   required Widget child,
   BuildContext? context,
   Axis slideAxis = Axis.horizontal,
 }) {
-  const enter = Duration(milliseconds: 220);
-  const exit = Duration(milliseconds: 180);
+  final enter = slideAxis == Axis.horizontal
+      ? const Duration(milliseconds: 300)
+      : const Duration(milliseconds: 220);
+  final exit = slideAxis == Axis.horizontal
+      ? const Duration(milliseconds: 260)
+      : const Duration(milliseconds: 180);
   final transitionDuration = context != null
       ? CoinPouchMotion.resolveDuration(context, enter)
       : enter;
@@ -146,29 +158,35 @@ CustomTransitionPage<T> buildCoinPouchPage<T>({
       accentSeed: state.matchedLocation.hashCode.abs() % 7,
       child: child,
     ),
-    transitionsBuilder: (transitionContext, animation, secondaryAnimation, pageChild) {
-      if (MediaQuery.disableAnimationsOf(transitionContext)) {
-        return pageChild;
-      }
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: CoinPouchMotion.emphasizedDecel,
-        reverseCurve: CoinPouchMotion.exitCurve,
-      );
-      final beginOffset = slideAxis == Axis.horizontal
-          ? const Offset(0.04, 0)
-          : const Offset(0, 0.04);
-      return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: beginOffset,
-            end: Offset.zero,
-          ).animate(curved),
-          child: pageChild,
-        ),
-      );
-    },
+    transitionsBuilder:
+        (transitionContext, animation, secondaryAnimation, pageChild) {
+          if (MediaQuery.disableAnimationsOf(transitionContext)) {
+            return pageChild;
+          }
+          if (slideAxis == Axis.horizontal) {
+            return CupertinoPageTransition(
+              primaryRouteAnimation: animation,
+              secondaryRouteAnimation: secondaryAnimation,
+              linearTransition: false,
+              child: pageChild,
+            );
+          }
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: CoinPouchMotion.emphasizedDecel,
+            reverseCurve: CoinPouchMotion.exitCurve,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.04),
+                end: Offset.zero,
+              ).animate(curved),
+              child: pageChild,
+            ),
+          );
+        },
   );
 }
 
@@ -258,10 +276,30 @@ void _syncWorkModeFromRoute(BuildContext context, WorkMode targetMode) {
     if (container.read(workModeProvider) == targetMode) {
       return;
     }
+    final notifier = container.read(workModeProvider.notifier);
+    final expectedRevision = notifier.revision;
+    final router = GoRouter.maybeOf(context);
     Future<void>.microtask(() {
       try {
+        if (notifier.revision != expectedRevision) {
+          return;
+        }
+        if (router != null) {
+          final currentPath = router.state.uri.path;
+          if (targetMode == WorkMode.claims &&
+              currentPath == AppRoutePaths.ledger) {
+            return;
+          }
+          if (targetMode == WorkMode.ledger &&
+              currentPath == AppRoutePaths.claims) {
+            return;
+          }
+        }
         // ignore: discarded_futures
-        container.read(workModeProvider.notifier).setMode(targetMode);
+        notifier.syncFromRoute(
+          targetMode,
+          expectedRevision: expectedRevision,
+        );
       } catch (_) {
         // Container disposed before microtask ran; safe to ignore.
       }
@@ -558,7 +596,9 @@ final class AppRouteBuilders {
   static Widget _defaultSettingsBuilder(
     BuildContext context,
     GoRouterState state,
-  ) => const SettingsScreen();
+  ) => SettingsScreen(
+    initialAction: state.uri.queryParameters['action'],
+  );
 }
 
 final appRouteBuildersProvider = Provider<AppRouteBuilders>(

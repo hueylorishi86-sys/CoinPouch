@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/l10n/l10n_extensions.dart';
+import '../../../app/platform/app_permissions_channel.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
@@ -13,12 +14,15 @@ import '../../../core/notifications/local_notification_scheduler.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../claims/data/claims_providers.dart';
 import '../../ledger/data/ledger_providers.dart';
+import '../../ledger/data/monthly_goals_provider.dart';
 import '../../ledger/data/v3_insights_providers.dart';
 import '../../ledger/domain/ledger_analytics_service.dart';
 import '../../ledger/domain/ledger_subscription_bridge.dart';
 import '../../ledger/presentation/ledger_screen.dart'
     show ledgerRequestedViewProvider;
 import '../../piggy_bank/piggy_bank.dart';
+import '../../settings/presentation/settings_providers.dart'
+    show appLockControllerProvider;
 import '../../settlements/settlements.dart';
 import '../../subscriptions/data/subscription_providers.dart';
 import 'dashboard_providers.dart';
@@ -62,10 +66,24 @@ class DashboardScreen extends ConsumerStatefulWidget {
   ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+class _DashboardScreenState extends ConsumerState<DashboardScreen>
+    with AutomaticKeepAliveClientMixin<DashboardScreen> {
+  final ScrollController _scrollController = ScrollController();
+  DashboardV2Summary? _lastSummary;
+  CoinPouchShieldSummary? _lastShieldSummary;
+  MonthlyGoalsSummary? _lastGoalsSummary;
   bool _isBatchSyncing = false;
   final Set<String> _syncingSubscriptionIds = <String>{};
   int _monthSlideDirection = 1;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   void _navigate(BuildContext context, String location, {bool push = false}) {
     if (widget.onNavigate != null) {
@@ -132,21 +150,51 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Future<void> _openNotificationSettings(BuildContext context) async {
+    Future<void> perform() async {
+      var requestedViaController = false;
+      try {
+        final snapshot = await ref
+            .read(appPermissionsControllerProvider.notifier)
+            .request(AppPermissionType.notifications);
+        requestedViaController = true;
+        if (!snapshot.exactAlarmGranted) {
+          await ref
+              .read(appPermissionsControllerProvider.notifier)
+              .request(AppPermissionType.exactAlarm);
+        }
+      } catch (_) {
+        requestedViaController = false;
+      }
+
+      try {
+        final scheduler = ref.read(notificationSchedulerProvider);
+        if (!requestedViaController) {
+          await scheduler.requestPermissions();
+        }
+        if (scheduler is LocalNotificationScheduler) {
+          await scheduler.openAppNotificationSettings();
+        }
+      } on UnimplementedError {
+        if (context.mounted && !requestedViaController) {
+          _navigate(context, AppRoutePaths.settings);
+        }
+      } catch (_) {
+        if (context.mounted && !requestedViaController) {
+          _navigate(context, AppRoutePaths.settings);
+        }
+      }
+
+      try {
+        ref.invalidate(dashboardExactAlarmPermissionProvider);
+      } catch (_) {}
+    }
+
     try {
-      final scheduler = ref.read(notificationSchedulerProvider);
-      await scheduler.requestPermissions();
-      if (scheduler is LocalNotificationScheduler) {
-        await scheduler.openAppNotificationSettings();
-      }
-      ref.invalidate(dashboardExactAlarmPermissionProvider);
-    } on UnimplementedError {
-      if (context.mounted) {
-        _navigate(context, AppRoutePaths.settings);
-      }
+      await ref
+          .read(appLockControllerProvider.notifier)
+          .runWithLockSuppressed(perform);
     } catch (_) {
-      if (context.mounted) {
-        _navigate(context, AppRoutePaths.settings);
-      }
+      await perform();
     }
   }
 
@@ -270,10 +318,34 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = context.l10n;
     final summaryAsync = ref.watch(dashboardV2SummaryProvider);
+    if (summaryAsync.value != null) {
+      _lastSummary = summaryAsync.value;
+    }
     final exactAlarmAsync = ref.watch(dashboardExactAlarmPermissionProvider);
-    final shieldSummary = ref.watch(currentMonthShieldSummaryProvider).value;
+    AppPermissionSnapshot? permSnapshot;
+    try {
+      permSnapshot = ref.watch(appPermissionsControllerProvider);
+    } catch (_) {
+      permSnapshot = null;
+    }
+    final liveShieldSummary = ref.watch(currentMonthShieldSummaryProvider).value;
+    if (liveShieldSummary != null) {
+      _lastShieldSummary = liveShieldSummary;
+    }
+    final shieldSummary = liveShieldSummary ?? _lastShieldSummary;
+    MonthlyGoalsSummary? liveGoalsSummary;
+    try {
+      liveGoalsSummary = ref.watch(currentMonthGoalsSummaryProvider).value;
+    } catch (_) {
+      liveGoalsSummary = null;
+    }
+    if (liveGoalsSummary != null) {
+      _lastGoalsSummary = liveGoalsSummary;
+    }
+    final goalsSummary = liveGoalsSummary ?? _lastGoalsSummary;
     final piggyOverview =
         ref.watch(piggyBankOverviewProvider).value ?? PiggyBankOverview.empty;
     final baseCurrency = CurrencyRegistry.of(
@@ -285,8 +357,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     return Scaffold(
       appBar: BrandAppBar(
-        shieldLitCount: shieldSummary?.unlockedBadgeCount,
-        shieldTotalCount: shieldSummary?.badges.length,
+        shieldLitCount:
+            goalsSummary?.completedCount ?? shieldSummary?.unlockedBadgeCount,
+        shieldTotalCount:
+            goalsSummary?.totalCount ?? shieldSummary?.badges.length,
         shieldPillKey: const ValueKey('dashboard_shield_pill'),
         extraActions: [
           IconButton(
@@ -328,9 +402,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ? CoinPouchSpacing.xl
                 : CoinPouchSpacing.md;
 
-            return summaryAsync.when(
-              loading: () => _DashboardLoadingBody(horizontalPadding: horizontalPadding),
-              error: (error, _) => _DashboardErrorBody(
+            if (summaryAsync.hasError && _lastSummary == null) {
+              return _DashboardErrorBody(
                 horizontalPadding: horizontalPadding,
                 onRetry: () {
                   final month = ref.read(dashboardSelectedMonthProvider);
@@ -342,65 +415,79 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ref.invalidate(settlementsStreamProvider);
                   ref.invalidate(dashboardV2SummaryProvider);
                 },
-              ),
-              data: (summary) {
-                final showPermissionBanner =
-                    summary.hasActiveSubscriptions && exactAlarmAsync.value == false;
+              );
+            }
 
-                return _DashboardV2ContentBody(
-                  summary: summary,
-                  shieldSummary: shieldSummary,
-                  piggyOverview: piggyOverview,
-                  exchangeRates: exchangeRates,
-                  monthSlideDirection: _monthSlideDirection,
-                  showPermissionBanner: showPermissionBanner,
-                  horizontalPadding: horizontalPadding,
-                  isBatchSyncing: _isBatchSyncing,
-                  syncingSubscriptionIds: _syncingSubscriptionIds,
-                  onPreviousMonth: () {
-                    CoinPouchHaptics.selection();
-                    setState(() => _monthSlideDirection = -1);
-                    ref.read(dashboardSelectedMonthProvider.notifier).previousMonth();
-                  },
-                  onNextMonth: () {
-                    CoinPouchHaptics.selection();
-                    setState(() => _monthSlideDirection = 1);
-                    ref.read(dashboardSelectedMonthProvider.notifier).nextMonth();
-                  },
-                  onOpenQuickEntry: () => _openQuickEntry(context),
-                  onOpenBudgetSheet: () => _openBudgetSheet(context),
-                  onOpenClaimsMode: () => _openClaimsMode(context, filter: 'unreimbursed'),
-                  onOpenSettlements: () {
-                    CoinPouchHaptics.lightTap();
-                    _openClaimsMode(context);
-                  },
-                  onOpenLedgerMode: () => _openLedgerMode(context),
-                  onOpenLedgerCharts: () => _openLedgerMode(context, view: 'charts'),
-                  onOpenFlowCalendar: () {
-                    CoinPouchHaptics.lightTap();
-                    _openLedgerMode(context, view: 'calendar');
-                  },
-                  onOpenPiggyBank: () {
-                    CoinPouchHaptics.lightTap();
-                    _navigate(context, AppRoutePaths.piggyBank, push: true);
-                  },
-                  onOpenShield: () {
-                    CoinPouchHaptics.lightTap();
-                    _navigate(context, AppRoutePaths.shield, push: true);
-                  },
-                  onOpenReceiptSheet: (snapshot) {
-                    CoinPouchHaptics.lightTap();
-                    // ignore: discarded_futures
-                    showThermalReceiptSheet(context, snapshot: snapshot);
-                  },
-                  onSyncAllDue: () => _syncAllDueSubscriptions(context, summary),
-                  onSyncSingleSub: (subId) =>
-                      _syncSingleSubscription(context, summary, subId),
-                  onNavigate: (loc, {bool push = false}) =>
-                      _navigate(context, loc, push: push),
-                  onFixPermissions: () => _openNotificationSettings(context),
-                );
+            final summary = summaryAsync.value ?? _lastSummary;
+            if (summary == null) {
+              return _DashboardLoadingBody(
+                horizontalPadding: horizontalPadding,
+              );
+            }
+
+            final exactAlarmDenied =
+                exactAlarmAsync.value == false ||
+                (permSnapshot != null &&
+                    permSnapshot.isLoaded &&
+                    !permSnapshot.exactAlarmGranted &&
+                    exactAlarmAsync.value != true);
+            final showPermissionBanner =
+                summary.hasActiveSubscriptions && exactAlarmDenied;
+
+            return _DashboardV2ContentBody(
+              scrollController: _scrollController,
+              summary: summary,
+              shieldSummary: shieldSummary,
+              goalsSummary: goalsSummary,
+              piggyOverview: piggyOverview,
+              exchangeRates: exchangeRates,
+              monthSlideDirection: _monthSlideDirection,
+              showPermissionBanner: showPermissionBanner,
+              horizontalPadding: horizontalPadding,
+              isBatchSyncing: _isBatchSyncing,
+              syncingSubscriptionIds: _syncingSubscriptionIds,
+              onPreviousMonth: () {
+                CoinPouchHaptics.selection();
+                setState(() => _monthSlideDirection = -1);
+                ref.read(dashboardSelectedMonthProvider.notifier).previousMonth();
               },
+              onNextMonth: () {
+                CoinPouchHaptics.selection();
+                setState(() => _monthSlideDirection = 1);
+                ref.read(dashboardSelectedMonthProvider.notifier).nextMonth();
+              },
+              onOpenQuickEntry: () => _openQuickEntry(context),
+              onOpenBudgetSheet: () => _openBudgetSheet(context),
+              onOpenClaimsMode: () => _openClaimsMode(context, filter: 'unreimbursed'),
+              onOpenSettlements: () {
+                CoinPouchHaptics.lightTap();
+                _openClaimsMode(context);
+              },
+              onOpenLedgerMode: () => _openLedgerMode(context),
+              onOpenLedgerCharts: () => _openLedgerMode(context, view: 'charts'),
+              onOpenFlowCalendar: () {
+                CoinPouchHaptics.lightTap();
+                _openLedgerMode(context, view: 'calendar');
+              },
+              onOpenPiggyBank: () {
+                CoinPouchHaptics.lightTap();
+                _navigate(context, AppRoutePaths.piggyBank, push: true);
+              },
+              onOpenShield: () {
+                CoinPouchHaptics.lightTap();
+                _navigate(context, AppRoutePaths.shield, push: true);
+              },
+              onOpenReceiptSheet: (snapshot) {
+                CoinPouchHaptics.lightTap();
+                // ignore: discarded_futures
+                showThermalReceiptSheet(context, snapshot: snapshot);
+              },
+              onSyncAllDue: () => _syncAllDueSubscriptions(context, summary),
+              onSyncSingleSub: (subId) =>
+                  _syncSingleSubscription(context, summary, subId),
+              onNavigate: (loc, {bool push = false}) =>
+                  _navigate(context, loc, push: push),
+              onFixPermissions: () => _openNotificationSettings(context),
             );
           },
         ),
@@ -411,8 +498,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
 class _DashboardV2ContentBody extends StatelessWidget {
   const _DashboardV2ContentBody({
+    required this.scrollController,
     required this.summary,
     required this.shieldSummary,
+    required this.goalsSummary,
     required this.piggyOverview,
     required this.exchangeRates,
     required this.monthSlideDirection,
@@ -438,8 +527,10 @@ class _DashboardV2ContentBody extends StatelessWidget {
     required this.onFixPermissions,
   });
 
+  final ScrollController scrollController;
   final DashboardV2Summary summary;
   final CoinPouchShieldSummary? shieldSummary;
+  final MonthlyGoalsSummary? goalsSummary;
   final PiggyBankOverview piggyOverview;
   final Map<String, ExchangeRate> exchangeRates;
   final int monthSlideDirection;
@@ -489,6 +580,8 @@ class _DashboardV2ContentBody extends StatelessWidget {
           maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
         ),
         child: CustomScrollView(
+          key: const PageStorageKey<String>('dashboard_scroll_view'),
+          controller: scrollController,
           slivers: [
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
@@ -500,6 +593,7 @@ class _DashboardV2ContentBody extends StatelessWidget {
               sliver: SliverList.list(
                 children: [
                   StaggeredEntrance(
+                    key: const ValueKey('dash_entrance_hero'),
                     index: 0,
                     child: _CashflowHeroSection(
                       summary: summary,
@@ -522,6 +616,7 @@ class _DashboardV2ContentBody extends StatelessWidget {
                   ],
                   const SizedBox(height: CoinPouchSpacing.sm),
                   StaggeredEntrance(
+                    key: const ValueKey('dash_entrance_bento'),
                     index: 1,
                     child: _BentoOverviewMatrix(
                       summary: summary,
@@ -539,6 +634,18 @@ class _DashboardV2ContentBody extends StatelessWidget {
                           : () => onOpenReceiptSheet(shieldSummary!.monthlyReceipt),
                     ),
                   ),
+                  if (goalsSummary != null) ...[
+                    const SizedBox(height: CoinPouchSpacing.sm),
+                    StaggeredEntrance(
+                      key: const ValueKey('dash_entrance_goals'),
+                      index: 2,
+                      child: _DashboardMonthlyGoalsCard(
+                        key: const ValueKey('dashboard_monthly_goals_card'),
+                        summary: goalsSummary!,
+                        onTap: onOpenShield,
+                      ),
+                    ),
+                  ],
                   if (showPermissionBanner) ...[
                     const SizedBox(height: CoinPouchSpacing.md),
                     _PermissionHealthBanner(onAction: onFixPermissions),
@@ -546,6 +653,7 @@ class _DashboardV2ContentBody extends StatelessWidget {
                   if (!summary.hasAnyData) ...[
                     const SizedBox(height: CoinPouchSpacing.lg),
                     StaggeredEntrance(
+                      key: const ValueKey('dash_entrance_empty'),
                       index: 2,
                       child: _FirstRunEmptyStateCard(
                         onLogFirstEntry: onOpenQuickEntry,
@@ -562,6 +670,7 @@ class _DashboardV2ContentBody extends StatelessWidget {
                   ] else ...[
                     const SizedBox(height: CoinPouchSpacing.sm),
                     StaggeredEntrance(
+                      key: const ValueKey('dash_entrance_analytics'),
                       index: 2,
                       child: _VisualAnalyticsStrip(
                         summary: summary,
@@ -758,7 +867,7 @@ class _BalancedBentoRow extends StatelessWidget {
   }
 }
 
-/// Row 1 Left Bento Card: Unified 「报销与借还」 merging former duplicate
+/// Row 1 Left Bento Card: Unified 「往来账」 merging former duplicate
 /// pending-claims KPI and bottom settlements summary into one glass tile.
 class _SettlementsBentoCard extends StatelessWidget {
   const _SettlementsBentoCard({
@@ -797,6 +906,7 @@ class _SettlementsBentoCard extends StatelessWidget {
       key: const ValueKey('dashboard_kpi_pending_claims'),
       child: ElevatedSurfaceCard(
         key: const ValueKey('dashboard_settlements_card'),
+        useLiquidGlass: true,
         onTap: onTap,
         padding: const EdgeInsets.all(CoinPouchSpacing.sm),
         child: Column(
@@ -1064,6 +1174,7 @@ class _SubscriptionsBentoCard extends StatelessWidget {
     return MergeSemantics(
       child: ElevatedSurfaceCard(
         key: const ValueKey('dashboard_kpi_upcoming_subs'),
+        useLiquidGlass: true,
         onTap: onTap,
         padding: const EdgeInsets.all(CoinPouchSpacing.sm),
         child: Column(
@@ -1180,6 +1291,7 @@ class _PiggyBankBentoCard extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       key: const ValueKey('dashboard_piggy_card'),
+      useLiquidGlass: true,
       onTap: onTap,
       padding: const EdgeInsets.all(CoinPouchSpacing.sm),
       child: Column(
@@ -1301,6 +1413,7 @@ class _ShieldBentoCard extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       key: const ValueKey('dashboard_shield_card'),
+      useLiquidGlass: true,
       onTap: onTapShield,
       padding: const EdgeInsets.all(CoinPouchSpacing.sm),
       child: Column(
@@ -3221,4 +3334,202 @@ String _paymentAccountLabel(PaymentAccount account, AppLocalizations l10n) {
     PaymentAccount.cash => l10n.ledgerAccountCash,
     PaymentAccount.other => l10n.ledgerAccountOther,
   };
+}
+
+class _DashboardMonthlyGoalsCard extends StatelessWidget {
+  const _DashboardMonthlyGoalsCard({
+    super.key,
+    required this.summary,
+    required this.onTap,
+  });
+
+  final MonthlyGoalsSummary summary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final successColor = isDark
+        ? const Color(0xFF34D399)
+        : const Color(0xFF059669);
+    final overallRatio = (summary.overallProgressBps / 10000).clamp(0.0, 1.0);
+    final visibleGoals = summary.goals.take(3).toList(growable: false);
+
+    return ElevatedSurfaceCard(
+      useLiquidGlass: false,
+      enableRefraction: false,
+      onTap: onTap,
+      padding: const EdgeInsets.all(CoinPouchSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                Icons.flag_rounded,
+                size: 18,
+                color: colorScheme.primary,
+              ),
+              const SizedBox(width: CoinPouchSpacing.xs),
+              Expanded(
+                child: Text(
+                  l10n.monthlyGoalsCardTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              StatusBadge(
+                label: '${summary.completedCount}/${summary.totalCount}',
+                icon: Icons.flag_rounded,
+                tone:
+                    summary.totalCount > 0 &&
+                        summary.completedCount >= summary.totalCount
+                    ? StatusBadgeTone.success
+                    : StatusBadgeTone.info,
+                compact: true,
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+          const SizedBox(height: CoinPouchSpacing.xs),
+          ClipRRect(
+            borderRadius: CoinPouchRadius.pillBorderRadius,
+            child: Container(
+              height: 6,
+              color: colorScheme.surfaceContainerHigh,
+              alignment: AlignmentDirectional.centerStart,
+              child: FractionallySizedBox(
+                widthFactor: overallRatio,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color:
+                        summary.totalCount > 0 &&
+                            summary.completedCount >= summary.totalCount
+                        ? successColor
+                        : colorScheme.primary,
+                    borderRadius: CoinPouchRadius.pillBorderRadius,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (visibleGoals.isNotEmpty) ...<Widget>[
+            const SizedBox(height: CoinPouchSpacing.sm),
+            for (var i = 0; i < visibleGoals.length; i++) ...<Widget>[
+              if (i > 0) const SizedBox(height: CoinPouchSpacing.xs),
+              _DashboardMonthlyGoalItemRow(
+                goal: visibleGoals[i],
+                successColor: successColor,
+              ),
+            ],
+          ],
+          const SizedBox(height: CoinPouchSpacing.xs),
+          Text(
+            l10n.monthlyGoalsResetHint,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashboardMonthlyGoalItemRow extends StatelessWidget {
+  const _DashboardMonthlyGoalItemRow({
+    required this.goal,
+    required this.successColor,
+  });
+
+  final MonthlyGoalProgress goal;
+  final Color successColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final title = switch (goal.definition.kind) {
+      MonthlyGoalKind.ledgerDaysLogged =>
+        l10n.monthlyGoalLedgerDaysTitle(goal.targetValue),
+      MonthlyGoalKind.budgetSafeStreak =>
+        l10n.monthlyGoalBudgetStreakTitle(goal.targetValue),
+      MonthlyGoalKind.monthlyBackupCompleted =>
+        l10n.monthlyGoalBackupTitle(goal.targetValue),
+      MonthlyGoalKind.savingsDepositCount =>
+        l10n.monthlyGoalPiggyDepositsTitle(goal.targetValue),
+    };
+    final trailingText = goal.isCompleted
+        ? l10n.monthlyGoalsCompletedBadge
+        : switch (goal.definition.kind) {
+            MonthlyGoalKind.ledgerDaysLogged ||
+            MonthlyGoalKind.budgetSafeStreak =>
+              l10n.monthlyGoalsRemainingDays(goal.remainingValue),
+            MonthlyGoalKind.monthlyBackupCompleted ||
+            MonthlyGoalKind.savingsDepositCount =>
+              l10n.monthlyGoalsRemainingTimes(goal.remainingValue),
+          };
+    final ratio = (goal.progressBps / 10000).clamp(0.0, 1.0);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: CoinPouchSpacing.xs),
+            Text(
+              trailingText,
+              style: theme.textTheme.labelSmall?.tabular.copyWith(
+                color: goal.isCompleted
+                    ? successColor
+                    : colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: CoinPouchRadius.pillBorderRadius,
+          child: Container(
+            height: 4,
+            color: colorScheme.surfaceContainerHigh,
+            alignment: AlignmentDirectional.centerStart,
+            child: FractionallySizedBox(
+              widthFactor: ratio,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: goal.isCompleted
+                      ? successColor
+                      : colorScheme.primary.withValues(alpha: 0.78),
+                  borderRadius: CoinPouchRadius.pillBorderRadius,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

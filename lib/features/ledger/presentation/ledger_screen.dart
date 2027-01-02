@@ -5,8 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
+import '../../../app/platform/app_permissions_channel.dart';
 import '../../../app/platform/speech_input_channel.dart';
+import '../../../app/providers/visual_preferences_provider.dart';
 import '../../../app/router/app_router.dart';
+import '../../../app/theme/coinpouch_icons.dart';
 import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/exchange_rate_repository.dart';
@@ -14,6 +17,8 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../claims/data/claims_providers.dart';
 import '../../piggy_bank/piggy_bank.dart';
+import '../../settings/domain/backup_reminder_state.dart';
+import '../../settings/presentation/backup_reminder_provider.dart';
 import '../../settings/presentation/settings_providers.dart';
 import '../data/ledger_providers.dart';
 import '../data/v3_insights_providers.dart';
@@ -83,9 +88,11 @@ class LedgerScreen extends ConsumerStatefulWidget {
   ConsumerState<LedgerScreen> createState() => _LedgerScreenState();
 }
 
-class _LedgerScreenState extends ConsumerState<LedgerScreen> {
+class _LedgerScreenState extends ConsumerState<LedgerScreen>
+    with AutomaticKeepAliveClientMixin<LedgerScreen> {
   static const int _collapsedTimelineItemLimit = 5;
 
+  final ScrollController _scrollController = ScrollController();
   late _LedgerViewMode _viewMode;
   _LedgerQuickFilter _quickFilter = _LedgerQuickFilter.all;
   PaymentAccount? _accountFilter;
@@ -103,6 +110,12 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
   String _searchQuery = '';
   bool _syncingDueSubs = false;
   int _monthSlideDirection = 1;
+  MonthlyLedgerSummary? _lastSummary;
+  List<LedgerTransaction>? _lastAllMonthTxs;
+  RadarCalendarMonth? _lastCalendarMonth;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -124,6 +137,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
   @override
   void dispose() {
     _freeRecordController.removeListener(_onFreeRecordTextChanged);
+    _scrollController.dispose();
     _searchController.dispose();
     _freeRecordController.dispose();
     _freeRecordFocusNode.dispose();
@@ -185,6 +199,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
           await showVoiceGuideSheet(
             context,
             availability: availability,
+            onRefreshAvailability: speechChannel.checkAvailability,
             onOpenSettings: () {
               unawaited(speechChannel.openVoiceSettings());
             },
@@ -241,6 +256,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
               setState(() => _freeRecordDraftText = '');
               _freeRecordFocusNode.unfocus();
               unawaited(CoinPouchHaptics.confirm());
+              showBookingSuccessFeedback(context);
               final merchantLabel = parsed.merchant.isNotEmpty
                   ? parsed.merchant
                   : ledgerCategoryLabel(l10n, parsed.category);
@@ -281,6 +297,15 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
     } finally {
       if (mounted && _listeningVoice) {
         setState(() => _listeningVoice = false);
+      }
+      try {
+        if (mounted) {
+          unawaited(
+            ref.read(appPermissionsControllerProvider.notifier).refresh(),
+          );
+        }
+      } catch (_) {
+        // Safe guard when unmounted or in isolated tests.
       }
     }
   }
@@ -391,6 +416,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       _freeRecordDraftText = '';
       _freeRecordFocusNode.unfocus();
       unawaited(CoinPouchHaptics.confirm());
+      showBookingSuccessFeedback(context);
       final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
       final merchantLabel = parsed.merchant.isNotEmpty
           ? parsed.merchant
@@ -762,11 +788,15 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
               const Divider(height: 1),
               for (final account in PaymentAccount.values)
                 ListTile(
-                  leading: Icon(paymentAccountIcon(account)),
+                  leading: PaymentAccountBrandIcon(
+                    account: account,
+                    size: 20,
+                    showBadge: false,
+                  ),
                   title: Text(paymentAccountLabel(l10n, account)),
                   trailing: _accountFilter == account
                       ? Icon(
-                          Icons.check_rounded,
+                          CoinPouchIcons.check,
                           color: Theme.of(sheetContext).colorScheme.primary,
                         )
                       : null,
@@ -789,6 +819,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = context.l10n;
     ref.listen<({String view, int nonce})?>(
       ledgerRequestedViewProvider,
@@ -809,11 +840,21 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
     final calendarAsync = _viewMode == _LedgerViewMode.calendar
         ? ref.watch(selectedMonthRadarCalendarProvider)
         : const AsyncValue<RadarCalendarMonth>.loading();
+    if (summaryAsync.value != null) {
+      _lastSummary = summaryAsync.value;
+    }
+    if (txsAsync.value != null) {
+      _lastAllMonthTxs = txsAsync.value;
+    }
+    if (calendarAsync.value != null) {
+      _lastCalendarMonth = calendarAsync.value;
+    }
     final pendingSubsAsync = ref.watch(pendingDueSubscriptionsProvider);
     final ratesAsync = ref.watch(ledgerExchangeRatesProvider(displayCurrency));
     final selectedAccount = ref.watch(lastUsedPaymentAccountProvider);
     final piggyOverview =
         ref.watch(piggyBankOverviewProvider).value ?? PiggyBankOverview.empty;
+    final backupReminder = ref.watch(backupReminderControllerProvider);
 
     final body = _buildBody(
       context: context,
@@ -827,6 +868,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       rates: ratesAsync.value ?? const <String, ExchangeRate>{},
       selectedAccount: selectedAccount,
       piggyOverview: piggyOverview,
+      backupReminder: backupReminder,
     );
 
     if (widget.embeddedInHub) {
@@ -855,7 +897,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             key: const ValueKey('ledger_appbar_import_button'),
             tooltip: l10n.billImportEntryAction,
             onPressed: () => _navigate(AppRoutePaths.billImport, push: true),
-            icon: const Icon(Icons.upload_file_rounded),
+            icon: const Icon(CoinPouchIcons.settingsRestore),
           ),
           IconButton(
             key: const ValueKey('ledger_search_toggle'),
@@ -869,7 +911,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                 }
               });
             },
-            icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
+            icon: Icon(_searching ? CoinPouchIcons.close : CoinPouchIcons.search),
           ),
         ],
       ),
@@ -878,7 +920,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
         key: const ValueKey('ledger_add_fab'),
         tooltip: l10n.a11yQuickEntryLedger,
         onPressed: _openQuickEntry,
-        child: const Icon(Icons.add_rounded),
+        child: const Icon(CoinPouchIcons.add),
       ),
     );
   }
@@ -895,10 +937,11 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
     required Map<String, ExchangeRate> rates,
     required PaymentAccount selectedAccount,
     required PiggyBankOverview piggyOverview,
+    required BackupReminderState backupReminder,
   }) {
     final l10n = context.l10n;
 
-    if (summaryAsync.hasError) {
+    if (summaryAsync.hasError && _lastSummary == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(CoinPouchSpacing.lg),
@@ -924,8 +967,8 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       );
     }
 
-    final summary = summaryAsync.value;
-    final allMonthTxs = txsAsync.value;
+    final summary = summaryAsync.value ?? _lastSummary;
+    final allMonthTxs = txsAsync.value ?? _lastAllMonthTxs;
     if (summary == null || allMonthTxs == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -967,37 +1010,42 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
       }
 
       if (_viewMode == _LedgerViewMode.calendar) {
+        final calendarMonth = calendarAsync.value ?? _lastCalendarMonth;
+        final Widget calendarChild;
+        if (calendarMonth != null) {
+          calendarChild = RadarCalendarView(
+            month: calendarMonth,
+            onBackfillDate: (dateUtc) =>
+                _openQuickEntry(initialOccurredAtUtc: dateUtc),
+            onTapTransaction: _openRowActionSheet,
+            onOpenProject: (projectId) => _navigate(
+              AppRoutePaths.claimDetailPath(projectId),
+              push: true,
+            ),
+            onOpenSubscription: (subId) => _navigate(
+              AppRoutePaths.subscriptionDetailPath(subId),
+              push: true,
+            ),
+          );
+        } else if (calendarAsync.hasError) {
+          calendarChild = EmptyStateCard(
+            icon: Icons.calendar_month_outlined,
+            title: l10n.errorDatabaseLoad,
+            description: l10n.errorUnexpected,
+            primaryActionLabel: l10n.actionRetry,
+            primaryActionIcon: Icons.refresh_rounded,
+            onPrimaryAction: () =>
+                ref.invalidate(selectedMonthRadarCalendarProvider),
+          );
+        } else {
+          calendarChild = const Padding(
+            padding: EdgeInsets.symmetric(vertical: CoinPouchSpacing.xxl),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
         return KeyedSubtree(
           key: const ValueKey('ledger_mode_content_calendar'),
-          child: calendarAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: CoinPouchSpacing.xxl),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-            error: (_, _) => EmptyStateCard(
-              icon: Icons.calendar_month_outlined,
-              title: l10n.errorDatabaseLoad,
-              description: l10n.errorUnexpected,
-              primaryActionLabel: l10n.actionRetry,
-              primaryActionIcon: Icons.refresh_rounded,
-              onPrimaryAction: () =>
-                  ref.invalidate(selectedMonthRadarCalendarProvider),
-            ),
-            data: (calendarMonth) => RadarCalendarView(
-              month: calendarMonth,
-              onBackfillDate: (dateUtc) =>
-                  _openQuickEntry(initialOccurredAtUtc: dateUtc),
-              onTapTransaction: _openRowActionSheet,
-              onOpenProject: (projectId) => _navigate(
-                AppRoutePaths.claimDetailPath(projectId),
-                push: true,
-              ),
-              onOpenSubscription: (subId) => _navigate(
-                AppRoutePaths.subscriptionDetailPath(subId),
-                push: true,
-              ),
-            ),
-          ),
+          child: calendarChild,
         );
       }
 
@@ -1074,12 +1122,16 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                   const SizedBox(width: CoinPouchSpacing.xs),
                   ActionChip(
                     key: const ValueKey('ledger_filter_account'),
-                    avatar: Icon(
-                      _accountFilter == null
-                          ? Icons.account_balance_wallet_outlined
-                          : paymentAccountIcon(_accountFilter!),
-                      size: 16,
-                    ),
+                    avatar: _accountFilter == null
+                        ? const Icon(
+                            Icons.account_balance_wallet_outlined,
+                            size: 16,
+                          )
+                        : PaymentAccountBrandIcon(
+                            account: _accountFilter!,
+                            size: 16,
+                            showBadge: false,
+                          ),
                     label: Text(
                       _accountFilter == null
                           ? l10n.ledgerFilterAllAccounts
@@ -1118,7 +1170,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                 context,
                 _kFluidMotionDuration,
               ),
-              curve: CoinPouchMotion.fluidSpring,
+              curve: CoinPouchMotion.emphasizedDecel,
               alignment: Alignment.topCenter,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1150,6 +1202,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
               const SizedBox(height: CoinPouchSpacing.sm),
               ElevatedSurfaceCard(
                 key: const ValueKey('ledger_timeline_expand_toggle'),
+                useLiquidGlass: false,
                 enableRefraction: false,
                 onTap: () {
                   CoinPouchHaptics.selection();
@@ -1205,8 +1258,11 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
         constraints: const BoxConstraints(
           maxWidth: CoinPouchBreakpoints.tabletContentMaxWidth,
         ),
-        child: CustomScrollView(
+        child: KeyedSubtree(
           key: const ValueKey('ledger_scroll_view'),
+          child: CustomScrollView(
+            key: const PageStorageKey<String>('ledger_scroll_view'),
+            controller: _scrollController,
           slivers: <Widget>[
             // 1. Primary Focus — Indigo / Sapphire Liquid Glass 「随心记」 Hero Card
             SliverPadding(
@@ -1267,6 +1323,41 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                 ),
               ),
             ),
+
+            // Conditional Backup Reminder Banner (slim dismissible glass strip)
+            if (backupReminder.shouldShow)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  CoinPouchSpacing.md,
+                  0,
+                  CoinPouchSpacing.md,
+                  CoinPouchSpacing.sm,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: _HomeBackupReminderBanner(
+                    reminder: backupReminder,
+                    onBackupNow: () {
+                      CoinPouchHaptics.selection();
+                      _navigate(
+                        AppRoutePaths.settingsPath(action: 'backup'),
+                        push: false,
+                      );
+                    },
+                    onDismiss: () async {
+                      unawaited(CoinPouchHaptics.selection());
+                      await ref
+                          .read(backupReminderControllerProvider.notifier)
+                          .dismiss();
+                      if (context.mounted) {
+                        showCoinPouchSnackBar(
+                          context,
+                          message: l10n.backupReminderDismissedToast,
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ),
 
             // Conditional Due-Subscription Quick-Sync Banner (above Monthly Overview)
             if (pendingSubs.isNotEmpty)
@@ -1381,6 +1472,7 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -1597,6 +1689,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       key: const ValueKey('ledger_hero_summary_card'),
+      useLiquidGlass: true,
       enableRefraction: true,
       borderRadius: CoinPouchRadius.lg,
       padding: const EdgeInsets.symmetric(
@@ -1629,7 +1722,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
                     style: IconButton.styleFrom(
                       foregroundColor: colorScheme.onSurface,
                     ),
-                    icon: const Icon(Icons.chevron_left_rounded, size: 20),
+                    icon: const Icon(CoinPouchIcons.chevronLeft, size: 20),
                   ),
                   Flexible(
                     child: ClipRect(
@@ -1686,7 +1779,7 @@ class _LedgerHeroSummaryCard extends StatelessWidget {
                     style: IconButton.styleFrom(
                       foregroundColor: colorScheme.onSurface,
                     ),
-                    icon: const Icon(Icons.chevron_right_rounded, size: 20),
+                    icon: const Icon(CoinPouchIcons.chevronRight, size: 20),
                   ),
                 ],
               ),
@@ -2851,6 +2944,7 @@ class _DayTransactionGroupCard extends StatelessWidget {
           ),
         ),
         ElevatedSurfaceCard(
+          useLiquidGlass: false,
           enableRefraction: false,
           child: Column(
             children: <Widget>[
@@ -3124,17 +3218,22 @@ class _AccountMicroChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           ExcludeSemantics(
-            child: Icon(
-              paymentAccountIcon(account),
-              size: 12,
-              color: colorScheme.onSurfaceVariant,
+            child: PaymentAccountBrandIcon(
+              account: account,
+              size: 13,
+              iconColor: colorScheme.onSurfaceVariant,
+              showBadge: false,
             ),
           ),
           const SizedBox(width: 4),
-          Text(
-            paymentAccountLabel(l10n, account),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+          Flexible(
+            child: Text(
+              paymentAccountLabel(l10n, account),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],
@@ -3409,10 +3508,11 @@ class _FreeRecordQuickDock extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     ExcludeSemantics(
-                      child: Icon(
-                        paymentAccountIcon(acc),
-                        size: 15,
-                        color: isSelected ? _selectedCobaltFg : Colors.white,
+                      child: PaymentAccountBrandIcon(
+                        account: acc,
+                        size: 17,
+                        iconColor: isSelected ? _selectedCobaltFg : Colors.white,
+                        showBadge: false,
                       ),
                     ),
                     const SizedBox(width: 5),
@@ -3499,7 +3599,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
                     child: Icon(
                       listeningVoice
                           ? Icons.graphic_eq_rounded
-                          : Icons.mic_rounded,
+                          : CoinPouchIcons.settingsVoice,
                       size: 16,
                       color: listeningVoice
                           ? _selectedCobaltFg
@@ -3651,9 +3751,11 @@ class _FreeRecordQuickDock extends StatelessWidget {
             ),
     );
 
-    return GradientHeroCard(
+    final glassEnabled = CoinPouchGlassScope.glassEnabledOf(context);
+    final heroCard = GradientHeroCard(
       key: const ValueKey('ledger_free_record_dock'),
       variant: GradientHeroVariant.cashflow,
+      translucentGlassTint: glassEnabled,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3735,7 +3837,7 @@ class _FreeRecordQuickDock extends StatelessWidget {
                 children: <Widget>[
                   ExcludeSemantics(
                     child: Icon(
-                      Icons.auto_awesome_rounded,
+                      CoinPouchIcons.settingsGlassEffect,
                       size: 14,
                       color: heroTokens.progressSafe,
                     ),
@@ -3758,6 +3860,15 @@ class _FreeRecordQuickDock extends StatelessWidget {
           ],
         ],
       ),
+    );
+
+    if (!glassEnabled) {
+      return heroCard;
+    }
+    return GlassSurface(
+      variant: GlassSurfaceVariant.card,
+      borderRadius: const BorderRadius.all(Radius.circular(CoinPouchRadius.hero)),
+      child: heroCard,
     );
   }
 }
@@ -3798,7 +3909,7 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
 
     const iconBadge = CategorySquircle.byKey(
       categoryKey: 'salary',
-      iconOverride: Icons.savings_rounded,
+      iconOverride: CoinPouchIcons.piggyBank,
       size: CategorySquircleSize.compact,
     );
 
@@ -3818,7 +3929,7 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
         children: <Widget>[
           ExcludeSemantics(
             child: Icon(
-              Icons.savings_outlined,
+              CoinPouchIcons.piggyBank,
               size: 12,
               color: semantic.onSuccessContainer,
             ),
@@ -3850,6 +3961,7 @@ class _LedgerPiggyBankStrip extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       key: const ValueKey('ledger_piggy_bank_strip'),
+      useLiquidGlass: true,
       enableRefraction: true,
       onTap: onTap,
       borderRadius: CoinPouchRadius.lg,
@@ -4114,6 +4226,83 @@ class _CategoryChartDrillDownList extends StatelessWidget {
             },
           ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeBackupReminderBanner extends StatelessWidget {
+  const _HomeBackupReminderBanner({
+    required this.reminder,
+    required this.onBackupNow,
+    required this.onDismiss,
+  });
+
+  final BackupReminderState reminder;
+  final VoidCallback onBackupNow;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final semantic = theme.semanticColors;
+    final title = reminder.lastBackupAtUtc == null
+        ? l10n.backupReminderBannerNeverTitle
+        : l10n.backupReminderBannerOverdueTitle(
+            reminder.daysSinceLastBackup ?? 0,
+          );
+
+    return ElevatedSurfaceCard(
+      key: const ValueKey('home_backup_reminder_banner'),
+      enableRefraction: false,
+      padding: const EdgeInsets.fromLTRB(
+        CoinPouchSpacing.sm,
+        CoinPouchSpacing.xs,
+        CoinPouchSpacing.xxs,
+        CoinPouchSpacing.xs,
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(
+            Icons.shield_outlined,
+            size: CoinPouchIconSize.sm,
+            color: semantic.warning,
+          ),
+          const SizedBox(width: CoinPouchSpacing.xs),
+          Expanded(
+            child: Text(
+              title,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: CoinPouchSpacing.xxs),
+          TextButton(
+            key: const ValueKey('home_backup_reminder_cta'),
+            onPressed: onBackupNow,
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(
+                horizontal: CoinPouchSpacing.xs,
+              ),
+              minimumSize: const Size(0, 32),
+            ),
+            child: Text(l10n.backupReminderActionNow),
+          ),
+          IconButton(
+            key: const ValueKey('home_backup_reminder_dismiss'),
+            tooltip: l10n.actionClose,
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            padding: EdgeInsets.zero,
+            onPressed: onDismiss,
+            icon: const Icon(Icons.close_rounded, size: 18),
+          ),
         ],
       ),
     );

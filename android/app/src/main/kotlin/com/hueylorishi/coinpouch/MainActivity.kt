@@ -1,6 +1,8 @@
 package com.hueylorishi.coinpouch
 
 import android.Manifest
+import android.app.AlarmManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -12,6 +14,7 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -37,11 +40,16 @@ import java.util.UUID
 class MainActivity : FlutterFragmentActivity() {
     companion object {
         private const val VOICE_LOG_TAG = "CoinPouchVoice"
+        private const val PERMISSIONS_LOG_TAG = "CoinPouchPermissions"
         private const val SHARE_METHOD_CHANNEL = "com.hueylorishi.coinpouch/share_intent"
         private const val SHARE_EVENT_CHANNEL = "com.hueylorishi.coinpouch/share_intent_events"
         private const val SPEECH_METHOD_CHANNEL = "com.hueylorishi.coinpouch/speech_input"
         private const val SPEECH_EVENT_CHANNEL = "com.hueylorishi.coinpouch/speech_input_events"
+        private const val PERMISSIONS_METHOD_CHANNEL = "com.hueylorishi.coinpouch/permissions"
         private const val SPEECH_PERMISSION_REQUEST_CODE = 9302
+        private const val PERMISSION_REQ_MICROPHONE = 9311
+        private const val PERMISSION_REQ_CAMERA = 9312
+        private const val PERMISSION_REQ_NOTIFICATIONS = 9313
         private const val SHARED_INBOX_DIR = "shared_inbox"
 
         private val BILL_MIME_TYPES = setOf(
@@ -84,6 +92,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingStartSessionResult: MethodChannel.Result? = null
     private var pendingLegacyListenResult: MethodChannel.Result? = null
     private var awaitingSpeechPermissionForLegacy: Boolean = false
+    private var pendingPermissionResult: MethodChannel.Result? = null
 
     private fun getOrCreateOfflineVoiceRecognizer(): OfflineVoiceRecognizer {
         return offlineVoiceRecognizer ?: OfflineVoiceRecognizer(applicationContext) { event ->
@@ -220,6 +229,25 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            PERMISSIONS_METHOD_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "checkPermissions" -> {
+                    result.success(currentPermissionsMap())
+                }
+                "requestPermission" -> {
+                    val permission = call.argument<String>("permission")
+                    handlePermissionRequest(permission, result)
+                }
+                "openAppSettings" -> {
+                    result.success(openAppSettings())
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun runOnMain(action: () -> Unit) {
@@ -235,6 +263,159 @@ class MainActivity : FlutterFragmentActivity() {
             this,
             Manifest.permission.RECORD_AUDIO,
         ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun hasCameraPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.CAMERA,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun hasNotificationsPermission(): Boolean {
+        val enabled = NotificationManagerCompat.from(this).areNotificationsEnabled()
+        val runtimeGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+        return enabled && runtimeGranted
+    }
+
+    private fun hasExactAlarmPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(Context.ALARM_SERVICE) as? AlarmManager)
+                ?.canScheduleExactAlarms() == true
+        } else {
+            true
+        }
+    }
+
+    private fun currentPermissionsMap(): Map<String, Boolean> {
+        return mapOf(
+            "microphone" to hasRecordAudioPermission(),
+            "camera" to hasCameraPermission(),
+            "notifications" to hasNotificationsPermission(),
+            "exactAlarm" to hasExactAlarmPermission(),
+        )
+    }
+
+    private fun openAppSettings(): Boolean {
+        val appDetailsIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.parse("package:$packageName")
+        }
+        return try {
+            startActivity(appDetailsIntent)
+            true
+        } catch (e: Exception) {
+            Log.w(PERMISSIONS_LOG_TAG, "Failed to open app details settings: ${e.message}")
+            false
+        }
+    }
+
+    private fun openAppNotificationSettings(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val notifIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            }
+            try {
+                startActivity(notifIntent)
+                return true
+            } catch (e: Exception) {
+                Log.w(PERMISSIONS_LOG_TAG, "Failed to open notification settings: ${e.message}")
+            }
+        }
+        return openAppSettings()
+    }
+
+    private fun resolvePendingPermissionResult() {
+        val pending = pendingPermissionResult ?: return
+        pendingPermissionResult = null
+        pending.success(currentPermissionsMap())
+    }
+
+    private fun handlePermissionRequest(permission: String?, result: MethodChannel.Result) {
+        runOnMain {
+            when (permission) {
+                "microphone" -> {
+                    if (hasRecordAudioPermission()) {
+                        result.success(currentPermissionsMap())
+                        return@runOnMain
+                    }
+                    resolvePendingPermissionResult()
+                    pendingPermissionResult = result
+                    ActivityCompat.requestPermissions(
+                        this,
+                        arrayOf(Manifest.permission.RECORD_AUDIO),
+                        PERMISSION_REQ_MICROPHONE,
+                    )
+                }
+                "camera" -> {
+                    if (hasCameraPermission()) {
+                        result.success(currentPermissionsMap())
+                        return@runOnMain
+                    }
+                    resolvePendingPermissionResult()
+                    pendingPermissionResult = result
+                    ActivityCompat.requestPermissions(
+                        this,
+                        arrayOf(Manifest.permission.CAMERA),
+                        PERMISSION_REQ_CAMERA,
+                    )
+                }
+                "notifications" -> {
+                    if (hasNotificationsPermission()) {
+                        result.success(currentPermissionsMap())
+                        return@runOnMain
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val runtimeGranted = ContextCompat.checkSelfPermission(
+                            this,
+                            Manifest.permission.POST_NOTIFICATIONS,
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (!runtimeGranted) {
+                            resolvePendingPermissionResult()
+                            pendingPermissionResult = result
+                            ActivityCompat.requestPermissions(
+                                this,
+                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                PERMISSION_REQ_NOTIFICATIONS,
+                            )
+                            return@runOnMain
+                        }
+                    }
+                    if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+                        openAppNotificationSettings()
+                    }
+                    result.success(currentPermissionsMap())
+                }
+                "exactAlarm" -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !hasExactAlarmPermission()) {
+                        val exactAlarmIntent = Intent(
+                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:$packageName"),
+                        )
+                        try {
+                            startActivity(exactAlarmIntent)
+                        } catch (e: Exception) {
+                            Log.w(
+                                PERMISSIONS_LOG_TAG,
+                                "Failed to open exact alarm settings, falling back: ${e.message}",
+                            )
+                            openAppSettings()
+                        }
+                    }
+                    result.success(currentPermissionsMap())
+                }
+                else -> {
+                    result.error(
+                        "INVALID_ARGUMENT",
+                        "Unsupported permission: $permission",
+                        null,
+                    )
+                }
+            }
+        }
     }
 
     private fun openVoiceSettings(): Boolean {
@@ -356,10 +537,20 @@ class MainActivity : FlutterFragmentActivity() {
             }
             return
         }
+        if (requestCode == PERMISSION_REQ_MICROPHONE ||
+            requestCode == PERMISSION_REQ_CAMERA ||
+            requestCode == PERMISSION_REQ_NOTIFICATIONS
+        ) {
+            runOnMain {
+                resolvePendingPermissionResult()
+            }
+            return
+        }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     override fun onDestroy() {
+        resolvePendingPermissionResult()
         resolvePendingStartSessionSuccess("cancelled")
         resolveLegacyListenSuccess(null)
         offlineVoiceRecognizer?.release()

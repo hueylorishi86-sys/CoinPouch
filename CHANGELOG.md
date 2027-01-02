@@ -2,6 +2,28 @@
 
 本项目遵循语义化版本记录，自 `v1.0.0` 起作为首个公开正式发布基线，完整安装包请见 GitHub Releases。
 
+## Unreleased (2027-01-02)
+
+### 问题修复 / Bug Fixes
+- **权限状态实时独立检测**：通知、精确闹钟、麦克风、相机四项权限改为独立实时检测，并在应用恢复前台（`onResume`）时自动刷新状态。
+- **切页与总览闪烁修复**：修复快速切换底部 Tab 闪烁以及点击总览页面时闪烁/重置的问题（引入 Tab Keep-Alive 保活、滚动位置持久化与入场动效单次播放）。
+
+### 明文 CSV 导出与备份提醒 / Plaintext CSV Export & Backup Reminder
+- **6 张 UTF-8 BOM CSV 全量导出**：支持导出符合 RFC 4180 规范的 6 份 UTF-8 BOM 明文 CSV 文件，采用 `.tmp` 原子写入重命名机制，导出前提供明文风险提示弹窗。
+- **30 天加密备份提醒**：新增 30 天未执行加密备份的定时提醒，支持 7 天稍后提醒（Snooze）。
+
+### 视觉与交互三件套 / UI Trio
+- **克制的 `liquid_glass_widgets` 液态玻璃**：应用于顶栏、底部导航 Dock 与首页 3 张核心卡片，内置液态玻璃开关及 `<50fps` 自动降级保护。
+- **`lucide_icons_flutter` 与品牌徽章**：全局升级为 Lucide 线性图标（Release 构建 `lucide.ttf` tree-shake 缩减 98.5%）并补充微信/支付宝专属品牌徽章。
+- **iOS 风格弹簧按压与转场**：引入 iOS 弹簧按压微交互与 Cupertino 风格页面转场动效。
+
+### 往来账与月度目标 / Balances & Monthly Goals
+- **「报销借还」更名为「往来账」**：界面展示统一升级为「往来账」，新增谁欠谁汇总视图、到期日徽章、3 步快捷操作（记一笔 / 催一催 / 结清）以及纯离线催还文案生成器。
+- **「护财战果盾」升级为「月度目标」**：重构为按月自动重置的月度目标体系，支持自定义月度目标配置，并修复 `360dp` 窄屏与 `2.0x` 大字体下的布局溢出问题。
+
+### iOS 自测适配 / iOS Self-Test Adaptation
+- 新增 `PlatformCapabilities` 跨平台能力抽象、`Info.plist` 中英双语权限说明与 `ITSAppUsesNonExemptEncryption=false`、`AppDelegate.swift` 原生通道适配、`IPHONEOS_DEPLOYMENT_TARGET=15.5` 配置，以及完整自测构建文档 [`docs/IOS_SELF_TEST_GUIDE.md`](docs/IOS_SELF_TEST_GUIDE.md)。
+
 ## v1.0.0 (`1.0.0+1`, Android `versionCode=2001`)
 首个公开正式发布基线（Clean Public Release Baseline），包名统一为 `com.hueylorishi.coinpouch`，采用正式 RSA-4096 Release 签名（`CN=CoinPouch`）。
 

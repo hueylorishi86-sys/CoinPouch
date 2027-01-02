@@ -19,7 +19,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navOverview => 'Overview';
 
   @override
-  String get navClaims => 'IOU';
+  String get navClaims => 'Balances';
 
   @override
   String get navSubscriptions => 'Subscriptions';
@@ -339,13 +339,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set battery usage to Unrestricted and allow Auto-start so scheduled renewal alerts are never delayed.';
 
   @override
-  String get claimsTitle => 'Reimburse & IOU';
+  String get claimsTitle => 'Balances';
 
   @override
   String get claimsNewButton => 'New Project';
 
   @override
-  String get claimsSearchHint => 'Search projects, merchants, or invoice no.';
+  String get claimsSearchHint => 'Search entries, people, or invoice no.';
 
   @override
   String get claimsSummaryOutOfPocket => 'Unreimbursed';
@@ -1027,13 +1027,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modeLedger => 'Daily Ledger';
 
   @override
-  String get modeClaims => 'Reimburse & IOU';
+  String get modeClaims => 'Balances';
 
   @override
   String get modeLedgerShort => 'Ledger';
 
   @override
-  String get modeClaimsShort => 'IOU';
+  String get modeClaimsShort => 'Balances';
 
   @override
   String get modeDefaultSettingTitle => 'Default Work Mode';
@@ -1050,7 +1050,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Best for everyday spending, budgets, and quick 3-second logging';
 
   @override
-  String get modeClaimsFirstTitle => 'Reimburse & IOU First';
+  String get modeClaimsFirstTitle => 'Balances First';
 
   @override
   String get modeClaimsFirstDesc =>
@@ -1062,7 +1062,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get a11yModeSwitcher => 'Switch between Daily Ledger and Reimbursement Claims';
+  String get a11yModeSwitcher => 'Switch between Daily Ledger and Balances';
 
   @override
   String get ledgerTitle => 'Daily Ledger';
@@ -1963,7 +1963,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shieldTitle => 'CoinPouch Shield';
+  String get shieldTitle => 'Monthly Goals';
 
   @override
   String get shieldSubtitle => 'Total Value Rescued';
@@ -2133,10 +2133,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get claimReimbursedCelebrationSub => 'Added to your CoinPouch Shield';
 
   @override
-  String get settingsShieldEntryTitle => 'Guard Shield & Monthly Receipt';
+  String get settingsShieldEntryTitle => 'Monthly Goals & Receipt';
 
   @override
-  String get settingsShieldEntrySub => 'View total value rescued, badges & shareable receipt';
+  String get settingsShieldEntrySub =>
+      'Track monthly habits, progress bars & monthly thermal receipt';
 
   @override
   String settingsVersionValue(String version, String build) {
@@ -2436,13 +2437,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settlementFilterBorrow => 'Owed';
 
   @override
-  String get settlementFilterSettled => 'Settled';
+  String get settlementFilterSettled => 'Settled / Archived';
 
   @override
-  String get settlementNewAction => 'Add Record';
+  String get settlementNewAction => 'Add Balance';
 
   @override
-  String get settlementNewTitle => 'New Reimburse / IOU';
+  String get settlementNewTitle => 'New Balance Entry';
 
   @override
   String get settlementEditTitle => 'Edit Record';
@@ -2478,13 +2479,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settlementNotesLabel => 'Notes (optional)';
 
   @override
-  String get settlementMarkSettled => 'Mark Settled';
+  String get settlementMarkSettled => 'Settle & Archive';
 
   @override
   String get settlementMarkReopen => 'Reopen';
 
   @override
-  String get settlementSettledToast => 'Marked as settled';
+  String get settlementSettledToast => 'Settled and archived';
 
   @override
   String settlementSavedToast(String title, String amount) {
@@ -2492,7 +2493,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settlementEmptyTitle => 'No reimbursement or IOU records';
+  String get settlementEmptyTitle => 'No balance records yet';
 
   @override
   String get settlementEmptyBody =>
@@ -2511,7 +2512,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settlementInvoicePacksAction => 'Invoice Packs';
 
   @override
-  String get settlementSectionTitle => 'Reimburse & IOU';
+  String get settlementSectionTitle => 'Balances';
 
   @override
   String get settlementSectionEmpty => 'No pending claims or IOUs';
@@ -2520,7 +2521,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settlementExcludedHint => 'Excluded from daily budget';
 
   @override
-  String get quickCaptureSettlementTitle => 'Log Reimburse / IOU';
+  String get quickCaptureSettlementTitle => 'Log Balance Entry';
 
   @override
   String get quickCaptureSettlementSub => 'Track claims, loans & debts outside daily budget';
@@ -2629,14 +2630,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVoiceGuideTileSub => 'Check mic permission & OEM voice setup steps';
 
   @override
-  String get settingsSettlementsTileTitle => 'Reimburse & IOU';
+  String get settingsSettlementsTileTitle => 'Balances & IOU';
 
   @override
   String get settingsSettlementsTileSub => 'Track claims, loans & debts outside daily spending';
 
   @override
   String get settingsBackupDescV5 =>
-      'Includes ledger, sub-categories, piggy bank, claims/IOUs, subscriptions & receipts';
+      'Includes ledger, sub-categories, piggy bank, balances, subscriptions & receipts';
 
   @override
   String get settlementHeroNetReceivable => 'Net Receivable';
@@ -2751,4 +2752,229 @@ class AppLocalizationsEn extends AppLocalizations {
   String appLockLockedOutMinutes(int minutes) {
     return 'Too many attempts. Try again in $minutes min.';
   }
+
+  @override
+  String get permissionStatusGranted => 'Granted';
+
+  @override
+  String get permissionStatusDenied => 'Not Granted';
+
+  @override
+  String get permissionItemNotifications => 'Notifications';
+
+  @override
+  String get permissionItemExactAlarm => 'Exact Alarms';
+
+  @override
+  String get permissionItemMicrophone => 'Microphone (Voice)';
+
+  @override
+  String get permissionItemCamera => 'Camera (Receipts)';
+
+  @override
+  String get permissionActionAuthorize => 'Allow';
+
+  @override
+  String get permissionActionOpenSettings => 'Settings';
+
+  @override
+  String get permissionStatusCardTitle => 'System Permissions';
+
+  @override
+  String get permissionStatusCardSub =>
+      'Refreshes immediately on grant and automatically on return from system settings';
+
+  @override
+  String get settingsPlaintextExportLabel => 'Export Plaintext Data (CSV)';
+
+  @override
+  String get settingsPlaintextExportSub =>
+      'Generate 6 UTF-8 BOM CSV files (transactions, accounts, categories, balances, subscriptions, piggy bank)';
+
+  @override
+  String get plaintextExportWarningTitle => 'Confirm Plaintext Export';
+
+  @override
+  String get plaintextExportWarningBody =>
+      'Plaintext files are not encrypted — anyone who obtains them can read your data. Keep them safe and confirm to continue.';
+
+  @override
+  String get plaintextExportConfirmAction => 'I Understand, Export';
+
+  @override
+  String plaintextExportSuccess(int count, String size) {
+    return 'Exported $count CSV files ($size)';
+  }
+
+  @override
+  String get backupReminderBannerNeverTitle => 'No encrypted backup yet';
+
+  @override
+  String backupReminderBannerOverdueTitle(int days) {
+    return '$days days since last encrypted backup';
+  }
+
+  @override
+  String get backupReminderBannerBody =>
+      'CoinPouch stores data locally only. Export an encrypted backup periodically to prevent data loss.';
+
+  @override
+  String get backupReminderActionNow => 'Back Up Now';
+
+  @override
+  String get backupReminderBadgeDue => 'Backup due';
+
+  @override
+  String get backupReminderDismissedToast => 'Reminder snoozed for 7 days';
+
+  @override
+  String get settingsGlassEffectTitle => 'Liquid Glass Effect';
+
+  @override
+  String get settingsGlassEffectSubOn =>
+      'Real-time refractive glass on top bar, nav dock & key home cards';
+
+  @override
+  String get settingsGlassEffectSubOff =>
+      'Using lightweight frosted fallback for higher frame rates';
+
+  @override
+  String get settingsGlassEffectAutoDegraded =>
+      'Auto-switched to frosted fallback after sustained <50fps (saved)';
+
+  @override
+  String get settingsBookingFeedbackTitle => 'Entry Saved Feedback';
+
+  @override
+  String get settingsBookingFeedbackSub =>
+      'Show subtle spring checkmark feedback after saving an entry';
+
+  @override
+  String get balancesOwedToMe => 'Owed to Me';
+
+  @override
+  String get balancesOwedToMeSub => 'Receivable';
+
+  @override
+  String get balancesIOwe => 'I Owe';
+
+  @override
+  String get balancesIOweSub => 'Payable';
+
+  @override
+  String get balancesNetPosition => 'Net Balance (Owed to Me − I Owe)';
+
+  @override
+  String settlementDueUrgentChip(int count) {
+    return '$count due soon';
+  }
+
+  @override
+  String get settlementDueDateLabel => 'Due Date (Optional)';
+
+  @override
+  String get settlementDueDateClear => 'Clear due date';
+
+  @override
+  String settlementDueOverdue(int days) {
+    return 'Overdue by ${days}d';
+  }
+
+  @override
+  String get settlementDueToday => 'Due today';
+
+  @override
+  String settlementDueInDays(int days) {
+    return 'Due in ${days}d';
+  }
+
+  @override
+  String get settlementSettleArchiveAction => 'Settle & Archive';
+
+  @override
+  String get settlementGenerateReminderAction => 'Reminder Text';
+
+  @override
+  String get settlementReminderSheetTitle => 'Generate Reminder Text';
+
+  @override
+  String get settlementReminderSheetSub =>
+      'Generated locally only — copy to send manually, never sent over network';
+
+  @override
+  String get settlementReminderToneGentle => 'Polite';
+
+  @override
+  String get settlementReminderToneDirect => 'Direct';
+
+  @override
+  String get settlementReminderToneReimburse => 'Claim Follow-up';
+
+  @override
+  String get settlementReminderCopyAction => 'Copy Text';
+
+  @override
+  String get settlementReminderCopiedToast => 'Reminder text copied';
+
+  @override
+  String get monthlyGoalsCardTitle => 'Monthly Goals';
+
+  @override
+  String get monthlyGoalsResetHint => 'Settles month-end · Resets next month · Zero penalty';
+
+  @override
+  String get monthlyGoalsCustomizeAction => 'Customize';
+
+  @override
+  String monthlyGoalsRemainingDays(int count) {
+    return '${count}d left';
+  }
+
+  @override
+  String monthlyGoalsRemainingTimes(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get monthlyGoalsCompletedBadge => 'Completed';
+
+  @override
+  String get monthlyGoalsCelebrationToast => 'Awesome! Monthly goal achieved';
+
+  @override
+  String monthlyGoalLedgerDaysTitle(int target) {
+    return 'Log expenses on $target days';
+  }
+
+  @override
+  String monthlyGoalBudgetStreakTitle(int target) {
+    return '$target-day under-budget streak';
+  }
+
+  @override
+  String monthlyGoalBackupTitle(int target) {
+    return 'Complete $target encrypted backup';
+  }
+
+  @override
+  String monthlyGoalPiggyDepositsTitle(int target) {
+    return 'Make $target piggy bank deposits';
+  }
+
+  @override
+  String get monthlyGoalsResetDefaults => 'Reset Defaults';
+
+  @override
+  String get iosVoiceFallbackTitle => 'Offline Voice Engine Not Available on iOS';
+
+  @override
+  String get iosVoiceFallbackBody =>
+      'The bundled sherpa-onnx offline speech engine is currently Android-only. Tap the input box to use iOS built-in keyboard dictation instead.';
+
+  @override
+  String get iosPlatformNoticeTitle => 'iOS Self-Test Capabilities';
+
+  @override
+  String get iosPlatformNoticeBody =>
+      'Local SQLCipher encryption, Face ID, local reminders, and in-app file import/export are supported. Bundled offline voice and external Share Extension are Android-only and gracefully fall back to keyboard dictation and Files import.';
 }

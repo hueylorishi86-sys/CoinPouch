@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/router/app_router.dart';
+import '../../../app/theme/coinpouch_icons.dart';
 import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
@@ -433,16 +434,18 @@ class _QuickEntryCalculatorSheetState
               final isSelected = acc == _account;
               return ListTile(
                 key: ValueKey('quick_account_${acc.dbValue}'),
-                leading: Icon(
-                  paymentAccountIcon(acc),
-                  color: isSelected
+                leading: PaymentAccountBrandIcon(
+                  account: acc,
+                  size: 22,
+                  iconColor: isSelected
                       ? colorScheme.primary
                       : colorScheme.onSurfaceVariant,
+                  showBadge: false,
                 ),
                 title: Text(paymentAccountLabel(l10n, acc)),
                 trailing: isSelected
                     ? Icon(
-                        Icons.check_rounded,
+                        CoinPouchIcons.check,
                         color: colorScheme.primary,
                       )
                     : null,
@@ -586,6 +589,7 @@ class _QuickEntryCalculatorSheetState
       }
 
       unawaited(CoinPouchHaptics.confirm());
+      showBookingSuccessFeedback(context);
 
       if (keepOpen && !_isEditing) {
         final locale = Localizations.maybeLocaleOf(context)?.toString() ?? 'zh_CN';
@@ -710,7 +714,12 @@ class _QuickEntryCalculatorSheetState
 
     final accountChip = _HeaderCompactChip(
       key: const ValueKey('quick_entry_account_chip'),
-      icon: paymentAccountIcon(_account),
+      leading: PaymentAccountBrandIcon(
+        account: _account,
+        size: 15,
+        iconColor: colorScheme.primary,
+        showBadge: false,
+      ),
       label: paymentAccountLabel(l10n, _account),
       onTap: _submitting ? null : _pickAccount,
     );
@@ -1254,12 +1263,14 @@ class _AddSubCategoryDialogState extends State<_AddSubCategoryDialog> {
 class _HeaderCompactChip extends StatelessWidget {
   const _HeaderCompactChip({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.label,
     required this.onTap,
-  });
+  }) : assert(icon != null || leading != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? leading;
   final String label;
   final VoidCallback? onTap;
 
@@ -1281,7 +1292,7 @@ class _HeaderCompactChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: 14, color: colorScheme.primary),
+              leading ?? Icon(icon, size: 14, color: colorScheme.primary),
               const SizedBox(width: 4),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 110),

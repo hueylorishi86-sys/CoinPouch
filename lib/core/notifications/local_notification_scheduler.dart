@@ -23,7 +23,11 @@ abstract interface class NotificationPluginAdapter {
 
   Future<bool> requestPermissions();
 
+  Future<bool> areNotificationsEnabled();
+
   Future<bool> hasExactAlarmPermission();
+
+  Future<bool> requestExactAlarmPermission();
 
   Future<bool> openAppNotificationSettings();
 
@@ -147,12 +151,44 @@ final class FlutterLocalNotificationsAdapter implements NotificationPluginAdapte
   }
 
   @override
+  Future<bool> areNotificationsEnabled() async {
+    try {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final androidPlugin = _plugin
+            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        return await androidPlugin?.areNotificationsEnabled() ?? true;
+      }
+      return true;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
   Future<bool> hasExactAlarmPermission() async {
     try {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         final androidPlugin = _plugin
             .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
         return await androidPlugin?.canScheduleExactNotifications() ?? false;
+      }
+      return true;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> requestExactAlarmPermission() async {
+    try {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final androidPlugin = _plugin
+            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        return await androidPlugin?.requestExactAlarmsPermission() ?? false;
       }
       return true;
     } on PlatformException {
@@ -298,10 +334,22 @@ class LocalNotificationScheduler implements NotificationSchedulerPort {
     return _pluginAdapter.requestPermissions();
   }
 
+  /// Checks whether app notifications are currently enabled at the OS level.
+  Future<bool> areNotificationsEnabled() async {
+    await _ensureInitialized();
+    return _pluginAdapter.areNotificationsEnabled();
+  }
+
   @override
   Future<bool> hasExactAlarmPermission() async {
     await _ensureInitialized();
     return _pluginAdapter.hasExactAlarmPermission();
+  }
+
+  /// Requests exact-alarm scheduling permission on Android 12+ (`API 31+`).
+  Future<bool> requestExactAlarmPermission() async {
+    await _ensureInitialized();
+    return _pluginAdapter.requestExactAlarmPermission();
   }
 
   /// Opens the platform notification settings screen for this app.

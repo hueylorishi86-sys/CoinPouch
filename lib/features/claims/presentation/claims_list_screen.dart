@@ -11,9 +11,12 @@ import 'package:coinpouch/features/claims/data/claims_providers.dart';
 import 'package:coinpouch/features/claims/domain/claims_repository.dart';
 import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
 import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
+import 'package:coinpouch/features/settings/presentation/work_mode_provider.dart';
+import 'package:coinpouch/features/settlements/domain/settlement_reminder_text.dart';
 import 'package:coinpouch/features/settlements/presentation/quick_settlement_sheet.dart';
 import 'package:coinpouch/features/settlements/presentation/settlement_payment_sheet.dart';
 import 'package:coinpouch/features/settlements/settlements.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,10 +25,10 @@ import 'claim_detail_screen.dart';
 import 'claims_ui_helpers.dart';
 import 'export_pack_sheet.dart';
 
-/// Unified 「报销借还」 screen (`/claims`), combining lightweight 1-step
+/// Unified 「往来账」 screen (`/claims`), combining lightweight 1-step
 /// [SettlementRecord] entries (reimburse / lend / borrow) with multi-invoice
-/// [ReimbursementProject] claim packs, 5 filter chips, integer `Money`
-/// summary strip, search, and quick settlement actions.
+/// [ReimbursementProject] claim packs, filter chips, net balance hero card,
+/// due-date urgency sorting, search, and quick settlement actions.
 class ClaimsListScreen extends ConsumerStatefulWidget {
   const ClaimsListScreen({
     super.key,
@@ -59,14 +62,40 @@ class ClaimsListScreen extends ConsumerStatefulWidget {
   ConsumerState<ClaimsListScreen> createState() => _ClaimsListScreenState();
 }
 
-enum _ClaimsFilter { all, reimburse, lend, borrow, settled }
+enum _ClaimsFilter { all, receivable, reimburse, lend, borrow, settled }
+
+int _localCalendarDaysUntil(DateTime dueAtUtc) {
+  final nowLocal = DateTime.now();
+  final todayLocal = DateTime.utc(nowLocal.year, nowLocal.month, nowLocal.day);
+  final dueDate = DateTime.utc(dueAtUtc.year, dueAtUtc.month, dueAtUtc.day);
+  return dueDate.difference(todayLocal).inDays;
+}
 
 sealed class _UnifiedListEntry {
   const _UnifiedListEntry();
 
   bool get isSettled;
+  DateTime? get dueAtUtc;
   DateTime get sortDateUtc;
   DateTime get tieBreakUtc;
+
+  /// Urgency tier for open items:
+  /// - `0`: overdue (`dueAtUtc < today`)
+  /// - `1`: due today or within 7 days (`0 <= days <= 7`)
+  /// - `2`: later due date or no due date
+  int get openUrgencyTier {
+    if (isSettled || dueAtUtc == null) {
+      return 2;
+    }
+    final days = _localCalendarDaysUntil(dueAtUtc!);
+    if (days < 0) {
+      return 0;
+    }
+    if (days <= 7) {
+      return 1;
+    }
+    return 2;
+  }
 }
 
 final class _SettlementEntry extends _UnifiedListEntry {
@@ -76,6 +105,9 @@ final class _SettlementEntry extends _UnifiedListEntry {
 
   @override
   bool get isSettled => record.isSettled;
+
+  @override
+  DateTime? get dueAtUtc => record.dueAtUtc;
 
   @override
   DateTime get sortDateUtc => record.occurredAtUtc;
@@ -94,16 +126,21 @@ final class _ProjectEntry extends _UnifiedListEntry {
   bool get isSettled => project.status == ProjectStatus.reimbursed;
 
   @override
+  DateTime? get dueAtUtc => project.deadlineAtUtc;
+
+  @override
   DateTime get sortDateUtc => project.updatedAtUtc;
 
   @override
   DateTime get tieBreakUtc => project.createdAtUtc;
 }
 
-class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
+class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen>
+    with AutomaticKeepAliveClientMixin<ClaimsListScreen> {
   late _ClaimsFilter _selectedFilter;
   bool _searching = false;
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   String _searchQuery = '';
   bool _handledInitialAction = false;
   String? _lastHandledRouteActionUri;
@@ -111,6 +148,9 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
   List<SettlementRecord>? _cachedSettlements;
   final Map<String, ProjectDetail> _cachedDetailsById =
       <String, ProjectDetail>{};
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -133,9 +173,15 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     }
   }
 
+  bool get _isVisibleInWorkspace =>
+      !widget.embeddedInHub || ref.read(workModeProvider) == WorkMode.claims;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (!_isVisibleInWorkspace) {
+      return;
+    }
     if (widget.initialAction != null) {
       return;
     }
@@ -148,10 +194,12 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     final uri = routerState?.uri;
     final routeAction = uri?.queryParameters['action']?.toLowerCase();
     final uriKey = uri?.toString();
-    if (routeAction == 'new' && uriKey != null && uriKey != _lastHandledRouteActionUri) {
+    if (routeAction == 'new' &&
+        uriKey != null &&
+        uriKey != _lastHandledRouteActionUri) {
       _lastHandledRouteActionUri = uriKey;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
+        if (!mounted || !_isVisibleInWorkspace) {
           return;
         }
         unawaited(_openNewSettlement());
@@ -164,6 +212,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -172,11 +221,11 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
         widget.initialAction?.toLowerCase() != 'new') {
       return;
     }
-    _handledInitialAction = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
+      if (!mounted || !_isVisibleInWorkspace || _handledInitialAction) {
         return;
       }
+      _handledInitialAction = true;
       // ignore: discarded_futures
       _openNewSettlement();
     });
@@ -262,6 +311,10 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
   bool _matchesSettlementFilter(SettlementRecord record) =>
       switch (_selectedFilter) {
         _ClaimsFilter.all => true,
+        _ClaimsFilter.receivable =>
+          record.isOpen &&
+              (record.kind == SettlementKind.reimburse ||
+                  record.kind == SettlementKind.lend),
         _ClaimsFilter.reimburse =>
           record.isOpen && record.kind == SettlementKind.reimburse,
         _ClaimsFilter.lend =>
@@ -274,6 +327,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
   bool _matchesProjectFilter(ReimbursementProject project) =>
       switch (_selectedFilter) {
         _ClaimsFilter.all => true,
+        _ClaimsFilter.receivable => project.status != ProjectStatus.reimbursed,
         _ClaimsFilter.reimburse => project.status != ProjectStatus.reimbursed,
         _ClaimsFilter.lend => false,
         _ClaimsFilter.borrow => false,
@@ -282,6 +336,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final l10n = context.l10n;
     final projectsAsync = ref.watch(projectsStreamProvider);
     final settlementsAsync = ref.watch(settlementsStreamProvider);
@@ -440,6 +495,13 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     setState(() => _selectedFilter = filter);
   }
 
+  void _toggleHeroFilter(_ClaimsFilter filter) {
+    unawaited(CoinPouchHaptics.selection());
+    setState(() {
+      _selectedFilter = _selectedFilter == filter ? _ClaimsFilter.all : filter;
+    });
+  }
+
   Widget _buildContent(
     BuildContext context, {
     required List<SettlementRecord> allSettlements,
@@ -502,6 +564,20 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
       if (a.isSettled != b.isSettled) {
         return a.isSettled ? 1 : -1;
       }
+      if (!a.isSettled) {
+        final byUrgency = a.openUrgencyTier.compareTo(b.openUrgencyTier);
+        if (byUrgency != 0) {
+          return byUrgency;
+        }
+        if (a.openUrgencyTier < 2 &&
+            a.dueAtUtc != null &&
+            b.dueAtUtc != null) {
+          final byDue = a.dueAtUtc!.compareTo(b.dueAtUtc!);
+          if (byDue != 0) {
+            return byDue;
+          }
+        }
+      }
       final byDate = b.sortDateUtc.compareTo(a.sortDateUtc);
       if (byDate != 0) {
         return byDate;
@@ -512,6 +588,8 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     final hasAnyRecords = allSettlements.isNotEmpty || allProjects.isNotEmpty;
 
     return CustomScrollView(
+      key: const PageStorageKey<String>('claims_scroll_view'),
+      controller: _scrollController,
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
@@ -528,6 +606,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
                   settlements: allSettlements,
                   projects: allProjects,
                   detailsById: detailsById,
+                  activeFilter: _selectedFilter,
                   embeddedInHub: widget.embeddedInHub,
                   searching: _searching,
                   searchController: _searchController,
@@ -538,6 +617,7 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
                   onNewProject: _createNewProject,
                   onQuickAdd: (kind) => _openNewSettlement(initialKind: kind),
                   onSelectFilter: _selectFilter,
+                  onToggleHeroFilter: _toggleHeroFilter,
                 ),
                 const SizedBox(height: CoinPouchSpacing.sm),
                 _buildFilterChips(context),
@@ -671,6 +751,7 @@ class _SettlementSummaryStrip extends ConsumerWidget {
     required this.settlements,
     required this.projects,
     required this.detailsById,
+    required this.activeFilter,
     required this.embeddedInHub,
     required this.searching,
     required this.searchController,
@@ -679,11 +760,13 @@ class _SettlementSummaryStrip extends ConsumerWidget {
     required this.onNewProject,
     required this.onQuickAdd,
     required this.onSelectFilter,
+    required this.onToggleHeroFilter,
   });
 
   final List<SettlementRecord> settlements;
   final List<ReimbursementProject> projects;
   final Map<String, ProjectDetail> detailsById;
+  final _ClaimsFilter activeFilter;
   final bool embeddedInHub;
   final bool searching;
   final TextEditingController searchController;
@@ -692,6 +775,7 @@ class _SettlementSummaryStrip extends ConsumerWidget {
   final VoidCallback onNewProject;
   final ValueChanged<SettlementKind> onQuickAdd;
   final ValueChanged<_ClaimsFilter> onSelectFilter;
+  final ValueChanged<_ClaimsFilter> onToggleHeroFilter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -722,11 +806,16 @@ class _SettlementSummaryStrip extends ConsumerWidget {
 
     final activeProjectIds = <String>{};
     final reimburseAmounts = <Money>[];
+    var urgentDueCount = 0;
     for (final project in projects) {
       if (project.status == ProjectStatus.reimbursed) {
         continue;
       }
       activeProjectIds.add(project.id);
+      if (project.deadlineAtUtc != null &&
+          _localCalendarDaysUntil(project.deadlineAtUtc!) <= 7) {
+        urgentDueCount++;
+      }
       final total =
           detailsById[project.id]?.totalConverted ??
           Money.zero(project.baseCurrency);
@@ -738,6 +827,10 @@ class _SettlementSummaryStrip extends ConsumerWidget {
     for (final record in settlements) {
       if (!record.isOpen) {
         continue;
+      }
+      if (record.dueAtUtc != null &&
+          _localCalendarDaysUntil(record.dueAtUtc!) <= 7) {
+        urgentDueCount++;
       }
       final converted = convertOrSkip(record.remainingAmount);
       switch (record.kind) {
@@ -765,11 +858,12 @@ class _SettlementSummaryStrip extends ConsumerWidget {
       borrowAmounts,
       currencyCode: defaultCurrency,
     );
+    final owedToMe = Money(
+      amountMinor: pendingReimburse.amountMinor + pendingLend.amountMinor,
+      currencyCode: defaultCurrency,
+    );
     final netReceivable = Money(
-      amountMinor:
-          pendingReimburse.amountMinor +
-          pendingLend.amountMinor -
-          pendingBorrow.amountMinor,
+      amountMinor: owedToMe.amountMinor - pendingBorrow.amountMinor,
       currencyCode: defaultCurrency,
     );
 
@@ -856,7 +950,10 @@ class _SettlementSummaryStrip extends ConsumerWidget {
           IconButton(
             key: const ValueKey('claims_search_toggle'),
             tooltip: l10n.actionClose,
-            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(
+              minWidth: CoinPouchSpacing.minTouchTarget,
+              minHeight: CoinPouchSpacing.minTouchTarget,
+            ),
             onPressed: onToggleSearch,
             icon: Icon(Icons.close_rounded, color: heroTokens.onHeroPrimary),
           ),
@@ -889,6 +986,43 @@ class _SettlementSummaryStrip extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 excludedChip,
+                if (urgentDueCount > 0)
+                  Container(
+                    key: const ValueKey('claims_hero_due_urgent_chip'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.26),
+                      borderRadius: CoinPouchRadius.pillBorderRadius,
+                      border: Border.all(
+                        color: const Color(0xFFFCD34D).withValues(alpha: 0.7),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const ExcludeSemantics(
+                          child: Icon(
+                            Icons.schedule_rounded,
+                            size: 12,
+                            color: Color(0xFFFEF3C7),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.settlementDueUrgentChip(urgentDueCount),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: const Color(0xFFFEF3C7),
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
@@ -896,7 +1030,10 @@ class _SettlementSummaryStrip extends ConsumerWidget {
             IconButton(
               key: const ValueKey('claims_search_toggle'),
               tooltip: l10n.actionSearch,
-              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(
+                minWidth: CoinPouchSpacing.minTouchTarget,
+                minHeight: CoinPouchSpacing.minTouchTarget,
+              ),
               onPressed: onToggleSearch,
               icon: Icon(Icons.search_rounded, color: heroTokens.onHeroPrimary),
             ),
@@ -905,6 +1042,27 @@ class _SettlementSummaryStrip extends ConsumerWidget {
         ],
       );
     }
+
+    final owedToMeCard = _HeroPositionCompareTile(
+      key: const ValueKey('balances_owed_to_me_card'),
+      label: l10n.balancesOwedToMe,
+      subtitle: l10n.balancesOwedToMeSub,
+      amount: owedToMe,
+      icon: Icons.south_west_rounded,
+      accentColor: const Color(0xFF34D399),
+      selected: activeFilter == _ClaimsFilter.receivable,
+      onTap: () => onToggleHeroFilter(_ClaimsFilter.receivable),
+    );
+    final iOweCard = _HeroPositionCompareTile(
+      key: const ValueKey('balances_i_owe_card'),
+      label: l10n.balancesIOwe,
+      subtitle: l10n.balancesIOweSub,
+      amount: pendingBorrow,
+      icon: Icons.north_east_rounded,
+      accentColor: const Color(0xFFFBBF24),
+      selected: activeFilter == _ClaimsFilter.borrow,
+      onTap: () => onToggleHeroFilter(_ClaimsFilter.borrow),
+    );
 
     final reimbursePill = HeroMetricPill(
       key: const ValueKey('settlement_summary_reimburse'),
@@ -960,26 +1118,67 @@ class _SettlementSummaryStrip extends ConsumerWidget {
         children: [
           headerRow,
           const SizedBox(height: CoinPouchSpacing.sm),
-          Text(
-            l10n.settlementHeroNetReceivable,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: heroTokens.onHeroSecondary,
-              fontWeight: FontWeight.w500,
+          Container(
+            key: const ValueKey('balances_net_position_row'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: CoinPouchSpacing.sm,
+              vertical: CoinPouchSpacing.xs,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2),
-          AnimatedMoneyText(
-            netReceivable,
-            style: CoinPouchTypography.heroMoney(
-              context,
-              color: heroTokens.onHeroPrimary,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: CoinPouchRadius.cardBorderRadius,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.24),
+              ),
             ),
-            forcePlusSign: netReceivable.isPositive,
-            scaleDown: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.balancesNetPosition,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: heroTokens.onHeroSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                AnimatedMoneyText(
+                  netReceivable,
+                  style: CoinPouchTypography.heroMoney(
+                    context,
+                    color: heroTokens.onHeroPrimary,
+                  ).copyWith(fontSize: 28),
+                  forcePlusSign: netReceivable.isPositive,
+                  scaleDown: true,
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: CoinPouchSpacing.sm),
+          const SizedBox(height: CoinPouchSpacing.xs),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (isLargeText || constraints.maxWidth < 260) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    owedToMeCard,
+                    const SizedBox(height: CoinPouchSpacing.xs),
+                    iOweCard,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: owedToMeCard),
+                  const SizedBox(width: CoinPouchSpacing.xs),
+                  Expanded(child: iOweCard),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: CoinPouchSpacing.xs),
           LayoutBuilder(
             builder: (context, constraints) {
               if (isLargeText || constraints.maxWidth < 300) {
@@ -1079,7 +1278,9 @@ class _HeroActionPillButton extends StatelessWidget {
             onPressed();
           },
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: compact ? 34 : 42),
+            constraints: BoxConstraints(
+              minHeight: compact ? 44 : CoinPouchSpacing.minTouchTarget,
+            ),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: compact ? 10 : 8,
@@ -1113,6 +1314,122 @@ class _HeroActionPillButton extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroPositionCompareTile extends StatelessWidget {
+  const _HeroPositionCompareTile({
+    super.key,
+    required this.label,
+    required this.subtitle,
+    required this.amount,
+    required this.icon,
+    required this.accentColor,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final String subtitle;
+  final Money amount;
+  final IconData icon;
+  final Color accentColor;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final heroTokens = theme.heroTokens;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: TactilePressScale(
+        pressedScale: 0.97,
+        child: Material(
+          color: accentColor.withValues(alpha: selected ? 0.28 : 0.16),
+          shape: RoundedRectangleBorder(
+            borderRadius: CoinPouchRadius.cardBorderRadius,
+            side: BorderSide(
+              color: selected
+                  ? Colors.white.withValues(alpha: 0.90)
+                  : accentColor.withValues(alpha: 0.48),
+              width: selected ? 1.8 : 1.2,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              unawaited(CoinPouchHaptics.selection());
+              onTap();
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: CoinPouchSpacing.minTouchTarget,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: CoinPouchSpacing.sm,
+                  vertical: CoinPouchSpacing.xs,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: accentColor.withValues(alpha: 0.28),
+                            shape: BoxShape.circle,
+                          ),
+                          child: ExcludeSemantics(
+                            child: Icon(icon, size: 14, color: accentColor),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: heroTokens.onHeroPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: heroTokens.onHeroSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    AnimatedMoneyText(
+                      amount,
+                      style: CoinPouchTypography.heroMoney(
+                        context,
+                        color: heroTokens.onHeroPrimary,
+                      ).copyWith(fontSize: 20),
+                      scaleDown: true,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1194,6 +1511,31 @@ class _SettlementRecordCard extends ConsumerWidget {
     }
   }
 
+  Future<void> _openReminderSheet(BuildContext context) {
+    final enterDuration = CoinPouchMotion.resolveDuration(
+      context,
+      CoinPouchMotion.sheetEnter,
+    );
+    final exitDuration = CoinPouchMotion.resolveDuration(
+      context,
+      CoinPouchMotion.sheetExit,
+    );
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      showDragHandle: false,
+      sheetAnimationStyle: AnimationStyle(
+        duration: enterDuration,
+        reverseDuration: exitDuration,
+        curve: CoinPouchMotion.emphasizedDecel,
+      ),
+      builder: (_) => _SettlementReminderSheet(record: record),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -1258,8 +1600,47 @@ class _SettlementRecordCard extends ConsumerWidget {
       SettlementKind.reimburse => l10n.settlementPartialAction,
     };
 
+    Widget? dueStatusBadge;
+    if (record.isOpen && record.dueAtUtc != null) {
+      final daysDelta = _localCalendarDaysUntil(record.dueAtUtc!);
+      if (daysDelta < 0) {
+        dueStatusBadge = StatusBadge(
+          key: ValueKey('settlement_due_badge_${record.id}'),
+          label: l10n.settlementDueOverdue(-daysDelta),
+          icon: Icons.warning_amber_rounded,
+          tone: StatusBadgeTone.danger,
+          compact: true,
+        );
+      } else if (daysDelta == 0) {
+        dueStatusBadge = StatusBadge(
+          key: ValueKey('settlement_due_badge_${record.id}'),
+          label: l10n.settlementDueToday,
+          icon: Icons.schedule_rounded,
+          tone: StatusBadgeTone.warning,
+          compact: true,
+        );
+      } else if (daysDelta <= 7) {
+        dueStatusBadge = StatusBadge(
+          key: ValueKey('settlement_due_badge_${record.id}'),
+          label: l10n.settlementDueInDays(daysDelta),
+          icon: Icons.schedule_rounded,
+          tone: StatusBadgeTone.warning,
+          compact: true,
+        );
+      } else {
+        dueStatusBadge = StatusBadge(
+          key: ValueKey('settlement_due_badge_${record.id}'),
+          label: l10n.settlementDueInDays(daysDelta),
+          icon: Icons.event_rounded,
+          tone: StatusBadgeTone.info,
+          compact: true,
+        );
+      }
+    }
+
     return ElevatedSurfaceCard(
       onTap: onEdit,
+      useLiquidGlass: false,
       enableRefraction: false,
       padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(
@@ -1323,6 +1704,7 @@ class _SettlementRecordCard extends ConsumerWidget {
                             tone: StatusBadgeTone.success,
                             compact: true,
                           ),
+                        ?dueStatusBadge,
                       ],
                     ),
                   ],
@@ -1477,11 +1859,11 @@ class _SettlementRecordCard extends ConsumerWidget {
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(
                                 CoinPouchSpacing.minTouchTarget,
-                                38,
+                                44,
                               ),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
-                                vertical: 6,
+                                vertical: 8,
                               ),
                             ),
                             icon: const Icon(
@@ -1500,11 +1882,11 @@ class _SettlementRecordCard extends ConsumerWidget {
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(
                                 CoinPouchSpacing.minTouchTarget,
-                                38,
+                                44,
                               ),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
-                                vertical: 6,
+                                vertical: 8,
                               ),
                             ),
                             icon: const Icon(
@@ -1512,11 +1894,38 @@ class _SettlementRecordCard extends ConsumerWidget {
                               size: 16,
                             ),
                             label: Text(
-                              l10n.settlementSettleActionShort,
+                              l10n.settlementSettleArchiveAction,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          if (record.kind == SettlementKind.lend ||
+                              record.kind == SettlementKind.reimburse)
+                            OutlinedButton.icon(
+                              key: ValueKey(
+                                'settlement_reminder_btn_${record.id}',
+                              ),
+                              onPressed: () => _openReminderSheet(context),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(
+                                  CoinPouchSpacing.minTouchTarget,
+                                  44,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.chat_bubble_outline_rounded,
+                                size: 16,
+                              ),
+                              label: Text(
+                                l10n.settlementGenerateReminderAction,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                         ]
                       : [
                           OutlinedButton.icon(
@@ -1525,11 +1934,11 @@ class _SettlementRecordCard extends ConsumerWidget {
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(
                                 CoinPouchSpacing.minTouchTarget,
-                                38,
+                                44,
                               ),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
-                                vertical: 6,
+                                vertical: 8,
                               ),
                             ),
                             icon: const Icon(Icons.undo_rounded, size: 16),
@@ -1548,11 +1957,11 @@ class _SettlementRecordCard extends ConsumerWidget {
                             style: TextButton.styleFrom(
                               minimumSize: const Size(
                                 CoinPouchSpacing.minTouchTarget,
-                                38,
+                                44,
                               ),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
-                                vertical: 6,
+                                vertical: 8,
                               ),
                             ),
                             icon: const Icon(Icons.history_rounded, size: 16),
@@ -1601,6 +2010,192 @@ class _SettlementRecordCard extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SettlementReminderSheet extends StatefulWidget {
+  const _SettlementReminderSheet({required this.record});
+
+  final SettlementRecord record;
+
+  @override
+  State<_SettlementReminderSheet> createState() =>
+      _SettlementReminderSheetState();
+}
+
+class _SettlementReminderSheetState extends State<_SettlementReminderSheet> {
+  late SettlementReminderTone _tone;
+
+  @override
+  void initState() {
+    super.initState();
+    _tone = widget.record.kind == SettlementKind.reimburse
+        ? SettlementReminderTone.reimbursementFollowUp
+        : SettlementReminderTone.gentle;
+  }
+
+  Future<void> _copyText(String text) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    await Clipboard.setData(ClipboardData(text: text));
+    unawaited(CoinPouchHaptics.confirm());
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pop();
+    showCoinPouchSnackBarWithMessenger(
+      messenger,
+      message: l10n.settlementReminderCopiedToast,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isChinese =
+        (Localizations.maybeLocaleOf(context)?.languageCode ?? 'zh') == 'zh';
+    final nowLocal = DateTime.now();
+    final todayUtc = DateTime.utc(nowLocal.year, nowLocal.month, nowLocal.day);
+    final previewText = generateSettlementReminderText(
+      record: widget.record,
+      tone: _tone,
+      isChinese: isChinese,
+      todayUtc: todayUtc,
+    );
+
+    final toneOptions = <(SettlementReminderTone, String, String)>[
+      (
+        SettlementReminderTone.gentle,
+        l10n.settlementReminderToneGentle,
+        'settlement_reminder_tone_gentle',
+      ),
+      (
+        SettlementReminderTone.direct,
+        l10n.settlementReminderToneDirect,
+        'settlement_reminder_tone_direct',
+      ),
+      (
+        SettlementReminderTone.reimbursementFollowUp,
+        l10n.settlementReminderToneReimburse,
+        'settlement_reminder_tone_reimburse',
+      ),
+    ];
+
+    return GlassSurface(
+      key: const ValueKey('settlement_reminder_glass_sheet'),
+      variant: GlassSurfaceVariant.sheet,
+      borderRadius: CoinPouchRadius.sheetTopBorderRadius,
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.xs,
+            CoinPouchSpacing.md,
+            CoinPouchSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: CoinPouchBreakpoints.tabletSheetMaxWidth,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: CoinPouchSpacing.xs),
+                      decoration: BoxDecoration(
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.35,
+                        ),
+                        borderRadius: CoinPouchRadius.pillBorderRadius,
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.settlementReminderSheetTitle,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.actionClose,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    l10n.settlementReminderSheetSub,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: CoinPouchSpacing.sm),
+                  Wrap(
+                    spacing: CoinPouchSpacing.xs,
+                    runSpacing: CoinPouchSpacing.xs,
+                    children: [
+                      for (final (tone, label, keyName) in toneOptions)
+                        ChoiceChip(
+                          key: ValueKey(keyName),
+                          label: Text(label),
+                          selected: _tone == tone,
+                          onSelected: (_) {
+                            unawaited(CoinPouchHaptics.selection());
+                            setState(() => _tone = tone);
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: CoinPouchSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.all(CoinPouchSpacing.md),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerLow,
+                      borderRadius: CoinPouchRadius.cardBorderRadius,
+                      border: Border.all(color: colorScheme.outlineVariant),
+                    ),
+                    child: SelectableText(
+                      previewText,
+                      key: const ValueKey('settlement_reminder_preview_text'),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        height: 1.5,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: CoinPouchSpacing.md),
+                  FilledButton.icon(
+                    key: const ValueKey('settlement_reminder_copy_button'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(
+                        CoinPouchSpacing.minTouchTarget,
+                      ),
+                    ),
+                    onPressed: () => _copyText(previewText),
+                    icon: const Icon(Icons.copy_rounded),
+                    label: Text(l10n.settlementReminderCopyAction),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1756,6 +2351,7 @@ class _ClaimProjectCard extends ConsumerWidget {
 
     return ElevatedSurfaceCard(
       onTap: onTap,
+      useLiquidGlass: false,
       enableRefraction: false,
       padding: const EdgeInsets.all(CoinPouchSpacing.md),
       child: Column(

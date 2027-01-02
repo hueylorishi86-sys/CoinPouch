@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:coinpouch/app/l10n/app_localizations.dart';
+import 'package:coinpouch/app/platform/app_permissions_channel.dart';
 import 'package:coinpouch/app/platform/speech_input_channel.dart';
 import 'package:coinpouch/app/providers/app_preferences_provider.dart';
 import 'package:coinpouch/app/theme/coinpouch_theme.dart';
@@ -13,7 +14,9 @@ import 'package:coinpouch/features/claims/presentation/claims_ui_helpers.dart';
 import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
 import 'package:coinpouch/features/ledger/presentation/monthly_budget_sheet.dart';
 import 'package:coinpouch/features/onboarding/onboarding.dart';
+import 'package:coinpouch/features/settings/domain/backup_reminder_state.dart';
 import 'package:coinpouch/features/settings/presentation/app_lock_gate.dart';
+import 'package:coinpouch/features/settings/presentation/backup_reminder_provider.dart';
 import 'package:coinpouch/features/settings/presentation/settings_providers.dart';
 import 'package:coinpouch/features/settings/presentation/settings_screen.dart';
 import 'package:coinpouch/features/settings/presentation/work_mode_provider.dart';
@@ -168,6 +171,51 @@ final class _FakeNotificationScheduler implements NotificationSchedulerPort {
   }
 }
 
+final class _FakeAppPermissionsChannel implements AppPermissionsChannel {
+  _FakeAppPermissionsChannel({
+    required AppPermissionSnapshot initial,
+  }) : snapshot = initial;
+
+  AppPermissionSnapshot snapshot;
+  final List<AppPermissionType> requestedTypes = <AppPermissionType>[];
+  int openSettingsCalls = 0;
+
+  @override
+  Future<AppPermissionSnapshot?> checkPermissions() async => snapshot;
+
+  @override
+  Future<AppPermissionSnapshot?> requestPermission(
+    AppPermissionType type,
+  ) async {
+    requestedTypes.add(type);
+    snapshot = switch (type) {
+      AppPermissionType.microphone => snapshot.copyWith(
+        isLoaded: true,
+        microphoneGranted: true,
+      ),
+      AppPermissionType.camera => snapshot.copyWith(
+        isLoaded: true,
+        cameraGranted: true,
+      ),
+      AppPermissionType.notifications => snapshot.copyWith(
+        isLoaded: true,
+        notificationsGranted: true,
+      ),
+      AppPermissionType.exactAlarm => snapshot.copyWith(
+        isLoaded: true,
+        exactAlarmGranted: true,
+      ),
+    };
+    return snapshot;
+  }
+
+  @override
+  Future<bool> openAppSettings() async {
+    openSettingsCalls++;
+    return true;
+  }
+}
+
 final class _FakeSpeechInputChannel implements SpeechInputChannel {
   _FakeSpeechInputChannel({
     this.availability = const SpeechAvailability(
@@ -279,6 +327,9 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           ledgerClockProvider.overrideWithValue(() => fixedClockUtc),
           workModeStorageProvider.overrideWithValue(workModeStorage),
+          backupReminderStorageProvider.overrideWithValue(
+            InMemoryBackupReminderStorage(initialRecord: null),
+          ),
           appLockServiceProvider.overrideWithValue(lockService),
           backupPortProvider.overrideWithValue(fakeBackup),
           backupFilePickerProvider.overrideWithValue(
@@ -423,10 +474,18 @@ void main() {
           find.byKey(const ValueKey('settings_open_notif_settings_button')),
           200,
         );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('settings_request_notif_button')),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('settings_request_notif_button')));
         await tester.pumpAndSettle();
         expect(fakeScheduler.requestPermissionCalls, 1);
 
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('settings_open_notif_settings_button')),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('settings_open_notif_settings_button')));
         await tester.pumpAndSettle();
         expect(openedSystemSettings, isTrue);
@@ -587,8 +646,8 @@ void main() {
         );
         expect(workModeSelector.showSelectedIcon, isFalse);
 
-        // Toggle to Reimburse & IOU First -> persists via WorkModeStorage
-        await tester.tap(find.text('Reimburse & IOU First'));
+        // Toggle to Balances First -> persists via WorkModeStorage
+        await tester.tap(find.text('Balances First'));
         await tester.pumpAndSettle();
         expect(container.read(workModeProvider), WorkMode.claims);
         expect(workModeStorage.modeSync, WorkMode.claims);
@@ -856,6 +915,483 @@ void main() {
 
         expect(find.byKey(const ValueKey('app_lock_gate_overlay')), findsNothing);
         expect(find.text('PROTECTED_APP_SHELL'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'SettingsScreen displays 4 distinct permission rows without conflating notifications and exact alarms, grants immediately on 1-tap, and refreshes both Settings and open VoiceGuideSheet on resume',
+      (tester) async {
+        final db = AppDatabase.inMemory();
+        final store = _MemorySecureStore();
+        final lockService = AppLockService(
+          secureStore: store,
+          biometricAdapter: _FakeBiometricAdapter(supported: false),
+          pbkdf2Iterations: 1000,
+        );
+        final fakePerms = _FakeAppPermissionsChannel(
+          initial: const AppPermissionSnapshot(
+            isLoaded: true,
+            notificationsGranted: true,
+            exactAlarmGranted: false,
+            microphoneGranted: false,
+            cameraGranted: false,
+          ),
+        );
+        final fakeSpeech = _FakeSpeechInputChannel(
+          availability: const SpeechAvailability(
+            available: true,
+            hasPermission: false,
+            hasRecognitionService: true,
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              ledgerClockProvider.overrideWithValue(() => fixedClockUtc),
+              workModeStorageProvider.overrideWithValue(
+                InMemoryWorkModeStorage(),
+              ),
+              appLockServiceProvider.overrideWithValue(lockService),
+              appPermissionsChannelProvider.overrideWithValue(fakePerms),
+              speechInputChannelProvider.overrideWithValue(fakeSpeech),
+            ],
+            child: const _SettingsHarnessApp(home: SettingsScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Scroll to System Permissions section
+        final notifRow = find.byKey(
+          const ValueKey('settings_perm_row_notifications'),
+        );
+        final exactAlarmRow = find.byKey(
+          const ValueKey('settings_perm_row_exactAlarm'),
+        );
+        final micRow = find.byKey(
+          const ValueKey('settings_perm_row_microphone'),
+        );
+        final cameraRow = find.byKey(
+          const ValueKey('settings_perm_row_camera'),
+        );
+
+        await tester.scrollUntilVisible(cameraRow, 200);
+        await tester.pumpAndSettle();
+
+        // (a) Notifications=Granted and ExactAlarm=Not Granted are strictly distinct
+        expect(
+          find.descendant(of: notifRow, matching: find.text('Granted')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: exactAlarmRow, matching: find.text('Not Granted')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: micRow, matching: find.text('Not Granted')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: cameraRow, matching: find.text('Not Granted')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('settings_exact_alarm_badge')),
+            matching: find.text('Not Granted'),
+          ),
+          findsOneWidget,
+        );
+
+        // (b) 1-tap authorize on exactAlarm immediately flips exactAlarm row & badge to Granted
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('settings_perm_action_exactAlarm')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('settings_perm_action_exactAlarm')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(fakePerms.requestedTypes, contains(AppPermissionType.exactAlarm));
+        expect(
+          find.descendant(of: exactAlarmRow, matching: find.text('Granted')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('settings_exact_alarm_badge')),
+            matching: find.text('Granted'),
+          ),
+          findsOneWidget,
+        );
+
+        // 1-tap authorize on microphone immediately flips microphone row to Granted
+        fakeSpeech.availability = const SpeechAvailability(
+          available: true,
+          hasPermission: true,
+          hasRecognitionService: true,
+        );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('settings_perm_action_microphone')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('settings_perm_action_microphone')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(fakePerms.requestedTypes, contains(AppPermissionType.microphone));
+        expect(
+          find.descendant(of: micRow, matching: find.text('Granted')),
+          findsOneWidget,
+        );
+
+        // (c) Simulate mic revoked + camera granted externally while backgrounded,
+        // open VoiceGuideSheet while mic is needed, then grant mic in OS Settings
+        // and resume -> both VoiceGuideSheet and Settings badges update immediately.
+        fakePerms.snapshot = fakePerms.snapshot.copyWith(
+          microphoneGranted: false,
+          cameraGranted: false,
+        );
+        fakeSpeech.availability = const SpeechAvailability(
+          available: true,
+          hasPermission: false,
+          hasRecognitionService: true,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+
+        final voiceGuideTile = find.byKey(
+          const ValueKey('settings_voice_guide_tile'),
+        );
+        await tester.scrollUntilVisible(voiceGuideTile, -200);
+        await tester.ensureVisible(voiceGuideTile);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('settings_voice_status_badge')),
+            matching: find.text('Mic Needed'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(voiceGuideTile);
+        await tester.pumpAndSettle();
+        final guideSheet = find.byKey(const Key('voice_guide_sheet'));
+        expect(guideSheet, findsOneWidget);
+        expect(
+          find.descendant(of: guideSheet, matching: find.text('Mic Needed')),
+          findsOneWidget,
+        );
+
+        // User grants microphone & camera in OS Settings and returns to app
+        fakePerms.snapshot = fakePerms.snapshot.copyWith(
+          microphoneGranted: true,
+          cameraGranted: true,
+        );
+        fakeSpeech.availability = const SpeechAvailability(
+          available: true,
+          hasPermission: true,
+          hasRecognitionService: true,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        await tester.pump();
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+
+        // VoiceGuideSheet badge flipped from Mic Needed -> Ready immediately
+        expect(
+          find.descendant(of: guideSheet, matching: find.text('Ready')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: guideSheet, matching: find.text('Mic Needed')),
+          findsNothing,
+        );
+
+        // Close sheet and confirm Settings screen badges also refreshed
+        Navigator.of(tester.element(guideSheet)).pop();
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('settings_voice_status_badge')),
+            matching: find.text('Ready'),
+          ),
+          findsOneWidget,
+        );
+        await tester.scrollUntilVisible(cameraRow, 200);
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: cameraRow, matching: find.text('Granted')),
+          findsOneWidget,
+        );
+
+        await disposeWidgetAndDb(tester, db);
+      },
+    );
+
+    testWidgets(
+      'Plaintext CSV export tile requires confirmation, skips on cancel, and exports 6 UTF-8 BOM CSV files on confirm',
+      (tester) async {
+        final db = AppDatabase.inMemory();
+        final store = _MemorySecureStore();
+        final lockService = AppLockService(
+          secureStore: store,
+          biometricAdapter: _FakeBiometricAdapter(supported: false),
+          pbkdf2Iterations: 1000,
+        );
+        final fakeShare = _FakeSharePort();
+
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              ledgerClockProvider.overrideWithValue(() => fixedClockUtc),
+              workModeStorageProvider.overrideWithValue(
+                InMemoryWorkModeStorage(),
+              ),
+              backupReminderStorageProvider.overrideWithValue(
+                InMemoryBackupReminderStorage(initialRecord: null),
+              ),
+              appLockServiceProvider.overrideWithValue(lockService),
+              backupExportDirectoryProvider.overrideWithValue(
+                () async => tempDir,
+              ),
+              packSharePortProvider.overrideWithValue(fakeShare),
+            ],
+            child: const _SettingsHarnessApp(home: SettingsScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final plaintextTile = find.byKey(
+          const ValueKey('settings_plaintext_export_tile'),
+        );
+        await tester.scrollUntilVisible(plaintextTile, 200);
+        await tester.ensureVisible(plaintextTile);
+        await tester.pumpAndSettle();
+
+        // Tap tile -> confirmation dialog appears; cancel must NOT export or share
+        await tester.tap(plaintextTile);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('plaintext_export_confirm_dialog')),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(fakeShare.sharedFiles, isEmpty);
+        expect(tempDir.listSync(), isEmpty);
+
+        // Tap tile again -> confirm -> exports 6 UTF-8 BOM .csv files & shares them
+        await tester.tap(plaintextTile);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('plaintext_export_confirm_dialog')),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('plaintext_export_confirm_button')),
+        );
+        for (var i = 0; i < 60 && fakeShare.sharedFiles.isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)),
+          );
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+
+        expect(fakeShare.sharedFiles.length, 1);
+        final sharedPaths = fakeShare.sharedFiles.single;
+        expect(sharedPaths.length, 6);
+        for (final path in sharedPaths) {
+          expect(path.endsWith('.csv'), isTrue);
+          final file = File(path);
+          expect(file.existsSync(), isTrue);
+          final bytes = file.readAsBytesSync();
+          expect(bytes.length, greaterThanOrEqualTo(3));
+          expect(bytes.sublist(0, 3), <int>[0xEF, 0xBB, 0xBF]);
+        }
+
+        await disposeWidgetAndDb(tester, db);
+      },
+    );
+
+    testWidgets(
+      'Backup reminder banner shows on fresh install, dismisses with timestamp, and clears after encrypted backup when >30d overdue',
+      (tester) async {
+        // Part 1: Fresh install (never backed up) -> banner appears, dismiss hides it & stores dismissedAtUtc
+        final db1 = AppDatabase.inMemory();
+        final freshStorage = InMemoryBackupReminderStorage(
+          initialRecord: const BackupReminderRecord(),
+        );
+        final lockService1 = AppLockService(
+          secureStore: _MemorySecureStore(),
+          biometricAdapter: _FakeBiometricAdapter(supported: false),
+          pbkdf2Iterations: 1000,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db1),
+              ledgerClockProvider.overrideWithValue(() => fixedClockUtc),
+              backupReminderClockProvider.overrideWithValue(
+                () => fixedClockUtc,
+              ),
+              backupReminderStorageProvider.overrideWithValue(freshStorage),
+              workModeStorageProvider.overrideWithValue(
+                InMemoryWorkModeStorage(),
+              ),
+              appLockServiceProvider.overrideWithValue(lockService1),
+            ],
+            child: const _SettingsHarnessApp(home: SettingsScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final bannerFinder = find.byKey(
+          const ValueKey('settings_backup_reminder_banner'),
+        );
+        await tester.scrollUntilVisible(bannerFinder, 200);
+        await tester.ensureVisible(bannerFinder);
+        await tester.pumpAndSettle();
+        expect(bannerFinder, findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const ValueKey('settings_backup_reminder_dismiss')),
+        );
+        await tester.pumpAndSettle();
+        expect(bannerFinder, findsNothing);
+        expect(freshStorage.recordSync?.dismissedAtUtc, fixedClockUtc);
+
+        await disposeWidgetAndDb(tester, db1);
+
+        // Part 2: >30d overdue backup -> completing encrypted backup records lastBackupAtUtc & hides banner
+        final db2 = AppDatabase.inMemory();
+        final overdueStorage = InMemoryBackupReminderStorage(
+          initialRecord: BackupReminderRecord(
+            lastBackupAtUtc: DateTime.utc(2026, 11, 10, 10, 0),
+          ),
+        );
+        final fakeBackup = _FakeBackupPort();
+        final lockService2 = AppLockService(
+          secureStore: _MemorySecureStore(),
+          biometricAdapter: _FakeBiometricAdapter(supported: false),
+          pbkdf2Iterations: 1000,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db2),
+              ledgerClockProvider.overrideWithValue(() => fixedClockUtc),
+              backupReminderClockProvider.overrideWithValue(
+                () => fixedClockUtc,
+              ),
+              backupReminderStorageProvider.overrideWithValue(overdueStorage),
+              workModeStorageProvider.overrideWithValue(
+                InMemoryWorkModeStorage(),
+              ),
+              appLockServiceProvider.overrideWithValue(lockService2),
+              backupPortProvider.overrideWithValue(fakeBackup),
+              backupExportDirectoryProvider.overrideWithValue(
+                () async => tempDir,
+              ),
+              packSharePortProvider.overrideWithValue(_FakeSharePort()),
+            ],
+            child: const _SettingsHarnessApp(home: SettingsScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(bannerFinder, 200);
+        await tester.ensureVisible(bannerFinder);
+        await tester.pumpAndSettle();
+        expect(bannerFinder, findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const ValueKey('settings_backup_reminder_cta')),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(const ValueKey('backup_export_passphrase_field')),
+          'StrongPass!2026',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('backup_export_confirm_field')),
+          'StrongPass!2026',
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('backup_export_confirm_button')),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
+
+        expect(
+          overdueStorage.recordSync?.lastBackupAtUtc,
+          DateTime.utc(2026, 12, 27),
+        );
+        expect(overdueStorage.recordSync?.dismissedAtUtc, isNull);
+        expect(bannerFinder, findsNothing);
+
+        await disposeWidgetAndDb(tester, db2);
+      },
+    );
+
+    testWidgets(
+      'SettingsScreen(initialAction: backup) auto-opens backup export dialog',
+      (tester) async {
+        final db = AppDatabase.inMemory();
+        final lockService = AppLockService(
+          secureStore: _MemorySecureStore(),
+          biometricAdapter: _FakeBiometricAdapter(supported: false),
+          pbkdf2Iterations: 1000,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              ledgerClockProvider.overrideWithValue(() => fixedClockUtc),
+              workModeStorageProvider.overrideWithValue(
+                InMemoryWorkModeStorage(),
+              ),
+              backupReminderStorageProvider.overrideWithValue(
+                InMemoryBackupReminderStorage(initialRecord: null),
+              ),
+              appLockServiceProvider.overrideWithValue(lockService),
+            ],
+            child: const _SettingsHarnessApp(
+              home: SettingsScreen(initialAction: 'backup'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('backup_export_passphrase_field')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('backup_export_confirm_button')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        await disposeWidgetAndDb(tester, db);
       },
     );
   });

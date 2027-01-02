@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
+import '../../../app/theme/coinpouch_icons.dart';
 import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/widgets.dart';
@@ -45,7 +46,7 @@ class PiggyBankScreen extends ConsumerWidget {
                 CoinPouchHaptics.selection();
                 unawaited(showPiggyJarEditorSheet(context));
               },
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(CoinPouchIcons.add),
             ),
           ],
         ),
@@ -63,11 +64,11 @@ class PiggyBankScreen extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(CoinPouchSpacing.lg),
                     child: EmptyStateCard(
-                      icon: Icons.error_outline_rounded,
+                      icon: CoinPouchIcons.warning,
                       title: l10n.errorDatabaseLoad,
                       description: l10n.piggySubtitle,
                       primaryActionLabel: l10n.actionRetry,
-                      primaryActionIcon: Icons.refresh_rounded,
+                      primaryActionIcon: CoinPouchIcons.subscription,
                       onPrimaryAction: () =>
                           ref.invalidate(piggyBankOverviewProvider),
                     ),
@@ -162,7 +163,7 @@ class _PiggyBankBody extends StatelessWidget {
                           border: Border.all(color: heroTokens.pillBorder),
                         ),
                         child: Icon(
-                          Icons.savings_rounded,
+                          CoinPouchIcons.piggyBank,
                           color: heroTokens.onHeroPrimary,
                           size: 24,
                         ),
@@ -215,7 +216,7 @@ class _PiggyBankBody extends StatelessWidget {
                         children: <Widget>[
                           ExcludeSemantics(
                             child: Icon(
-                              Icons.inventory_2_outlined,
+                              CoinPouchIcons.coins,
                               size: 15,
                               color: heroTokens.onHeroPrimary,
                             ),
@@ -257,7 +258,7 @@ class _PiggyBankBody extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
                                   Icon(
-                                    Icons.add_rounded,
+                                    CoinPouchIcons.add,
                                     size: 16,
                                     color: heroTokens.onHeroPrimary,
                                   ),
@@ -291,11 +292,11 @@ class _PiggyBankBody extends StatelessWidget {
             index: 1,
             child: EmptyStateCard(
               key: const Key('piggy_empty_state'),
-              icon: Icons.savings_rounded,
+              icon: CoinPouchIcons.piggyBank,
               title: l10n.piggyEmptyTitle,
               description: l10n.piggyEmptyDesc,
               primaryActionLabel: l10n.piggyNewJar,
-              primaryActionIcon: Icons.add_rounded,
+              primaryActionIcon: CoinPouchIcons.add,
               onPrimaryAction: () {
                 CoinPouchHaptics.selection();
                 unawaited(showPiggyJarEditorSheet(context));
@@ -349,6 +350,7 @@ class _PiggyJarCard extends StatelessWidget {
 
     return ElevatedSurfaceCard(
       key: Key('piggy_jar_card_${jar.id}'),
+      enableRefraction: false,
       padding: const EdgeInsets.all(CoinPouchSpacing.md),
       onTap: () {
         CoinPouchHaptics.selection();
@@ -453,7 +455,7 @@ class _PiggyJarCard extends StatelessWidget {
                   CoinPouchHaptics.selection();
                   unawaited(showPiggyDepositSheet(context, summary: summary));
                 },
-                icon: const Icon(Icons.add_rounded, size: 18),
+                icon: const Icon(CoinPouchIcons.add, size: 18),
                 label: Text(
                   l10n.piggyDepositAction,
                   maxLines: 1,
@@ -468,7 +470,7 @@ class _PiggyJarCard extends StatelessWidget {
                     showPiggySpendWithdrawSheet(context, summary: summary),
                   );
                 },
-                icon: const Icon(Icons.shopping_bag_outlined, size: 18),
+                icon: const Icon(CoinPouchIcons.transfer, size: 18),
                 label: Text(
                   '${l10n.piggySpendAction} / ${l10n.piggyWithdrawAction}',
                   maxLines: 1,

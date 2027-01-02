@@ -3,6 +3,7 @@ import 'dart:async' show StreamSubscription, unawaited;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/l10n_extensions.dart';
+import '../../../app/platform/platform_capabilities.dart';
 import '../../../app/platform/speech_input_channel.dart';
 import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/enums.dart';
@@ -68,6 +69,7 @@ Future<void> showVoiceGuideSheet(
   required SpeechAvailability availability,
   required VoidCallback onOpenSettings,
   VoidCallback? onUseKeyboardVoice,
+  Future<SpeechAvailability> Function()? onRefreshAvailability,
 }) {
   final enterDuration = CoinPouchMotion.resolveDuration(
     context,
@@ -96,6 +98,7 @@ Future<void> showVoiceGuideSheet(
       availability: availability,
       onOpenSettings: onOpenSettings,
       onUseKeyboardVoice: onUseKeyboardVoice,
+      onRefreshAvailability: onRefreshAvailability,
     ),
   );
 }
@@ -660,16 +663,70 @@ class _VoiceListeningDialogState extends State<_VoiceListeningDialog>
   }
 }
 
-class _VoiceGuideSheetBody extends StatelessWidget {
+class _VoiceGuideSheetBody extends StatefulWidget {
   const _VoiceGuideSheetBody({
     required this.availability,
     required this.onOpenSettings,
     this.onUseKeyboardVoice,
+    this.onRefreshAvailability,
   });
 
   final SpeechAvailability availability;
   final VoidCallback onOpenSettings;
   final VoidCallback? onUseKeyboardVoice;
+  final Future<SpeechAvailability> Function()? onRefreshAvailability;
+
+  @override
+  State<_VoiceGuideSheetBody> createState() => _VoiceGuideSheetBodyState();
+}
+
+class _VoiceGuideSheetBodyState extends State<_VoiceGuideSheetBody>
+    with WidgetsBindingObserver {
+  late SpeechAvailability _availability;
+
+  @override
+  void initState() {
+    super.initState();
+    _availability = widget.availability;
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didUpdateWidget(covariant _VoiceGuideSheetBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.availability != oldWidget.availability) {
+      _availability = widget.availability;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        widget.onRefreshAvailability != null) {
+      unawaited(_refreshAvailability());
+    }
+  }
+
+  Future<void> _refreshAvailability() async {
+    final refresher = widget.onRefreshAvailability;
+    if (refresher == null) {
+      return;
+    }
+    try {
+      final refreshed = await refresher();
+      if (mounted) {
+        setState(() => _availability = refreshed);
+      }
+    } catch (_) {
+      // Ignore transient refresh failures on resume.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -677,15 +734,24 @@ class _VoiceGuideSheetBody extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+    final capabilities = PlatformCapabilities.current;
+    final isIosVoiceFallback =
+        capabilities.isIOS && !capabilities.supportsOfflineSherpaVoice;
 
     final StatusBadge statusBadge;
-    if (availability.isReady) {
+    if (isIosVoiceFallback) {
+      statusBadge = StatusBadge(
+        label: l10n.voiceGuideStatusKeyboardFallback,
+        icon: Icons.keyboard_voice_rounded,
+        tone: StatusBadgeTone.info,
+      );
+    } else if (_availability.isReady) {
       statusBadge = StatusBadge(
         label: l10n.voiceGuideStatusReady,
         icon: Icons.check_circle_rounded,
         tone: StatusBadgeTone.success,
       );
-    } else if (availability.available && !availability.hasPermission) {
+    } else if (_availability.available && !_availability.hasPermission) {
       statusBadge = StatusBadge(
         label: l10n.voiceGuideStatusNeedPermission,
         icon: Icons.mic_off_rounded,
@@ -749,7 +815,7 @@ class _VoiceGuideSheetBody extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          availability.isOfflineEngine
+                          _availability.isOfflineEngine
                               ? l10n.voiceGuideSubtitleOffline
                               : l10n.voiceGuideSubtitle,
                           style: textTheme.bodySmall?.copyWith(
@@ -772,53 +838,76 @@ class _VoiceGuideSheetBody extends StatelessWidget {
                 child: statusBadge,
               ),
               const SizedBox(height: CoinPouchSpacing.md),
-              _VoiceGuideStepCard(
-                stepNumber: 1,
-                title: l10n.voiceGuideStep1Title,
-                body: l10n.voiceGuideStep1Body,
-              ),
-              const SizedBox(height: CoinPouchSpacing.sm),
-              _VoiceGuideStepCard(
-                stepNumber: 2,
-                title: l10n.voiceGuideStep2Title,
-                body: l10n.voiceGuideStep2Body,
-              ),
-              const SizedBox(height: CoinPouchSpacing.sm),
-              _VoiceGuideStepCard(
-                stepNumber: 3,
-                title: l10n.voiceGuideStep3Title,
-                body: l10n.voiceGuideStep3Body,
-              ),
-              const SizedBox(height: CoinPouchSpacing.lg),
-              FilledButton.icon(
-                key: const Key('voice_guide_open_settings'),
-                onPressed: () {
-                  unawaited(CoinPouchHaptics.lightTap());
-                  onOpenSettings();
-                },
-                icon: const Icon(Icons.settings_rounded, size: 18),
-                label: Text(l10n.voiceGuideOpenSettingsAction),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(
-                    double.infinity,
-                    CoinPouchSpacing.minTouchTarget,
-                  ),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: CoinPouchRadius.cardBorderRadius,
+              if (isIosVoiceFallback) ...<Widget>[
+                ElevatedSurfaceCard(
+                  key: const ValueKey('voice_guide_ios_fallback_notice'),
+                  borderRadius: CoinPouchRadius.md,
+                  padding: const EdgeInsets.all(CoinPouchSpacing.md),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Icon(
+                        Icons.info_outline_rounded,
+                        color: colorScheme.primary,
+                        size: 22,
+                      ),
+                      const SizedBox(width: CoinPouchSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.iosVoiceFallbackTitle,
+                              style: textTheme.titleSmall?.copyWith(
+                                color: colorScheme.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: CoinPouchSpacing.xxs),
+                            Text(
+                              l10n.iosVoiceFallbackBody,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                height: 1.45,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              if (onUseKeyboardVoice != null) ...<Widget>[
-                const SizedBox(height: CoinPouchSpacing.xs),
+                const SizedBox(height: CoinPouchSpacing.lg),
+                if (widget.onUseKeyboardVoice != null) ...<Widget>[
+                  FilledButton.icon(
+                    key: const Key('voice_guide_keyboard_fallback'),
+                    onPressed: () {
+                      unawaited(CoinPouchHaptics.lightTap());
+                      Navigator.of(context).pop();
+                      widget.onUseKeyboardVoice!();
+                    },
+                    icon: const Icon(Icons.keyboard_voice_rounded, size: 18),
+                    label: Text(l10n.voiceGuideUseKeyboardAction),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(
+                        double.infinity,
+                        CoinPouchSpacing.minTouchTarget,
+                      ),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: CoinPouchRadius.cardBorderRadius,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: CoinPouchSpacing.xs),
+                ],
                 OutlinedButton.icon(
-                  key: const Key('voice_guide_keyboard_fallback'),
+                  key: const Key('voice_guide_open_settings'),
                   onPressed: () {
                     unawaited(CoinPouchHaptics.lightTap());
-                    Navigator.of(context).pop();
-                    onUseKeyboardVoice!();
+                    widget.onOpenSettings();
                   },
-                  icon: const Icon(Icons.keyboard_voice_rounded, size: 18),
-                  label: Text(l10n.voiceGuideUseKeyboardAction),
+                  icon: const Icon(Icons.settings_rounded, size: 18),
+                  label: Text(l10n.voiceGuideOpenSettingsAction),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(
                       double.infinity,
@@ -829,6 +918,65 @@ class _VoiceGuideSheetBody extends StatelessWidget {
                     ),
                   ),
                 ),
+              ] else ...<Widget>[
+                _VoiceGuideStepCard(
+                  stepNumber: 1,
+                  title: l10n.voiceGuideStep1Title,
+                  body: l10n.voiceGuideStep1Body,
+                ),
+                const SizedBox(height: CoinPouchSpacing.sm),
+                _VoiceGuideStepCard(
+                  stepNumber: 2,
+                  title: l10n.voiceGuideStep2Title,
+                  body: l10n.voiceGuideStep2Body,
+                ),
+                const SizedBox(height: CoinPouchSpacing.sm),
+                _VoiceGuideStepCard(
+                  stepNumber: 3,
+                  title: l10n.voiceGuideStep3Title,
+                  body: l10n.voiceGuideStep3Body,
+                ),
+                const SizedBox(height: CoinPouchSpacing.lg),
+                FilledButton.icon(
+                  key: const Key('voice_guide_open_settings'),
+                  onPressed: () {
+                    unawaited(CoinPouchHaptics.lightTap());
+                    widget.onOpenSettings();
+                  },
+                  icon: const Icon(Icons.settings_rounded, size: 18),
+                  label: Text(l10n.voiceGuideOpenSettingsAction),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(
+                      double.infinity,
+                      CoinPouchSpacing.minTouchTarget,
+                    ),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: CoinPouchRadius.cardBorderRadius,
+                    ),
+                  ),
+                ),
+                if (widget.onUseKeyboardVoice != null) ...<Widget>[
+                  const SizedBox(height: CoinPouchSpacing.xs),
+                  OutlinedButton.icon(
+                    key: const Key('voice_guide_keyboard_fallback'),
+                    onPressed: () {
+                      unawaited(CoinPouchHaptics.lightTap());
+                      Navigator.of(context).pop();
+                      widget.onUseKeyboardVoice!();
+                    },
+                    icon: const Icon(Icons.keyboard_voice_rounded, size: 18),
+                    label: Text(l10n.voiceGuideUseKeyboardAction),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(
+                        double.infinity,
+                        CoinPouchSpacing.minTouchTarget,
+                      ),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: CoinPouchRadius.cardBorderRadius,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ],
           ),

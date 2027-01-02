@@ -80,4 +80,5 @@ android/key.properties
 # Local agent / private workspace files
 .agents/
 AGENTS.md
+PROGRESS.md
 bile-care-app/

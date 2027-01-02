@@ -13,7 +13,7 @@
   "@navOverview": {
     "description": "Bottom navigation tab 0: Dashboard overview"
   },
-  "navClaims": "IOU",
+  "navClaims": "Balances",
   "@navClaims": {
     "description": "Bottom navigation tab 1: Reimbursement claims"
   },
@@ -191,9 +191,9 @@
   "permissionOemTipsTitle": "Background reliability tips (Xiaomi / Huawei / OPPO / vivo)",
   "permissionOemTipsBody": "Set battery usage to Unrestricted and allow Auto-start so scheduled renewal alerts are never delayed.",
 
-  "claimsTitle": "Reimburse & IOU",
+  "claimsTitle": "Balances",
   "claimsNewButton": "New Project",
-  "claimsSearchHint": "Search projects, merchants, or invoice no.",
+  "claimsSearchHint": "Search entries, people, or invoice no.",
   "claimsSummaryOutOfPocket": "Unreimbursed",
   "claimsSummaryReimbursed": "Reimbursed",
   "claimDetailTitle": "Claim Details",
@@ -564,14 +564,14 @@
 
   "navLedger": "Ledger",
   "modeLedger": "Daily Ledger",
-  "modeClaims": "Reimburse & IOU",
+  "modeClaims": "Balances",
   "modeLedgerShort": "Ledger",
-  "modeClaimsShort": "IOU",
+  "modeClaimsShort": "Balances",
   "modeDefaultSettingTitle": "Default Work Mode",
   "modeDefaultSettingSubtitle": "Choose what opens first on Tab 2 (Overview always shows both)",
   "modeLedgerFirstTitle": "Bookkeeping First",
   "modeLedgerFirstDesc": "Best for everyday spending, budgets, and quick 3-second logging",
-  "modeClaimsFirstTitle": "Reimburse & IOU First",
+  "modeClaimsFirstTitle": "Balances First",
   "modeClaimsFirstDesc": "Best for frequent business travel, receipt OCR, and PDF/Excel export",
   "modeSwitchedHint": "Switched to {mode}",
   "@modeSwitchedHint": {
@@ -581,7 +581,7 @@
       }
     }
   },
-  "a11yModeSwitcher": "Switch between Daily Ledger and Reimbursement Claims",
+  "a11yModeSwitcher": "Switch between Daily Ledger and Balances",
 
   "ledgerTitle": "Daily Ledger",
   "ledgerTypeExpense": "Expense",
@@ -1254,7 +1254,7 @@
     }
   },
 
-  "shieldTitle": "CoinPouch Shield",
+  "shieldTitle": "Monthly Goals",
   "shieldSubtitle": "Total Value Rescued",
   "shieldHeroCaption": "100% derived offline from recovered claims, cancelled renewals & budget",
   "shieldBreakdownClaims": "Claims Recovered",
@@ -1359,8 +1359,8 @@
     }
   },
   "claimReimbursedCelebrationSub": "Added to your CoinPouch Shield",
-  "settingsShieldEntryTitle": "Guard Shield & Monthly Receipt",
-  "settingsShieldEntrySub": "View total value rescued, badges & shareable receipt",
+  "settingsShieldEntryTitle": "Monthly Goals & Receipt",
+  "settingsShieldEntrySub": "Track monthly habits, progress bars & monthly thermal receipt",
   "settingsVersionValue": "v{version} (Build {build})",
   "@settingsVersionValue": {
     "placeholders": {
@@ -1572,9 +1572,9 @@
   "settlementFilterReimburse": "Reimburse",
   "settlementFilterLend": "Lent",
   "settlementFilterBorrow": "Owed",
-  "settlementFilterSettled": "Settled",
-  "settlementNewAction": "Add Record",
-  "settlementNewTitle": "New Reimburse / IOU",
+  "settlementFilterSettled": "Settled / Archived",
+  "settlementNewAction": "Add Balance",
+  "settlementNewTitle": "New Balance Entry",
   "settlementEditTitle": "Edit Record",
   "settlementKindReimburse": "Reimburse",
   "settlementKindLend": "Lent Out",
@@ -1586,9 +1586,9 @@
   "settlementAmountLabel": "Amount",
   "settlementDateLabel": "Date",
   "settlementNotesLabel": "Notes (optional)",
-  "settlementMarkSettled": "Mark Settled",
+  "settlementMarkSettled": "Settle & Archive",
   "settlementMarkReopen": "Reopen",
-  "settlementSettledToast": "Marked as settled",
+  "settlementSettledToast": "Settled and archived",
   "settlementSavedToast": "Saved: {title} {amount}",
   "@settlementSavedToast": {
     "placeholders": {
@@ -1600,17 +1600,17 @@
       }
     }
   },
-  "settlementEmptyTitle": "No reimbursement or IOU records",
+  "settlementEmptyTitle": "No balance records yet",
   "settlementEmptyBody": "Track advances, loans, and repayments separately from daily spending",
   "settlementPendingReimburse": "Pending Claims",
   "settlementPendingLend": "Receivable",
   "settlementPendingBorrow": "Payable",
   "settlementInvoicePacksAction": "Invoice Packs",
-  "settlementSectionTitle": "Reimburse & IOU",
+  "settlementSectionTitle": "Balances",
   "settlementSectionEmpty": "No pending claims or IOUs",
   "settlementExcludedHint": "Excluded from daily budget",
 
-  "quickCaptureSettlementTitle": "Log Reimburse / IOU",
+  "quickCaptureSettlementTitle": "Log Balance Entry",
   "quickCaptureSettlementSub": "Track claims, loans & debts outside daily budget",
 
   "splashTagline": "Catch every moment of life",
@@ -1748,7 +1748,7 @@
   "@settingsVoiceGuideTileSub": {
     "description": "Settings tile subtitle for voice input setup guide"
   },
-  "settingsSettlementsTileTitle": "Reimburse & IOU",
+  "settingsSettlementsTileTitle": "Balances & IOU",
   "@settingsSettlementsTileTitle": {
     "description": "Settings tile title for managing reimbursements and IOUs"
   },
@@ -1756,7 +1756,7 @@
   "@settingsSettlementsTileSub": {
     "description": "Settings tile subtitle for managing reimbursements and IOUs"
   },
-  "settingsBackupDescV5": "Includes ledger, sub-categories, piggy bank, claims/IOUs, subscriptions & receipts",
+  "settingsBackupDescV5": "Includes ledger, sub-categories, piggy bank, balances, subscriptions & receipts",
   "@settingsBackupDescV5": {
     "description": "Backup description listing all v5 schema data included in encrypted backup"
   },
@@ -1932,5 +1932,319 @@
         "type": "int"
       }
     }
+  },
+  "permissionStatusGranted": "Granted",
+  "@permissionStatusGranted": {
+    "description": "Badge label indicating a system permission is currently granted"
+  },
+  "permissionStatusDenied": "Not Granted",
+  "@permissionStatusDenied": {
+    "description": "Badge label indicating a system permission is not granted"
+  },
+  "permissionItemNotifications": "Notifications",
+  "@permissionItemNotifications": {
+    "description": "Label for OS notifications permission row"
+  },
+  "permissionItemExactAlarm": "Exact Alarms",
+  "@permissionItemExactAlarm": {
+    "description": "Label for OS exact alarm scheduling permission row"
+  },
+  "permissionItemMicrophone": "Microphone (Voice)",
+  "@permissionItemMicrophone": {
+    "description": "Label for OS microphone permission row used for voice bookkeeping"
+  },
+  "permissionItemCamera": "Camera (Receipts)",
+  "@permissionItemCamera": {
+    "description": "Label for OS camera permission row used for receipt capture"
+  },
+  "permissionActionAuthorize": "Allow",
+  "@permissionActionAuthorize": {
+    "description": "Action button to request a system permission"
+  },
+  "permissionActionOpenSettings": "Settings",
+  "@permissionActionOpenSettings": {
+    "description": "Action button to open OS app settings"
+  },
+  "permissionStatusCardTitle": "System Permissions",
+  "@permissionStatusCardTitle": {
+    "description": "Title of the system permissions status card in Settings"
+  },
+  "permissionStatusCardSub": "Refreshes immediately on grant and automatically on return from system settings",
+  "@permissionStatusCardSub": {
+    "description": "Subtitle explaining live refresh behavior of the system permissions card"
+  },
+  "settingsPlaintextExportLabel": "Export Plaintext Data (CSV)",
+  "@settingsPlaintextExportLabel": {
+    "description": "Settings tile title for exporting unencrypted UTF-8 CSV files"
+  },
+  "settingsPlaintextExportSub": "Generate 6 UTF-8 BOM CSV files (transactions, accounts, categories, balances, subscriptions, piggy bank)",
+  "@settingsPlaintextExportSub": {
+    "description": "Settings tile subtitle describing the 6 plaintext CSV files exported"
+  },
+  "plaintextExportWarningTitle": "Confirm Plaintext Export",
+  "@plaintextExportWarningTitle": {
+    "description": "Confirmation dialog title warning that CSV export is unencrypted"
+  },
+  "plaintextExportWarningBody": "Plaintext files are not encrypted — anyone who obtains them can read your data. Keep them safe and confirm to continue.",
+  "@plaintextExportWarningBody": {
+    "description": "Confirmation dialog body warning about unencrypted plaintext CSV files"
+  },
+  "plaintextExportConfirmAction": "I Understand, Export",
+  "@plaintextExportConfirmAction": {
+    "description": "Primary confirm button label for plaintext CSV export dialog"
+  },
+  "plaintextExportSuccess": "Exported {count} CSV files ({size})",
+  "@plaintextExportSuccess": {
+    "description": "Toast message shown after exporting plaintext CSV files",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReminderBannerNeverTitle": "No encrypted backup yet",
+  "@backupReminderBannerNeverTitle": {
+    "description": "Backup reminder banner title when the user has never exported an encrypted backup"
+  },
+  "backupReminderBannerOverdueTitle": "{days} days since last encrypted backup",
+  "@backupReminderBannerOverdueTitle": {
+    "description": "Backup reminder banner title when the last encrypted backup is 30 or more days old",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReminderBannerBody": "CoinPouch stores data locally only. Export an encrypted backup periodically to prevent data loss.",
+  "@backupReminderBannerBody": {
+    "description": "Backup reminder banner explanation text"
+  },
+  "backupReminderActionNow": "Back Up Now",
+  "@backupReminderActionNow": {
+    "description": "Primary action button on the encrypted backup reminder banner"
+  },
+  "backupReminderBadgeDue": "Backup due",
+  "@backupReminderBadgeDue": {
+    "description": "Compact badge label indicating an encrypted backup is due"
+  },
+  "backupReminderDismissedToast": "Reminder snoozed for 7 days",
+  "@backupReminderDismissedToast": {
+    "description": "Toast shown after snoozing the encrypted backup reminder for 7 days"
+  },
+  "settingsGlassEffectTitle": "Liquid Glass Effect",
+  "@settingsGlassEffectTitle": {
+    "description": "Settings toggle title for enabling or disabling real-time liquid glass effect"
+  },
+  "settingsGlassEffectSubOn": "Real-time refractive glass on top bar, nav dock & key home cards",
+  "@settingsGlassEffectSubOn": {
+    "description": "Settings toggle subtitle when liquid glass effect is enabled"
+  },
+  "settingsGlassEffectSubOff": "Using lightweight frosted fallback for higher frame rates",
+  "@settingsGlassEffectSubOff": {
+    "description": "Settings toggle subtitle when liquid glass effect is manually disabled"
+  },
+  "settingsGlassEffectAutoDegraded": "Auto-switched to frosted fallback after sustained <50fps (saved)",
+  "@settingsGlassEffectAutoDegraded": {
+    "description": "Settings toggle subtitle when liquid glass effect was automatically disabled due to sustained low FPS"
+  },
+  "settingsBookingFeedbackTitle": "Entry Saved Feedback",
+  "@settingsBookingFeedbackTitle": {
+    "description": "Settings toggle title for lightweight spring checkmark feedback after saving an entry"
+  },
+  "settingsBookingFeedbackSub": "Show subtle spring checkmark feedback after saving an entry",
+  "@settingsBookingFeedbackSub": {
+    "description": "Settings toggle subtitle explaining entry saved spring checkmark feedback"
+  },
+  "balancesOwedToMe": "Owed to Me",
+  "@balancesOwedToMe": {
+    "description": "Summary label for total amount others owe the user (reimbursements + loans)"
+  },
+  "balancesOwedToMeSub": "Receivable",
+  "@balancesOwedToMeSub": {
+    "description": "Short subtitle under Owed to Me hero tile"
+  },
+  "balancesIOwe": "I Owe",
+  "@balancesIOwe": {
+    "description": "Summary label for total amount the user owes others"
+  },
+  "balancesIOweSub": "Payable",
+  "@balancesIOweSub": {
+    "description": "Short subtitle under I Owe hero tile"
+  },
+  "balancesNetPosition": "Net Balance (Owed to Me − I Owe)",
+  "@balancesNetPosition": {
+    "description": "Summary label for net balance across owed to me minus I owe"
+  },
+  "settlementDueUrgentChip": "{count} due soon",
+  "@settlementDueUrgentChip": {
+    "description": "Hero chip badge showing number of overdue or due-soon open balance items",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settlementDueDateLabel": "Due Date (Optional)",
+  "@settlementDueDateLabel": {
+    "description": "Form field label for optional settlement due date"
+  },
+  "settlementDueDateClear": "Clear due date",
+  "@settlementDueDateClear": {
+    "description": "Button label to clear the optional settlement due date"
+  },
+  "settlementDueOverdue": "Overdue by {days}d",
+  "@settlementDueOverdue": {
+    "description": "Badge showing how many days past the due date a settlement is",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settlementDueToday": "Due today",
+  "@settlementDueToday": {
+    "description": "Badge showing that a settlement is due today"
+  },
+  "settlementDueInDays": "Due in {days}d",
+  "@settlementDueInDays": {
+    "description": "Badge showing how many days remain until a settlement due date",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settlementSettleArchiveAction": "Settle & Archive",
+  "@settlementSettleArchiveAction": {
+    "description": "Action label to mark a settlement as settled and archive it"
+  },
+  "settlementGenerateReminderAction": "Reminder Text",
+  "@settlementGenerateReminderAction": {
+    "description": "Action label to open the local reminder text generator sheet"
+  },
+  "settlementReminderSheetTitle": "Generate Reminder Text",
+  "@settlementReminderSheetTitle": {
+    "description": "Title of the local settlement reminder text generator bottom sheet"
+  },
+  "settlementReminderSheetSub": "Generated locally only — copy to send manually, never sent over network",
+  "@settlementReminderSheetSub": {
+    "description": "Subtitle explaining that reminder text is generated 100% locally offline"
+  },
+  "settlementReminderToneGentle": "Polite",
+  "@settlementReminderToneGentle": {
+    "description": "Tone chip for polite/gentle settlement reminder text"
+  },
+  "settlementReminderToneDirect": "Direct",
+  "@settlementReminderToneDirect": {
+    "description": "Tone chip for direct settlement reminder text"
+  },
+  "settlementReminderToneReimburse": "Claim Follow-up",
+  "@settlementReminderToneReimburse": {
+    "description": "Tone chip for reimbursement claim follow-up text"
+  },
+  "settlementReminderCopyAction": "Copy Text",
+  "@settlementReminderCopyAction": {
+    "description": "Button label to copy the generated reminder text to clipboard"
+  },
+  "settlementReminderCopiedToast": "Reminder text copied",
+  "@settlementReminderCopiedToast": {
+    "description": "Toast shown after copying reminder text to clipboard"
+  },
+  "monthlyGoalsCardTitle": "Monthly Goals",
+  "@monthlyGoalsCardTitle": {
+    "description": "Card title for the monthly goals progress overview"
+  },
+  "monthlyGoalsResetHint": "Settles month-end · Resets next month · Zero penalty",
+  "@monthlyGoalsResetHint": {
+    "description": "Hint explaining monthly goal settlement and zero-penalty reset"
+  },
+  "monthlyGoalsCustomizeAction": "Customize",
+  "@monthlyGoalsCustomizeAction": {
+    "description": "Action label to customize monthly goals"
+  },
+  "monthlyGoalsRemainingDays": "{count}d left",
+  "@monthlyGoalsRemainingDays": {
+    "description": "Remaining days needed to complete a day-based monthly goal",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyGoalsRemainingTimes": "{count} left",
+  "@monthlyGoalsRemainingTimes": {
+    "description": "Remaining times needed to complete a count-based monthly goal",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyGoalsCompletedBadge": "Completed",
+  "@monthlyGoalsCompletedBadge": {
+    "description": "Badge shown when a monthly goal is completed"
+  },
+  "monthlyGoalsCelebrationToast": "Awesome! Monthly goal achieved",
+  "@monthlyGoalsCelebrationToast": {
+    "description": "Toast shown when the user achieves a monthly goal"
+  },
+  "monthlyGoalLedgerDaysTitle": "Log expenses on {target} days",
+  "@monthlyGoalLedgerDaysTitle": {
+    "description": "Monthly goal title for logging ledger entries on target days",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyGoalBudgetStreakTitle": "{target}-day under-budget streak",
+  "@monthlyGoalBudgetStreakTitle": {
+    "description": "Monthly goal title for consecutive under-budget days",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyGoalBackupTitle": "Complete {target} encrypted backup",
+  "@monthlyGoalBackupTitle": {
+    "description": "Monthly goal title for completing encrypted backups in the month",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyGoalPiggyDepositsTitle": "Make {target} piggy bank deposits",
+  "@monthlyGoalPiggyDepositsTitle": {
+    "description": "Monthly goal title for making piggy bank deposits in the month",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyGoalsResetDefaults": "Reset Defaults",
+  "@monthlyGoalsResetDefaults": {
+    "description": "Button label to reset monthly goals back to default definitions"
+  },
+  "iosVoiceFallbackTitle": "Offline Voice Engine Not Available on iOS",
+  "@iosVoiceFallbackTitle": {
+    "description": "Banner title shown on iOS when the bundled offline speech engine is unavailable"
+  },
+  "iosVoiceFallbackBody": "The bundled sherpa-onnx offline speech engine is currently Android-only. Tap the input box to use iOS built-in keyboard dictation instead.",
+  "@iosVoiceFallbackBody": {
+    "description": "Banner body explaining keyboard dictation fallback on iOS"
+  },
+  "iosPlatformNoticeTitle": "iOS Self-Test Capabilities",
+  "@iosPlatformNoticeTitle": {
+    "description": "Info banner title inside Settings explaining iOS capability matrix"
+  },
+  "iosPlatformNoticeBody": "Local SQLCipher encryption, Face ID, local reminders, and in-app file import/export are supported. Bundled offline voice and external Share Extension are Android-only and gracefully fall back to keyboard dictation and Files import.",
+  "@iosPlatformNoticeBody": {
+    "description": "Info banner body inside Settings explaining supported features and Android-only fallbacks on iOS"
   }
 }

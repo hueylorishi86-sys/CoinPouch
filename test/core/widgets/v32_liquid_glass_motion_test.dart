@@ -192,7 +192,7 @@ void main() {
       expect(find.byType(BackdropFilter), findsNothing);
     });
 
-    testWidgets('TactilePressScale defaults to 0.975 with liquid touch glow and disposes cleanly', (
+    testWidgets('TactilePressScale defaults to 0.97 with liquid touch glow and disposes cleanly', (
       tester,
     ) async {
       var tapped = false;
@@ -215,7 +215,7 @@ void main() {
       final scaleWidget = tester.widget<TactilePressScale>(
         find.byType(TactilePressScale),
       );
-      expect(scaleWidget.pressedScale, 0.975);
+      expect(scaleWidget.pressedScale, 0.97);
       expect(scaleWidget.enableTouchGlow, isTrue);
 
       final gesture = await tester.startGesture(
@@ -223,12 +223,38 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
-      expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, closeTo(0.975, 0.001));
+      final pressedTransform = tester.widget<Transform>(
+        find
+            .descendant(
+              of: find.byType(TactilePressScale),
+              matching: find.byType(Transform),
+            )
+            .first,
+      );
+      expect(pressedTransform.transform.storage[0], lessThan(1.0));
+      await tester.pumpAndSettle();
+      final settledPressedTransform = tester.widget<Transform>(
+        find
+            .descendant(
+              of: find.byType(TactilePressScale),
+              matching: find.byType(Transform),
+            )
+            .first,
+      );
+      expect(settledPressedTransform.transform.storage[0], closeTo(0.97, 0.005));
 
       await gesture.up();
       await tester.pumpAndSettle();
       expect(tapped, isTrue);
-      expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, closeTo(1.0, 0.001));
+      final releasedTransform = tester.widget<Transform>(
+        find
+            .descendant(
+              of: find.byType(TactilePressScale),
+              matching: find.byType(Transform),
+            )
+            .first,
+      );
+      expect(releasedTransform.transform.storage[0], closeTo(1.0, 0.005));
 
       // Early dispose mid-bloom must leave zero leaked tickers.
       final gesture2 = await tester.startGesture(

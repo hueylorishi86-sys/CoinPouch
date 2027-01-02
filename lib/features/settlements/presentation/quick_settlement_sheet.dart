@@ -74,6 +74,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
   late SettlementKind _kind;
   late String _currency;
   late DateTime _occurredAtUtc;
+  DateTime? _dueAtUtc;
   late final TextEditingController _amountController;
   late final TextEditingController _titleController;
   late final TextEditingController _counterpartyController;
@@ -94,6 +95,9 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
     _occurredAtUtc = editing != null
         ? toUtcCalendarDate(editing.occurredAtUtc)
         : toUtcCalendarDate(ref.read(settlementClockProvider)());
+    _dueAtUtc = editing?.dueAtUtc != null
+        ? toUtcCalendarDate(editing!.dueAtUtc!)
+        : null;
     _amountController = TextEditingController(
       text: editing != null ? editing.amount.toDecimalString() : '',
     );
@@ -145,6 +149,51 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
         );
       });
     }
+  }
+
+  DateTime _dueDateOffsetTargetUtc(int days) {
+    final nowLocal = ref.read(settlementClockProvider)().toLocal();
+    final targetLocal = DateTime(
+      nowLocal.year,
+      nowLocal.month,
+      nowLocal.day + days,
+    );
+    return toUtcCalendarDate(
+      DateTime.utc(targetLocal.year, targetLocal.month, targetLocal.day),
+    );
+  }
+
+  void _setDueDateOffsetDays(int days) {
+    unawaited(CoinPouchHaptics.selection());
+    setState(() {
+      _dueAtUtc = _dueDateOffsetTargetUtc(days);
+    });
+  }
+
+  Future<void> _pickDueDate() async {
+    final nowLocal = ref.read(settlementClockProvider)().toLocal();
+    final initialLocal = _dueAtUtc != null
+        ? DateTime(_dueAtUtc!.year, _dueAtUtc!.month, _dueAtUtc!.day)
+        : DateTime(nowLocal.year, nowLocal.month, nowLocal.day + 7);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialLocal,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) {
+      unawaited(CoinPouchHaptics.selection());
+      setState(() {
+        _dueAtUtc = toUtcCalendarDate(
+          DateTime.utc(picked.year, picked.month, picked.day),
+        );
+      });
+    }
+  }
+
+  void _clearDueDate() {
+    unawaited(CoinPouchHaptics.selection());
+    setState(() => _dueAtUtc = null);
   }
 
   Future<void> _save() async {
@@ -199,6 +248,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
             counterparty: counterparty,
             amount: parsedMoney,
             occurredAtUtc: _occurredAtUtc,
+            dueAtUtc: _dueAtUtc,
             notes: notes,
           ),
         );
@@ -210,6 +260,7 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
             counterparty: counterparty,
             amount: parsedMoney!,
             occurredAtUtc: _occurredAtUtc,
+            dueAtUtc: _dueAtUtc,
             notes: notes,
           ),
         );
@@ -504,6 +555,78 @@ class _QuickSettlementSheetState extends ConsumerState<QuickSettlementSheet> {
                         compact: true,
                       ),
                     ],
+                  ),
+                  const SizedBox(height: CoinPouchSpacing.sm),
+                  Text(
+                    l10n.settlementDueDateLabel,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: CoinPouchSpacing.xxs),
+                  Builder(
+                    builder: (context) {
+                      final isZh = locale.languageCode == 'zh';
+                      final plus7Target = _dueDateOffsetTargetUtc(7);
+                      final plus15Target = _dueDateOffsetTargetUtc(15);
+                      final isPlus7 = _dueAtUtc == plus7Target;
+                      final isPlus15 = _dueAtUtc == plus15Target;
+                      return Wrap(
+                        spacing: CoinPouchSpacing.xs,
+                        runSpacing: CoinPouchSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          ChoiceChip(
+                            key: const ValueKey('settlement_due_date_plus_7'),
+                            label: Text(
+                              isZh ? '+7天' : '+7d',
+                              style: theme.textTheme.labelLarge?.tabular,
+                            ),
+                            selected: isPlus7,
+                            onSelected: (_) => _setDueDateOffsetDays(7),
+                          ),
+                          ChoiceChip(
+                            key: const ValueKey('settlement_due_date_plus_15'),
+                            label: Text(
+                              isZh ? '+15天' : '+15d',
+                              style: theme.textTheme.labelLarge?.tabular,
+                            ),
+                            selected: isPlus15,
+                            onSelected: (_) => _setDueDateOffsetDays(15),
+                          ),
+                          ActionChip(
+                            key: const ValueKey('settlement_due_date_picker'),
+                            avatar: Icon(
+                              Icons.event_rounded,
+                              size: 16,
+                              color: accentColor,
+                            ),
+                            label: Text(
+                              _dueAtUtc != null
+                                  ? formatIsoDate(_dueAtUtc!)
+                                  : l10n.settlementDateLabel,
+                              style: theme.textTheme.labelLarge?.tabular,
+                            ),
+                            onPressed: _pickDueDate,
+                          ),
+                          if (_dueAtUtc != null)
+                            ActionChip(
+                              key: const ValueKey('settlement_due_date_clear'),
+                              avatar: Icon(
+                                Icons.close_rounded,
+                                size: 16,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                              label: Text(
+                                l10n.settlementDueDateClear,
+                                style: theme.textTheme.labelMedium,
+                              ),
+                              onPressed: _clearDueDate,
+                            ),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: CoinPouchSpacing.sm),
                   TextField(

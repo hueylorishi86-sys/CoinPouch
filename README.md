@@ -89,7 +89,7 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 - **明细折叠时间线**：按本地日期清晰聚合收支流水，支持快速筛选与展开查阅。
 - **双色流水日历**：一屏纵览每日收支起伏，直观回溯消费节奏。
 - **直角平切无隙圆环图与内联下钻**：高可读度分类占比分布，点击扇区即可就地展开明细。
-- **护财战果盾 & 月度小票**：汇总省下的订阅、已到账报销等护财成果，生成可回顾的月度消费小票。
+- **月度目标 & 月度小票**：由「护财战果盾」升级为按月自动重置的**月度目标**（支持自定义目标配置），并汇总省下的订阅、已到账报销等成果，生成可回顾的月度消费小票。
 
 ### 4. 一键导入多平台账单
 - 全面覆盖 **微信支付**、**支付宝（UTF-8 & GBK 编码）**、**工商银行 / 成都银行等借记卡与信用卡**，以及**通用英文银行账单**。
@@ -101,24 +101,29 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 - 基于本地闹钟权限 `SCHEDULE_EXACT_ALARM` 发送续费提醒（不声明 `USE_EXACT_ALARM`），提供专属续费日历视图。
 - 订阅扣费与日常记账自动联动，清晰展示固定订阅在当月支出中的占比。
 
-### 6. 报销借还与端侧 OCR 报销包
-- **独立口径 + 全局聚合**：报销、借出与待还不计入个人日常净支出，避免扭曲消费统计，同时在总览卡片清晰聚合待收合计与分项。
-- **分次结清与实时改额**：支持多次部分还款 / 收款、随时调整金额，自动按 `remainingAmount` 汇总未结清余额，按 `settledAmount` 计入已到账与护财战果盾。
+### 6. 往来账（报销借还）与端侧 OCR 报销包
+- **独立口径 + 谁欠谁汇总**：用户界面统一升级为**「往来账」**，报销、借出与待还不计入个人日常净支出，同时在总览卡片清晰聚合谁欠谁汇总与待收/待还分项。
+- **到期日徽章、3 步快捷操作与本地催还文案**：内置到期日提醒徽章、快捷分次结清与实时改额（按 `remainingAmount` / `settledAmount` 精确统计），以及纯离线本地催还文案生成器。
 - **端侧离线 OCR 与一键导出**：集成 Google ML Kit 中文 / 拉丁离线文字识别，支持从**系统分享面板直接导入票据**，并在本地一键打包生成可打印 **PDF** 与 **Excel** 报销包。
 
-### 7. Impeller GLSL 磨砂液态玻璃与柔和动效
-- 自研 `shaders/liquid_glass.frag` Impeller GLSL 着色器，实现 **13-tap 真实 GPU 磨砂模糊**、微蚀刻表面颗粒与 **Fresnel 边缘高光**。
-- 采用预乘 Alpha 渲染管线解决 Android Impeller 滚动与切页过程中的边缘裁剪及闪黑问题。
-- 全局统一 `BouncingScrollPhysics` 阻尼回弹与克制的微交互反馈，配合等宽数字（`FontFeature.tabularFigures()`）保持金额列严丝合缝。
+### 7. 明文 CSV 全量导出与 30 天备份提醒
+- **6 张 UTF-8 BOM RFC 4180 CSV**：除 `LGBK` v2 加密备份外，支持一键导出 6 份标准 UTF-8 BOM 明文 CSV（Excel 直开不乱码），采用 `.tmp` 原子写入重命名机制并在导出前展示明文安全提示。
+- **30 天加密备份提醒**：内置 30 天加密备份周期提醒，支持 7 天稍后提醒（Snooze），兼顾数据便携性与备份习惯。
+
+### 8. 液态玻璃 UI 三件套与柔和动效
+- **克制的 `liquid_glass_widgets` + Impeller GLSL**：融合 `liquid_glass_widgets`（顶栏、底部导航 Dock 与首页 3 张核心卡片，支持手动开关及 `<50fps` 自动降级）与自研 `shaders/liquid_glass.frag` 13-tap 真实 GPU 磨砂模糊和 Fresnel 边缘高光。
+- **`lucide_icons_flutter` 与品牌徽章**：全局线性图标采用 Lucide 图标体系（字体 tree-shake 精简 98.5%）并配以微信/支付宝专属品牌徽章。
+- **iOS 弹簧按压与 Cupertino 转场**：结合全局 `BouncingScrollPhysics` 阻尼回弹、iOS 弹簧按压微交互与 Cupertino 页面转场，配合等宽数字（`FontFeature.tabularFigures()`）保持金额列严丝合缝。
 
 > **English Summary**
 > - **Quick Entry & Offline Mandarin Voice**: On-device `sherpa-onnx` streaming ASR, 6 one-tap accounts, auto-categorization, and a 21-category standalone calculator with direct reimbursement sync.
 > - **Multi-Currency Piggy Banks**: Auto-detects Alipay/bank savings entries, supports manual deposits/withdrawals, and aggregates balances using fixed-point `BigInt` exchange rates.
-> - **Insights & Visual Analytics**: Collapsible timeline ledger, dual-tone cashflow calendar, seamless flat-cut donut chart with inline drill-down, savings shield, and monthly receipt view.
+> - **Insights & Monthly Goals**: Collapsible timeline ledger, dual-tone cashflow calendar, seamless flat-cut donut chart with inline drill-down, customizable monthly-resetting goals, and monthly receipt view.
 > - **Smart Multi-Platform Bill Import**: Parses WeChat Pay, Alipay (UTF-8 & GBK), major bank debit/credit statements (ICBC, Bank of Chengdu, etc.), and generic English statements (CSV / XLSX / multi-page PDF) with manual column mapping and fingerprint deduplication.
 > - **Subscription Renewal Radar**: Recurring cycle tracking, local alarm notifications (`SCHEDULE_EXACT_ALARM`, no `USE_EXACT_ALARM`), renewal calendar, and automatic linkage to daily bookkeeping.
-> - **Reimbursements, IOUs & Offline OCR Packs**: Excluded from daily spending yet aggregated in the global overview; supports partial settlements, live amount editing, Google ML Kit offline OCR (Chinese + Latin), system share-sheet receipt import, and PDF / Excel export.
-> - **Impeller GLSL Liquid Glass UI**: 13-tap GPU frosted blur, micro-etched grain, Fresnel specular highlights, premultiplied alpha zero-flash rendering, and `BouncingScrollPhysics`.
+> - **Balances (Reimbursements & IOUs) & Offline OCR Packs**: Excluded from daily spending yet aggregated with who-owes-whom summaries, due-date badges, 3-step quick actions, offline reminder text generator, partial settlements, Google ML Kit offline OCR, and PDF / Excel export.
+> - **Plaintext CSV Export & 30-Day Backup Reminder**: Atomic UTF-8 BOM RFC 4180 export across 6 CSV tables with risk confirmation, plus a 30-day encrypted backup reminder (7-day snooze).
+> - **Liquid Glass UI Trio**: Restrained `liquid_glass_widgets` (with toggle & `<50fps` auto-degrade) + Impeller GLSL shader, `lucide_icons_flutter` + WeChat/Alipay brand badges, and iOS spring press & Cupertino transitions.
 
 ---
 
@@ -143,6 +148,7 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 - **最新版本直达**：[CoinPouch Releases · Latest](https://github.com/hueylorishi86-sys/CoinPouch/releases/latest)
 - **全部历史版本**：[All Releases](https://github.com/hueylorishi86-sys/CoinPouch/releases)
 - **安装包文件名**：`CoinPouch-v1.0.0-arm64-v8a.apk`（`100.72 MB`，正式 RSA-4096 Release 签名 `CN=CoinPouch`）
+- **iOS 真机自测构建**：当前暂不提供 App Store / TestFlight 分发，需在 macOS + Xcode 环境下自行签名安装，详见 [`docs/IOS_SELF_TEST_GUIDE.md`](docs/IOS_SELF_TEST_GUIDE.md)。
 
 ### 安装包体积构成 / APK Size Breakdown
 
@@ -203,8 +209,9 @@ CoinPouch/
 ├── l10n/                # 中英双语 ARB 文案资源（app_zh.arb / app_en.arb）
 ├── assets/              # 内置字体（Inter / Noto Sans SC）与静态图片资源
 ├── android/             # Android 工程配置（包名 com.hueylorishi.coinpouch）
-├── ios/                 # iOS 工程目录
-└── test/                # 单元测试与 Widget 测试套件（508 项用例）
+├── ios/                 # iOS 工程目录（IPHONEOS_DEPLOYMENT_TARGET=15.5）
+├── docs/                # 文档与截图（含 docs/IOS_SELF_TEST_GUIDE.md）
+└── test/                # 单元测试与 Widget 测试套件（620 项用例）
 ```
 
 ---

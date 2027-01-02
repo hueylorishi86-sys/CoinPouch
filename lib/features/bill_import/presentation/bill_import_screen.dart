@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import '../../../app/l10n/l10n_extensions.dart';
 import '../../../app/platform/share_intent_channel.dart';
 import '../../../app/router/app_router.dart';
+import '../../../app/theme/coinpouch_icons.dart';
 import '../../../app/theme/coinpouch_theme.dart';
 import '../../../core/domain/domain.dart';
 import '../../../core/money/money.dart';
@@ -859,6 +860,11 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                                     _GuideChannelItem(
                                       categoryKey: 'salary',
                                       icon: Icons.chat_bubble_rounded,
+                                      iconBuilder: (iconSize, iconColor) =>
+                                          WeChatBrandGlyph(
+                                            size: iconSize,
+                                            color: iconColor,
+                                          ),
                                       title: l10n.billImportGuideWechatTitle,
                                       steps: l10n.billImportGuideWechatSteps,
                                     ),
@@ -867,6 +873,11 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                                       categoryKey: 'transport',
                                       icon:
                                           Icons.account_balance_wallet_rounded,
+                                      iconBuilder: (iconSize, iconColor) =>
+                                          AlipayBrandGlyph(
+                                            size: iconSize,
+                                            color: iconColor,
+                                          ),
                                       title: l10n.billImportGuideAlipayTitle,
                                       steps: l10n.billImportGuideAlipaySteps,
                                     ),
@@ -1070,6 +1081,21 @@ class _BillImportScreenState extends ConsumerState<BillImportScreen> {
                               preview.detectedSource,
                             ),
                             icon: billSourceIcon(preview.detectedSource),
+                            leading: switch (preview.detectedSource) {
+                              BillSource.wechat =>
+                                const PaymentAccountBrandIcon(
+                                  account: PaymentAccount.wechat,
+                                  size: 13,
+                                  showBadge: false,
+                                ),
+                              BillSource.alipay =>
+                                const PaymentAccountBrandIcon(
+                                  account: PaymentAccount.alipay,
+                                  size: 13,
+                                  showBadge: false,
+                                ),
+                              _ => null,
+                            },
                             tone: StatusBadgeTone.info,
                             compact: true,
                           ),
@@ -1662,12 +1688,14 @@ class _GuideChannelItem extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.steps,
+    this.iconBuilder,
   });
 
   final String categoryKey;
   final IconData icon;
   final String title;
   final String steps;
+  final Widget Function(double iconSize, Color iconColor)? iconBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -1678,6 +1706,7 @@ class _GuideChannelItem extends StatelessWidget {
         CategorySquircle.byKey(
           categoryKey: categoryKey,
           iconOverride: icon,
+          iconBuilder: iconBuilder,
           size: CategorySquircleSize.compact,
         ),
         const SizedBox(width: CoinPouchSpacing.sm),
@@ -1729,6 +1758,13 @@ class _ImportBatchItem extends StatelessWidget {
             CategorySquircle.byKey(
               categoryKey: ledgerImportSourceCategoryKey(batch.source),
               iconOverride: ledgerImportSourceIcon(batch.source),
+              iconBuilder: switch (batch.source) {
+                LedgerImportSource.wechat => (iconSize, iconColor) =>
+                    WeChatBrandGlyph(size: iconSize, color: iconColor),
+                LedgerImportSource.alipay => (iconSize, iconColor) =>
+                    AlipayBrandGlyph(size: iconSize, color: iconColor),
+                _ => null,
+              },
               size: CategorySquircleSize.standard,
             ),
             const SizedBox(width: CoinPouchSpacing.sm),
@@ -1744,6 +1780,21 @@ class _ImportBatchItem extends StatelessWidget {
                       StatusBadge(
                         label: ledgerImportSourceLabel(l10n, batch.source),
                         icon: ledgerImportSourceIcon(batch.source),
+                        leading: switch (batch.source) {
+                          LedgerImportSource.wechat =>
+                            const PaymentAccountBrandIcon(
+                              account: PaymentAccount.wechat,
+                              size: 13,
+                              showBadge: false,
+                            ),
+                          LedgerImportSource.alipay =>
+                            const PaymentAccountBrandIcon(
+                              account: PaymentAccount.alipay,
+                              size: 13,
+                              showBadge: false,
+                            ),
+                          _ => null,
+                        },
                         tone: StatusBadgeTone.info,
                         compact: true,
                       ),

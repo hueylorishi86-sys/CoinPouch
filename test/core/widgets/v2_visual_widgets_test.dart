@@ -137,7 +137,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('日常记账'), findsOneWidget);
-      expect(find.text('报销借还'), findsOneWidget);
+      expect(find.text('往来账'), findsOneWidget);
       expect(find.text('个人净支出'), findsOneWidget);
       expect(find.text('日均可用 ¥128.00/天'), findsOneWidget);
       expect(find.text('日均 ¥95.00'), findsOneWidget);

@@ -111,7 +111,7 @@ abstract class AppLocalizations {
   /// Bottom navigation tab 1: Reimbursement claims
   ///
   /// In en, this message translates to:
-  /// **'IOU'**
+  /// **'Balances'**
   String get navClaims;
 
   /// Bottom navigation tab 2: Recurring subscriptions radar
@@ -711,7 +711,7 @@ abstract class AppLocalizations {
   /// No description provided for @claimsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reimburse & IOU'**
+  /// **'Balances'**
   String get claimsTitle;
 
   /// No description provided for @claimsNewButton.
@@ -723,7 +723,7 @@ abstract class AppLocalizations {
   /// No description provided for @claimsSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search projects, merchants, or invoice no.'**
+  /// **'Search entries, people, or invoice no.'**
   String get claimsSearchHint;
 
   /// No description provided for @claimsSummaryOutOfPocket.
@@ -1977,7 +1977,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeClaims.
   ///
   /// In en, this message translates to:
-  /// **'Reimburse & IOU'**
+  /// **'Balances'**
   String get modeClaims;
 
   /// No description provided for @modeLedgerShort.
@@ -1989,7 +1989,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeClaimsShort.
   ///
   /// In en, this message translates to:
-  /// **'IOU'**
+  /// **'Balances'**
   String get modeClaimsShort;
 
   /// No description provided for @modeDefaultSettingTitle.
@@ -2019,7 +2019,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeClaimsFirstTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reimburse & IOU First'**
+  /// **'Balances First'**
   String get modeClaimsFirstTitle;
 
   /// No description provided for @modeClaimsFirstDesc.
@@ -2037,7 +2037,7 @@ abstract class AppLocalizations {
   /// No description provided for @a11yModeSwitcher.
   ///
   /// In en, this message translates to:
-  /// **'Switch between Daily Ledger and Reimbursement Claims'**
+  /// **'Switch between Daily Ledger and Balances'**
   String get a11yModeSwitcher;
 
   /// No description provided for @ledgerTitle.
@@ -3621,7 +3621,7 @@ abstract class AppLocalizations {
   /// No description provided for @shieldTitle.
   ///
   /// In en, this message translates to:
-  /// **'CoinPouch Shield'**
+  /// **'Monthly Goals'**
   String get shieldTitle;
 
   /// No description provided for @shieldSubtitle.
@@ -3933,13 +3933,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsShieldEntryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Guard Shield & Monthly Receipt'**
+  /// **'Monthly Goals & Receipt'**
   String get settingsShieldEntryTitle;
 
   /// No description provided for @settingsShieldEntrySub.
   ///
   /// In en, this message translates to:
-  /// **'View total value rescued, badges & shareable receipt'**
+  /// **'Track monthly habits, progress bars & monthly thermal receipt'**
   String get settingsShieldEntrySub;
 
   /// No description provided for @settingsVersionValue.
@@ -4485,19 +4485,19 @@ abstract class AppLocalizations {
   /// No description provided for @settlementFilterSettled.
   ///
   /// In en, this message translates to:
-  /// **'Settled'**
+  /// **'Settled / Archived'**
   String get settlementFilterSettled;
 
   /// No description provided for @settlementNewAction.
   ///
   /// In en, this message translates to:
-  /// **'Add Record'**
+  /// **'Add Balance'**
   String get settlementNewAction;
 
   /// No description provided for @settlementNewTitle.
   ///
   /// In en, this message translates to:
-  /// **'New Reimburse / IOU'**
+  /// **'New Balance Entry'**
   String get settlementNewTitle;
 
   /// No description provided for @settlementEditTitle.
@@ -4569,7 +4569,7 @@ abstract class AppLocalizations {
   /// No description provided for @settlementMarkSettled.
   ///
   /// In en, this message translates to:
-  /// **'Mark Settled'**
+  /// **'Settle & Archive'**
   String get settlementMarkSettled;
 
   /// No description provided for @settlementMarkReopen.
@@ -4581,7 +4581,7 @@ abstract class AppLocalizations {
   /// No description provided for @settlementSettledToast.
   ///
   /// In en, this message translates to:
-  /// **'Marked as settled'**
+  /// **'Settled and archived'**
   String get settlementSettledToast;
 
   /// No description provided for @settlementSavedToast.
@@ -4593,7 +4593,7 @@ abstract class AppLocalizations {
   /// No description provided for @settlementEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No reimbursement or IOU records'**
+  /// **'No balance records yet'**
   String get settlementEmptyTitle;
 
   /// No description provided for @settlementEmptyBody.
@@ -4629,7 +4629,7 @@ abstract class AppLocalizations {
   /// No description provided for @settlementSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reimburse & IOU'**
+  /// **'Balances'**
   String get settlementSectionTitle;
 
   /// No description provided for @settlementSectionEmpty.
@@ -4647,7 +4647,7 @@ abstract class AppLocalizations {
   /// No description provided for @quickCaptureSettlementTitle.
   ///
   /// In en, this message translates to:
-  /// **'Log Reimburse / IOU'**
+  /// **'Log Balance Entry'**
   String get quickCaptureSettlementTitle;
 
   /// No description provided for @quickCaptureSettlementSub.
@@ -4851,7 +4851,7 @@ abstract class AppLocalizations {
   /// Settings tile title for managing reimbursements and IOUs
   ///
   /// In en, this message translates to:
-  /// **'Reimburse & IOU'**
+  /// **'Balances & IOU'**
   String get settingsSettlementsTileTitle;
 
   /// Settings tile subtitle for managing reimbursements and IOUs
@@ -4863,7 +4863,7 @@ abstract class AppLocalizations {
   /// Backup description listing all v5 schema data included in encrypted backup
   ///
   /// In en, this message translates to:
-  /// **'Includes ledger, sub-categories, piggy bank, claims/IOUs, subscriptions & receipts'**
+  /// **'Includes ledger, sub-categories, piggy bank, balances, subscriptions & receipts'**
   String get settingsBackupDescV5;
 
   /// Hero card label for net receivable balance across reimbursements, loans and borrowings
@@ -5069,6 +5069,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too many attempts. Try again in {minutes} min.'**
   String appLockLockedOutMinutes(int minutes);
+
+  /// Badge label indicating a system permission is currently granted
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get permissionStatusGranted;
+
+  /// Badge label indicating a system permission is not granted
+  ///
+  /// In en, this message translates to:
+  /// **'Not Granted'**
+  String get permissionStatusDenied;
+
+  /// Label for OS notifications permission row
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permissionItemNotifications;
+
+  /// Label for OS exact alarm scheduling permission row
+  ///
+  /// In en, this message translates to:
+  /// **'Exact Alarms'**
+  String get permissionItemExactAlarm;
+
+  /// Label for OS microphone permission row used for voice bookkeeping
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone (Voice)'**
+  String get permissionItemMicrophone;
+
+  /// Label for OS camera permission row used for receipt capture
+  ///
+  /// In en, this message translates to:
+  /// **'Camera (Receipts)'**
+  String get permissionItemCamera;
+
+  /// Action button to request a system permission
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permissionActionAuthorize;
+
+  /// Action button to open OS app settings
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get permissionActionOpenSettings;
+
+  /// Title of the system permissions status card in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'System Permissions'**
+  String get permissionStatusCardTitle;
+
+  /// Subtitle explaining live refresh behavior of the system permissions card
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshes immediately on grant and automatically on return from system settings'**
+  String get permissionStatusCardSub;
+
+  /// Settings tile title for exporting unencrypted UTF-8 CSV files
+  ///
+  /// In en, this message translates to:
+  /// **'Export Plaintext Data (CSV)'**
+  String get settingsPlaintextExportLabel;
+
+  /// Settings tile subtitle describing the 6 plaintext CSV files exported
+  ///
+  /// In en, this message translates to:
+  /// **'Generate 6 UTF-8 BOM CSV files (transactions, accounts, categories, balances, subscriptions, piggy bank)'**
+  String get settingsPlaintextExportSub;
+
+  /// Confirmation dialog title warning that CSV export is unencrypted
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Plaintext Export'**
+  String get plaintextExportWarningTitle;
+
+  /// Confirmation dialog body warning about unencrypted plaintext CSV files
+  ///
+  /// In en, this message translates to:
+  /// **'Plaintext files are not encrypted — anyone who obtains them can read your data. Keep them safe and confirm to continue.'**
+  String get plaintextExportWarningBody;
+
+  /// Primary confirm button label for plaintext CSV export dialog
+  ///
+  /// In en, this message translates to:
+  /// **'I Understand, Export'**
+  String get plaintextExportConfirmAction;
+
+  /// Toast message shown after exporting plaintext CSV files
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {count} CSV files ({size})'**
+  String plaintextExportSuccess(int count, String size);
+
+  /// Backup reminder banner title when the user has never exported an encrypted backup
+  ///
+  /// In en, this message translates to:
+  /// **'No encrypted backup yet'**
+  String get backupReminderBannerNeverTitle;
+
+  /// Backup reminder banner title when the last encrypted backup is 30 or more days old
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days since last encrypted backup'**
+  String backupReminderBannerOverdueTitle(int days);
+
+  /// Backup reminder banner explanation text
+  ///
+  /// In en, this message translates to:
+  /// **'CoinPouch stores data locally only. Export an encrypted backup periodically to prevent data loss.'**
+  String get backupReminderBannerBody;
+
+  /// Primary action button on the encrypted backup reminder banner
+  ///
+  /// In en, this message translates to:
+  /// **'Back Up Now'**
+  String get backupReminderActionNow;
+
+  /// Compact badge label indicating an encrypted backup is due
+  ///
+  /// In en, this message translates to:
+  /// **'Backup due'**
+  String get backupReminderBadgeDue;
+
+  /// Toast shown after snoozing the encrypted backup reminder for 7 days
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder snoozed for 7 days'**
+  String get backupReminderDismissedToast;
+
+  /// Settings toggle title for enabling or disabling real-time liquid glass effect
+  ///
+  /// In en, this message translates to:
+  /// **'Liquid Glass Effect'**
+  String get settingsGlassEffectTitle;
+
+  /// Settings toggle subtitle when liquid glass effect is enabled
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time refractive glass on top bar, nav dock & key home cards'**
+  String get settingsGlassEffectSubOn;
+
+  /// Settings toggle subtitle when liquid glass effect is manually disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Using lightweight frosted fallback for higher frame rates'**
+  String get settingsGlassEffectSubOff;
+
+  /// Settings toggle subtitle when liquid glass effect was automatically disabled due to sustained low FPS
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-switched to frosted fallback after sustained <50fps (saved)'**
+  String get settingsGlassEffectAutoDegraded;
+
+  /// Settings toggle title for lightweight spring checkmark feedback after saving an entry
+  ///
+  /// In en, this message translates to:
+  /// **'Entry Saved Feedback'**
+  String get settingsBookingFeedbackTitle;
+
+  /// Settings toggle subtitle explaining entry saved spring checkmark feedback
+  ///
+  /// In en, this message translates to:
+  /// **'Show subtle spring checkmark feedback after saving an entry'**
+  String get settingsBookingFeedbackSub;
+
+  /// Summary label for total amount others owe the user (reimbursements + loans)
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to Me'**
+  String get balancesOwedToMe;
+
+  /// Short subtitle under Owed to Me hero tile
+  ///
+  /// In en, this message translates to:
+  /// **'Receivable'**
+  String get balancesOwedToMeSub;
+
+  /// Summary label for total amount the user owes others
+  ///
+  /// In en, this message translates to:
+  /// **'I Owe'**
+  String get balancesIOwe;
+
+  /// Short subtitle under I Owe hero tile
+  ///
+  /// In en, this message translates to:
+  /// **'Payable'**
+  String get balancesIOweSub;
+
+  /// Summary label for net balance across owed to me minus I owe
+  ///
+  /// In en, this message translates to:
+  /// **'Net Balance (Owed to Me − I Owe)'**
+  String get balancesNetPosition;
+
+  /// Hero chip badge showing number of overdue or due-soon open balance items
+  ///
+  /// In en, this message translates to:
+  /// **'{count} due soon'**
+  String settlementDueUrgentChip(int count);
+
+  /// Form field label for optional settlement due date
+  ///
+  /// In en, this message translates to:
+  /// **'Due Date (Optional)'**
+  String get settlementDueDateLabel;
+
+  /// Button label to clear the optional settlement due date
+  ///
+  /// In en, this message translates to:
+  /// **'Clear due date'**
+  String get settlementDueDateClear;
+
+  /// Badge showing how many days past the due date a settlement is
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue by {days}d'**
+  String settlementDueOverdue(int days);
+
+  /// Badge showing that a settlement is due today
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get settlementDueToday;
+
+  /// Badge showing how many days remain until a settlement due date
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {days}d'**
+  String settlementDueInDays(int days);
+
+  /// Action label to mark a settlement as settled and archive it
+  ///
+  /// In en, this message translates to:
+  /// **'Settle & Archive'**
+  String get settlementSettleArchiveAction;
+
+  /// Action label to open the local reminder text generator sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Text'**
+  String get settlementGenerateReminderAction;
+
+  /// Title of the local settlement reminder text generator bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Generate Reminder Text'**
+  String get settlementReminderSheetTitle;
+
+  /// Subtitle explaining that reminder text is generated 100% locally offline
+  ///
+  /// In en, this message translates to:
+  /// **'Generated locally only — copy to send manually, never sent over network'**
+  String get settlementReminderSheetSub;
+
+  /// Tone chip for polite/gentle settlement reminder text
+  ///
+  /// In en, this message translates to:
+  /// **'Polite'**
+  String get settlementReminderToneGentle;
+
+  /// Tone chip for direct settlement reminder text
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get settlementReminderToneDirect;
+
+  /// Tone chip for reimbursement claim follow-up text
+  ///
+  /// In en, this message translates to:
+  /// **'Claim Follow-up'**
+  String get settlementReminderToneReimburse;
+
+  /// Button label to copy the generated reminder text to clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Text'**
+  String get settlementReminderCopyAction;
+
+  /// Toast shown after copying reminder text to clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder text copied'**
+  String get settlementReminderCopiedToast;
+
+  /// Card title for the monthly goals progress overview
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Goals'**
+  String get monthlyGoalsCardTitle;
+
+  /// Hint explaining monthly goal settlement and zero-penalty reset
+  ///
+  /// In en, this message translates to:
+  /// **'Settles month-end · Resets next month · Zero penalty'**
+  String get monthlyGoalsResetHint;
+
+  /// Action label to customize monthly goals
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get monthlyGoalsCustomizeAction;
+
+  /// Remaining days needed to complete a day-based monthly goal
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d left'**
+  String monthlyGoalsRemainingDays(int count);
+
+  /// Remaining times needed to complete a count-based monthly goal
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String monthlyGoalsRemainingTimes(int count);
+
+  /// Badge shown when a monthly goal is completed
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get monthlyGoalsCompletedBadge;
+
+  /// Toast shown when the user achieves a monthly goal
+  ///
+  /// In en, this message translates to:
+  /// **'Awesome! Monthly goal achieved'**
+  String get monthlyGoalsCelebrationToast;
+
+  /// Monthly goal title for logging ledger entries on target days
+  ///
+  /// In en, this message translates to:
+  /// **'Log expenses on {target} days'**
+  String monthlyGoalLedgerDaysTitle(int target);
+
+  /// Monthly goal title for consecutive under-budget days
+  ///
+  /// In en, this message translates to:
+  /// **'{target}-day under-budget streak'**
+  String monthlyGoalBudgetStreakTitle(int target);
+
+  /// Monthly goal title for completing encrypted backups in the month
+  ///
+  /// In en, this message translates to:
+  /// **'Complete {target} encrypted backup'**
+  String monthlyGoalBackupTitle(int target);
+
+  /// Monthly goal title for making piggy bank deposits in the month
+  ///
+  /// In en, this message translates to:
+  /// **'Make {target} piggy bank deposits'**
+  String monthlyGoalPiggyDepositsTitle(int target);
+
+  /// Button label to reset monthly goals back to default definitions
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Defaults'**
+  String get monthlyGoalsResetDefaults;
+
+  /// Banner title shown on iOS when the bundled offline speech engine is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Voice Engine Not Available on iOS'**
+  String get iosVoiceFallbackTitle;
+
+  /// Banner body explaining keyboard dictation fallback on iOS
+  ///
+  /// In en, this message translates to:
+  /// **'The bundled sherpa-onnx offline speech engine is currently Android-only. Tap the input box to use iOS built-in keyboard dictation instead.'**
+  String get iosVoiceFallbackBody;
+
+  /// Info banner title inside Settings explaining iOS capability matrix
+  ///
+  /// In en, this message translates to:
+  /// **'iOS Self-Test Capabilities'**
+  String get iosPlatformNoticeTitle;
+
+  /// Info banner body inside Settings explaining supported features and Android-only fallbacks on iOS
+  ///
+  /// In en, this message translates to:
+  /// **'Local SQLCipher encryption, Face ID, local reminders, and in-app file import/export are supported. Bundled offline voice and external Share Extension are Android-only and gracefully fall back to keyboard dictation and Files import.'**
+  String get iosPlatformNoticeBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

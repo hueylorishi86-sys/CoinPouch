@@ -10,9 +10,11 @@ import 'package:coinpouch/core/money/money.dart';
 import 'package:coinpouch/core/widgets/widgets.dart';
 import 'package:coinpouch/features/claims/data/claims_repository_impl.dart';
 import 'package:coinpouch/features/dashboard/dashboard.dart';
+import 'package:coinpouch/features/dashboard/presentation/coinpouch_shield_screen.dart';
 import 'package:coinpouch/features/dashboard/presentation/thermal_receipt_sheet.dart';
 import 'package:coinpouch/features/ledger/data/drift_ledger_repository.dart';
 import 'package:coinpouch/features/ledger/data/ledger_providers.dart';
+import 'package:coinpouch/features/ledger/data/monthly_goals_provider.dart';
 import 'package:coinpouch/features/ledger/domain/ledger_repository.dart';
 import 'package:coinpouch/features/piggy_bank/piggy_bank.dart';
 import 'package:coinpouch/features/settlements/settlements.dart';
@@ -20,6 +22,7 @@ import 'package:coinpouch/features/subscriptions/data/drift_subscription_reposit
 import 'package:coinpouch/features/subscriptions/domain/subscription_repository.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -97,6 +100,7 @@ void main() {
     ThemeMode themeMode = ThemeMode.light,
     NotificationSchedulerPort? schedulerPort,
     double textScale = 1.0,
+    List<Override> extraOverrides = const [],
   }) {
     return ProviderScope(
       retry: (retryCount, error) => null,
@@ -110,6 +114,7 @@ void main() {
         notificationSchedulerProvider.overrideWithValue(
           schedulerPort ?? _FakeNotificationScheduler(),
         ),
+        ...extraOverrides,
       ],
       child: MaterialApp(
         locale: locale,
@@ -391,7 +396,7 @@ void main() {
           expect(find.byKey(const ValueKey('dashboard_header_quick_add')), findsOneWidget);
           expect(find.byKey(const ValueKey('dashboard_kpi_pending_claims')), findsOneWidget);
           expect(find.byKey(const ValueKey('dashboard_settlements_card')), findsOneWidget);
-          expect(find.text('Reimburse & IOU'), findsOneWidget);
+          expect(find.text('Balances'), findsOneWidget);
           expect(find.text('Total Receivable'), findsOneWidget);
           expect(find.text('Next 30d Subscriptions'), findsOneWidget);
           expect(find.byKey(const ValueKey('dashboard_shield_card')), findsOneWidget);
@@ -1219,9 +1224,12 @@ void main() {
                   locale: locale,
                   themeMode: mode,
                   textScale: 2.0,
-                  child: DashboardScreen(
-                  key: ValueKey('dash_${locale.languageCode}_${mode.name}'),
-                ),
+                  child: PageStorage(
+                    bucket: PageStorageBucket(),
+                    child: DashboardScreen(
+                      key: ValueKey('dash_${locale.languageCode}_${mode.name}'),
+                    ),
+                  ),
                 ),
               );
               await tester.pumpAndSettle();
@@ -1331,6 +1339,159 @@ void main() {
           await tester.tap(find.byKey(const ValueKey('dashboard_receipt_button')));
           await tester.pumpAndSettle();
           expect(find.byType(ThermalReceiptCard), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        } finally {
+          await disposeWidgetAndDb(tester, db);
+        }
+      },
+    );
+
+    testWidgets(
+      'DashboardScreen renders dashboard_monthly_goals_card with progress bars, remaining counts, and navigates to /shield on tap',
+      (tester) async {
+        final db = AppDatabase.inMemory();
+        try {
+          await seedRichUnifiedData(db);
+          final navigated = <String>[];
+          final goalsStorage = InMemoryMonthlyGoalConfigStorage();
+
+          await tester.pumpWidget(
+            buildHarness(
+              db: db,
+              locale: const Locale('zh'),
+              extraOverrides: [
+                monthlyGoalConfigStorageProvider.overrideWithValue(goalsStorage),
+              ],
+              child: DashboardScreen(
+                onNavigate: (loc, {bool push = false}) => navigated.add(loc),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final goalsCard = find.byKey(
+            const ValueKey('dashboard_monthly_goals_card'),
+          );
+          await scrollAndEnsureVisible(tester, goalsCard);
+          expect(goalsCard, findsOneWidget);
+          expect(
+            find.descendant(of: goalsCard, matching: find.text('本月目标')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: goalsCard,
+              matching: find.text('月底结算 · 次月自动清零刷新 · 未完成零惩罚'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: goalsCard,
+              matching: find.textContaining('还差'),
+            ),
+            findsWidgets,
+          );
+          expect(
+            find.descendant(
+              of: goalsCard,
+              matching: find.byType(FractionallySizedBox),
+            ),
+            findsWidgets,
+          );
+
+          await tester.tap(goalsCard);
+          await tester.pumpAndSettle();
+          expect(navigated, contains(AppRoutePaths.shield));
+          expect(tester.takeException(), isNull);
+        } finally {
+          await disposeWidgetAndDb(tester, db);
+        }
+      },
+    );
+
+    testWidgets(
+      'CoinPouchShieldScreen renders Monthly Goals and customizes/persists goal config via InMemoryMonthlyGoalConfigStorage',
+      (tester) async {
+        final db = AppDatabase.inMemory();
+        try {
+          await seedRichUnifiedData(db);
+          final goalsStorage = InMemoryMonthlyGoalConfigStorage();
+
+          await tester.pumpWidget(
+            buildHarness(
+              db: db,
+              locale: const Locale('zh'),
+              extraOverrides: [
+                monthlyGoalConfigStorageProvider.overrideWithValue(goalsStorage),
+              ],
+              child: const CoinPouchShieldScreen(
+                initialYear: 2026,
+                initialMonth: 12,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('本月目标'), findsOneWidget);
+          expect(
+            find.text('月底结算 · 次月自动清零刷新 · 未完成零惩罚'),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(const ValueKey('monthly_goal_card_ledger_days_20')),
+            findsOneWidget,
+          );
+
+          // Open customize sheet
+          final customizeBtn = find.byKey(
+            const ValueKey('monthly_goals_customize_button'),
+          );
+          await tester.ensureVisible(customizeBtn);
+          await tester.pumpAndSettle();
+          await tester.tap(customizeBtn);
+          await tester.pumpAndSettle();
+
+          // Increment target of ledger_days_20 from 20 -> 21
+          final incBtn = find.byKey(
+            const ValueKey('monthly_goal_inc_ledger_days_20'),
+          );
+          await tester.tap(incBtn);
+          await tester.pumpAndSettle();
+
+          // Toggle off piggy_deposits_3
+          final togglePiggy = find.byKey(
+            const ValueKey('monthly_goal_toggle_piggy_deposits_3'),
+          );
+          await tester.ensureVisible(togglePiggy);
+          await tester.pumpAndSettle();
+          await tester.tap(togglePiggy);
+          await tester.pumpAndSettle();
+
+          // Close sheet
+          await tester.tap(
+            find.byKey(const ValueKey('monthly_goals_config_done_button')),
+          );
+          await tester.pumpAndSettle();
+
+          // Verify persisted to InMemoryMonthlyGoalConfigStorage
+          final persisted = goalsStorage.definitionsSync;
+          expect(persisted, isNotNull);
+          final ledgerDef = persisted!.firstWhere(
+            (d) => d.id == 'ledger_days_20',
+          );
+          expect(ledgerDef.targetValue, 21);
+          final piggyDef = persisted.firstWhere(
+            (d) => d.id == 'piggy_deposits_3',
+          );
+          expect(piggyDef.enabled, isFalse);
+
+          // UI reflects updated target (21) and disabled goal hidden
+          expect(find.text('本月记账满 21 天'), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('monthly_goal_card_piggy_deposits_3')),
+            findsNothing,
+          );
           expect(tester.takeException(), isNull);
         } finally {
           await disposeWidgetAndDb(tester, db);

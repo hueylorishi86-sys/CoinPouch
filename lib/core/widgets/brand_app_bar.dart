@@ -1,9 +1,13 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n/l10n_extensions.dart';
+import '../../app/providers/visual_preferences_provider.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/app_typography.dart';
+import '../../app/theme/coinpouch_icons.dart';
 import '../../app/theme/coinpouch_semantic_colors.dart';
+import 'dynamic_glass_backdrop.dart';
 import 'motion_primitives.dart';
 import 'status_badge.dart';
 
@@ -12,7 +16,7 @@ import 'status_badge.dart';
 /// Renders `小钱兜` (localized `appName`) + `本地加密` ([StatusBadge.localOffline])
 /// on the left, optional compact shield trophy pill (`[🛡️ X/6]`) and optional
 /// [extraActions] on the right, and an optional [bottom] widget (e.g.
-/// `[ 日常记账 | 报销借还 ]` pill switcher on the Workspace Hub).
+/// `[ 日常记账 | 往来账 ]` pill switcher on the Workspace Hub).
 ///
 /// Kept 100% pure inside `core/widgets/` (zero imports from `features/`).
 class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -56,6 +60,42 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Passed through to [AppBar.centerTitle].
   final bool centerTitle;
 
+  /// Quality tier used by [AdaptiveGlass] on Impeller for the top app bar.
+  static const GlassQuality adaptiveGlassQuality = GlassQuality.premium;
+
+  /// Determines whether [BrandAppBar] should mount [AdaptiveGlass] in its
+  /// `flexibleSpace`.
+  static bool shouldUseAdaptiveGlass({
+    required bool glassEnabled,
+    required bool highContrast,
+    bool? isTestBinding,
+  }) {
+    return glassEnabled &&
+        !highContrast &&
+        !(isTestBinding ?? DynamicGlassBackdrop.isTestBinding);
+  }
+
+  /// Resolves the iOS 26 / Glisse-calibrated [LiquidGlassSettings] for the
+  /// translucent top [BrandAppBar].
+  static LiquidGlassSettings adaptiveGlassSettings({
+    required bool isDark,
+  }) {
+    return LiquidGlassSettings(
+      thickness: 22,
+      refractiveIndex: 1.24,
+      blur: 8,
+      frost: 3.0,
+      chromaticAberration: 0.03,
+      lightIntensity: isDark ? 0.45 : 0.58,
+      fresnelStrength: 0.75,
+      rimLight: isDark ? 0.30 : 0.65,
+      saturation: 1.35,
+      glassColor: isDark
+          ? const Color(0x440A1428)
+          : const Color(0x52FFFFFF),
+    );
+  }
+
   @override
   Size get preferredSize => Size.fromHeight(
     kToolbarHeight + (bottom?.preferredSize.height ?? 0.0),
@@ -64,6 +104,12 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final highContrast = MediaQuery.highContrastOf(context);
+    final useGlassBackdrop = shouldUseAdaptiveGlass(
+      glassEnabled: CoinPouchGlassScope.glassEnabledOf(context),
+      highContrast: highContrast,
+    );
     final resolvedActions = <Widget>[
       ...extraActions,
       if (onShieldPressed != null)
@@ -86,6 +132,15 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: leading,
       automaticallyImplyLeading: automaticallyImplyLeading,
       centerTitle: centerTitle,
+      flexibleSpace: useGlassBackdrop
+          ? AdaptiveGlass(
+              shape: const LiquidRoundedRectangle(borderRadius: 0),
+              quality: adaptiveGlassQuality,
+              useOwnLayer: true,
+              settings: adaptiveGlassSettings(isDark: isDark),
+              child: const SizedBox.expand(),
+            )
+          : null,
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -169,7 +224,7 @@ class _BrandShieldHeaderPill extends StatelessWidget {
                     children: [
                       ExcludeSemantics(
                         child: Icon(
-                          Icons.shield_rounded,
+                          CoinPouchIcons.shield,
                           size: 18,
                           color: semantic.onSuccessContainer,
                         ),

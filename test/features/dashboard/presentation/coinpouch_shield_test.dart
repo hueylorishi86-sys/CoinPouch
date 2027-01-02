@@ -6,6 +6,7 @@ import 'package:coinpouch/core/domain/domain.dart';
 import 'package:coinpouch/core/money/money.dart';
 import 'package:coinpouch/features/dashboard/presentation/coinpouch_shield_screen.dart';
 import 'package:coinpouch/features/dashboard/presentation/thermal_receipt_sheet.dart';
+import 'package:coinpouch/features/ledger/data/monthly_goals_provider.dart';
 import 'package:coinpouch/features/ledger/data/v3_insights_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,8 +87,56 @@ CoinPouchShieldSummary _buildSampleShieldSummary() {
   );
 }
 
+MonthlyGoalsSummary _buildSampleGoalsSummary() {
+  const defs = kDefaultMonthlyGoalDefinitions;
+  return MonthlyGoalsSummary(
+    year: 2026,
+    month: 12,
+    goals: <MonthlyGoalProgress>[
+      MonthlyGoalProgress(
+        definition: defs[0],
+        currentValue: 14,
+        targetValue: 20,
+        remainingValue: 6,
+        progressBps: 7000,
+        isCompleted: false,
+      ),
+      MonthlyGoalProgress(
+        definition: defs[1],
+        currentValue: 7,
+        targetValue: 7,
+        remainingValue: 0,
+        progressBps: 10000,
+        isCompleted: true,
+      ),
+      MonthlyGoalProgress(
+        definition: defs[2],
+        currentValue: 1,
+        targetValue: 1,
+        remainingValue: 0,
+        progressBps: 10000,
+        isCompleted: true,
+      ),
+      MonthlyGoalProgress(
+        definition: defs[3],
+        currentValue: 2,
+        targetValue: 3,
+        remainingValue: 1,
+        progressBps: 6666,
+        isCompleted: false,
+      ),
+    ],
+    completedCount: 2,
+    totalCount: 4,
+    overallProgressBps: 8416,
+    isMonthSettled: false,
+    daysRemainingInMonth: 7,
+  );
+}
+
 Widget _wrapShieldApp({
   required CoinPouchShieldSummary summary,
+  MonthlyGoalsSummary? goalsSummary,
   ReceiptImageShareHandler? shareHandler,
   ThemeData? theme,
   double width = 390,
@@ -96,6 +145,7 @@ Widget _wrapShieldApp({
   Locale locale = const Locale('en'),
 }) {
   const period = (year: 2026, month: 12);
+  final resolvedGoals = goalsSummary ?? _buildSampleGoalsSummary();
 
   return ProviderScope(
     retry: (_, _) => null,
@@ -105,6 +155,15 @@ Widget _wrapShieldApp({
       ),
       currentMonthShieldSummaryProvider.overrideWithValue(
         AsyncValue<CoinPouchShieldSummary>.data(summary),
+      ),
+      monthlyGoalConfigStorageProvider.overrideWithValue(
+        InMemoryMonthlyGoalConfigStorage(),
+      ),
+      monthlyGoalsSummaryProvider(period).overrideWithValue(
+        AsyncValue<MonthlyGoalsSummary>.data(resolvedGoals),
+      ),
+      currentMonthGoalsSummaryProvider.overrideWithValue(
+        AsyncValue<MonthlyGoalsSummary>.data(resolvedGoals),
       ),
       if (shareHandler != null)
         receiptImageShareHandlerProvider.overrideWithValue(shareHandler),
@@ -135,7 +194,7 @@ Widget _wrapShieldApp({
 void main() {
   group('CoinPouchShieldScreen & ThermalReceiptSheet', () {
     testWidgets(
-      'displays total rescued, 3 metric pills, all 6 badges, masks amounts on receipt toggle, and exports valid PNG bytes',
+      'displays total rescued, 3 metric pills, monthly goals, masks amounts on receipt toggle, and exports valid PNG bytes',
       (tester) async {
         final summary = _buildSampleShieldSummary();
         Uint8List? capturedBytes;
@@ -158,8 +217,14 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Hero title, rolling total, grade badge, and 3 metric pills.
-        expect(find.text('CoinPouch Shield'), findsOneWidget);
+        // AppBar title, rolling total, grade badge, and 3 metric pills.
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text('Monthly Goals'),
+          ),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('shield_total_rescued_amount')), findsOneWidget);
         expect(find.textContaining('3,916.00'), findsWidgets);
         expect(find.text('S · Vault Guardian'), findsWidgets);
@@ -167,18 +232,24 @@ void main() {
         expect(find.text('Cancelled Subs Saved'), findsOneWidget);
         expect(find.text('Budget Remaining'), findsOneWidget);
 
-        // All 6 collectible badges (4 unlocked + 2 locked with progress).
-        expect(find.text('Guard Badges (4/6)'), findsOneWidget);
-        expect(find.text('Trial Slayer'), findsOneWidget);
-        expect(find.text('Ghost Sub Hunter'), findsOneWidget);
-        expect(find.text('Zero-Leak Claimer'), findsOneWidget);
-        expect(find.text('7-Day Guardian'), findsOneWidget);
-        expect(find.text('Bill Detective'), findsOneWidget);
-        expect(find.text('Ledger Pioneer'), findsOneWidget);
-        expect(find.text('Unlocked'), findsNWidgets(4));
-        expect(find.text('Locked'), findsNWidgets(2));
-        expect(find.text('6/10'), findsOneWidget);
-        expect(find.text('0/1'), findsOneWidget);
+        // Monthly goals section (2 completed + 2 in progress, zero-penalty reset).
+        expect(find.text('2/4'), findsOneWidget);
+        expect(find.text('Customize'), findsOneWidget);
+        expect(
+          find.text('Settles month-end · Resets next month · Zero penalty'),
+          findsOneWidget,
+        );
+        expect(find.text('Log expenses on 20 days'), findsOneWidget);
+        expect(find.text('7-day under-budget streak'), findsOneWidget);
+        expect(find.text('Complete 1 encrypted backup'), findsOneWidget);
+        expect(find.text('Make 3 piggy bank deposits'), findsOneWidget);
+        expect(find.text('6d left'), findsOneWidget);
+        expect(find.text('1 left'), findsOneWidget);
+        expect(find.text('14/20'), findsOneWidget);
+        expect(find.text('7/7'), findsOneWidget);
+        expect(find.text('1/1'), findsOneWidget);
+        expect(find.text('2/3'), findsOneWidget);
+        expect(find.text('Completed'), findsWidgets);
 
         // Open Monthly Thermal Receipt sheet.
         await tester.tap(find.byKey(const Key('shield_open_receipt_button')));

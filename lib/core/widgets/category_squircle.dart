@@ -36,6 +36,7 @@ class CategorySquircle extends StatelessWidget {
     super.key,
     required CategoryStyleToken this.token,
     this.iconOverride,
+    this.iconBuilder,
     this.size = CategorySquircleSize.standard,
     this.selected = false,
     this.semanticLabel,
@@ -47,6 +48,7 @@ class CategorySquircle extends StatelessWidget {
     super.key,
     required String this.categoryKey,
     this.iconOverride,
+    this.iconBuilder,
     this.size = CategorySquircleSize.standard,
     this.selected = false,
     this.semanticLabel,
@@ -55,6 +57,7 @@ class CategorySquircle extends StatelessWidget {
   final CategoryStyleToken? token;
   final String? categoryKey;
   final IconData? iconOverride;
+  final Widget Function(double iconSize, Color iconColor)? iconBuilder;
   final CategorySquircleSize size;
   final bool selected;
   final String? semanticLabel;
@@ -89,11 +92,13 @@ class CategorySquircle extends StatelessWidget {
       ),
       child: Center(
         child: ExcludeSemantics(
-          child: Icon(
-            iconData,
-            size: size.iconSize,
-            color: resolvedToken.foreground,
-          ),
+          child: iconBuilder != null
+              ? iconBuilder!(size.iconSize, resolvedToken.foreground)
+              : Icon(
+                  iconData,
+                  size: size.iconSize,
+                  color: resolvedToken.foreground,
+                ),
         ),
       ),
     );

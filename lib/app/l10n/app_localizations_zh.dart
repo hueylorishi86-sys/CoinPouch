@@ -19,7 +19,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navOverview => '总览';
 
   @override
-  String get navClaims => '报销借还';
+  String get navClaims => '往来账';
 
   @override
   String get navSubscriptions => '订阅';
@@ -335,13 +335,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionOemTipsBody => '请在系统应用信息中允许自启动并将省电策略设为「无限制」，确保扣款提醒准时送达。';
 
   @override
-  String get claimsTitle => '报销借还';
+  String get claimsTitle => '往来账';
 
   @override
   String get claimsNewButton => '新建项目';
 
   @override
-  String get claimsSearchHint => '搜索报销项目、商户或发票号';
+  String get claimsSearchHint => '搜索往来事由、对象或发票号';
 
   @override
   String get claimsSummaryOutOfPocket => '待收回垫付';
@@ -1004,13 +1004,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modeLedger => '日常记账';
 
   @override
-  String get modeClaims => '报销借还';
+  String get modeClaims => '往来账';
 
   @override
   String get modeLedgerShort => '记账';
 
   @override
-  String get modeClaimsShort => '借报';
+  String get modeClaimsShort => '往来';
 
   @override
   String get modeDefaultSettingTitle => '默认工作模式';
@@ -1025,7 +1025,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modeLedgerFirstDesc => '适合日常高频记账、预算控费与固定订阅对账';
 
   @override
-  String get modeClaimsFirstTitle => '报销借还优先';
+  String get modeClaimsFirstTitle => '往来账优先';
 
   @override
   String get modeClaimsFirstDesc => '适合高频出差垫付、发票 OCR 识别与一键导出报销包';
@@ -1036,7 +1036,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get a11yModeSwitcher => '切换日常记账与垫付报销模式';
+  String get a11yModeSwitcher => '切换日常记账与往来账模式';
 
   @override
   String get ledgerTitle => '日常记账';
@@ -1926,7 +1926,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get shieldTitle => '护财战果盾';
+  String get shieldTitle => '月度目标';
 
   @override
   String get shieldSubtitle => '累计为你守住';
@@ -2094,10 +2094,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get claimReimbursedCelebrationSub => '已计入你的护财战果盾';
 
   @override
-  String get settingsShieldEntryTitle => '护财战果盾与小票';
+  String get settingsShieldEntryTitle => '月度目标与小票';
 
   @override
-  String get settingsShieldEntrySub => '查看累计守财战果、解锁勋章与本月热敏小票';
+  String get settingsShieldEntrySub => '追踪本月累计目标、进度条与月度热敏小票';
 
   @override
   String settingsVersionValue(String version, String build) {
@@ -2396,13 +2396,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settlementFilterBorrow => '待还';
 
   @override
-  String get settlementFilterSettled => '已到账';
+  String get settlementFilterSettled => '已结清/归档';
 
   @override
-  String get settlementNewAction => '记一笔';
+  String get settlementNewAction => '记一笔往来';
 
   @override
-  String get settlementNewTitle => '记录报销 / 借还';
+  String get settlementNewTitle => '记一笔往来';
 
   @override
   String get settlementEditTitle => '编辑记录';
@@ -2438,13 +2438,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settlementNotesLabel => '备注（选填）';
 
   @override
-  String get settlementMarkSettled => '标记已到账';
+  String get settlementMarkSettled => '结清归档';
 
   @override
   String get settlementMarkReopen => '恢复未结清';
 
   @override
-  String get settlementSettledToast => '已标记为已到账';
+  String get settlementSettledToast => '已结清并归档';
 
   @override
   String settlementSavedToast(String title, String amount) {
@@ -2452,7 +2452,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settlementEmptyTitle => '暂无报销或借还记录';
+  String get settlementEmptyTitle => '暂无往来账记录';
 
   @override
   String get settlementEmptyBody => '把公司垫付、借给朋友或待还的款项记在这里，不混入日常收支';
@@ -2470,7 +2470,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settlementInvoicePacksAction => '发票报销包';
 
   @override
-  String get settlementSectionTitle => '报销与借还';
+  String get settlementSectionTitle => '往来账';
 
   @override
   String get settlementSectionEmpty => '暂无待处理款项，点击记一笔';
@@ -2479,7 +2479,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settlementExcludedHint => '不计入日常收支';
 
   @override
-  String get quickCaptureSettlementTitle => '记一笔报销 / 借还';
+  String get quickCaptureSettlementTitle => '记一笔往来账';
 
   @override
   String get quickCaptureSettlementSub => '垫付报销、借出与待还，不计入日常账单';
@@ -2584,13 +2584,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsVoiceGuideTileSub => '查看麦克风权限状态与国产手机语音开启步骤';
 
   @override
-  String get settingsSettlementsTileTitle => '报销借还管理';
+  String get settingsSettlementsTileTitle => '往来账管理';
 
   @override
   String get settingsSettlementsTileSub => '管理公司垫付、借出与待还记录（不计入日常支出）';
 
   @override
-  String get settingsBackupDescV5 => '包含记账、自定义小类、存钱罐、报销借还、订阅与票据原件';
+  String get settingsBackupDescV5 => '包含记账、自定义小类、存钱罐、往来账、订阅与票据原件';
 
   @override
   String get settlementHeroNetReceivable => '净待收回';
@@ -2705,4 +2705,220 @@ class AppLocalizationsZh extends AppLocalizations {
   String appLockLockedOutMinutes(int minutes) {
     return '尝试次数过多，请在 $minutes 分钟后重试';
   }
+
+  @override
+  String get permissionStatusGranted => '已授权';
+
+  @override
+  String get permissionStatusDenied => '未授权';
+
+  @override
+  String get permissionItemNotifications => '通知提醒';
+
+  @override
+  String get permissionItemExactAlarm => '精准闹钟';
+
+  @override
+  String get permissionItemMicrophone => '麦克风（语音记账）';
+
+  @override
+  String get permissionItemCamera => '相机（拍票据）';
+
+  @override
+  String get permissionActionAuthorize => '去授权';
+
+  @override
+  String get permissionActionOpenSettings => '系统设置';
+
+  @override
+  String get permissionStatusCardTitle => '系统权限状态';
+
+  @override
+  String get permissionStatusCardSub => '授权后立即刷新；从系统设置返回后自动重新检查';
+
+  @override
+  String get settingsPlaintextExportLabel => '导出明文数据';
+
+  @override
+  String get settingsPlaintextExportSub => '按流水、账户、分类、往来账、订阅、存钱罐分别生成 UTF-8 CSV';
+
+  @override
+  String get plaintextExportWarningTitle => '确认导出明文数据';
+
+  @override
+  String get plaintextExportWarningBody => '明文文件不加密、谁拿到都能看。请仅在可信环境中保存或传输，确认后继续导出。';
+
+  @override
+  String get plaintextExportConfirmAction => '已知晓，继续导出';
+
+  @override
+  String plaintextExportSuccess(int count, String size) {
+    return '已生成 $count 个 CSV 文件（$size）';
+  }
+
+  @override
+  String get backupReminderBannerNeverTitle => '尚未导出加密备份';
+
+  @override
+  String backupReminderBannerOverdueTitle(int days) {
+    return '已 $days 天未导出加密备份';
+  }
+
+  @override
+  String get backupReminderBannerBody => '小钱兜数据仅存本地，建议定期导出加密备份以防换机丢失。';
+
+  @override
+  String get backupReminderActionNow => '立即备份';
+
+  @override
+  String get backupReminderBadgeDue => '建议备份';
+
+  @override
+  String get backupReminderDismissedToast => '已暂缓提醒，7 天内不再提示';
+
+  @override
+  String get settingsGlassEffectTitle => '液态玻璃效果';
+
+  @override
+  String get settingsGlassEffectSubOn => '开启顶部栏、底部导航与首页主卡的实时折射玻璃';
+
+  @override
+  String get settingsGlassEffectSubOff => '已回退为轻量磨砂样式，省电更流畅';
+
+  @override
+  String get settingsGlassEffectAutoDegraded => '检测到帧率低于 50fps，已自动切换为轻量磨砂并记住选择';
+
+  @override
+  String get settingsBookingFeedbackTitle => '记账成功轻量反馈';
+
+  @override
+  String get settingsBookingFeedbackSub => '记账成功后播放轻盈弹簧勾选反馈';
+
+  @override
+  String get balancesOwedToMe => '别人欠我';
+
+  @override
+  String get balancesOwedToMeSub => '应收';
+
+  @override
+  String get balancesIOwe => '我欠别人';
+
+  @override
+  String get balancesIOweSub => '应付';
+
+  @override
+  String get balancesNetPosition => '净往来（别人欠我 − 我欠别人）';
+
+  @override
+  String settlementDueUrgentChip(int count) {
+    return '$count 笔到期提醒';
+  }
+
+  @override
+  String get settlementDueDateLabel => '约定到期日（可选）';
+
+  @override
+  String get settlementDueDateClear => '清除到期日';
+
+  @override
+  String settlementDueOverdue(int days) {
+    return '已逾期 $days 天';
+  }
+
+  @override
+  String get settlementDueToday => '今天到期';
+
+  @override
+  String settlementDueInDays(int days) {
+    return '$days 天后到期';
+  }
+
+  @override
+  String get settlementSettleArchiveAction => '结清归档';
+
+  @override
+  String get settlementGenerateReminderAction => '催还文案';
+
+  @override
+  String get settlementReminderSheetTitle => '一键生成催还文案';
+
+  @override
+  String get settlementReminderSheetSub => '仅本地生成文本，复制到微信/短信发送，绝不联网';
+
+  @override
+  String get settlementReminderToneGentle => '温和礼貌';
+
+  @override
+  String get settlementReminderToneDirect => '简明直接';
+
+  @override
+  String get settlementReminderToneReimburse => '报销跟进';
+
+  @override
+  String get settlementReminderCopyAction => '复制文案';
+
+  @override
+  String get settlementReminderCopiedToast => '催还文案已复制到剪贴板';
+
+  @override
+  String get monthlyGoalsCardTitle => '本月目标';
+
+  @override
+  String get monthlyGoalsResetHint => '月底结算 · 次月自动清零刷新 · 未完成零惩罚';
+
+  @override
+  String get monthlyGoalsCustomizeAction => '自定义目标';
+
+  @override
+  String monthlyGoalsRemainingDays(int count) {
+    return '还差 $count 天';
+  }
+
+  @override
+  String monthlyGoalsRemainingTimes(int count) {
+    return '还差 $count 次';
+  }
+
+  @override
+  String get monthlyGoalsCompletedBadge => '已完成';
+
+  @override
+  String get monthlyGoalsCelebrationToast => '太棒了！本月目标已达成';
+
+  @override
+  String monthlyGoalLedgerDaysTitle(int target) {
+    return '本月记账满 $target 天';
+  }
+
+  @override
+  String monthlyGoalBudgetStreakTitle(int target) {
+    return '连续 $target 天不超预算';
+  }
+
+  @override
+  String monthlyGoalBackupTitle(int target) {
+    return '本月完成 $target 次加密备份';
+  }
+
+  @override
+  String monthlyGoalPiggyDepositsTitle(int target) {
+    return '本月存钱罐存入 $target 次';
+  }
+
+  @override
+  String get monthlyGoalsResetDefaults => '恢复默认目标';
+
+  @override
+  String get iosVoiceFallbackTitle => 'iOS 暂未内置离线语音引擎';
+
+  @override
+  String get iosVoiceFallbackBody =>
+      '内置 sherpa-onnx 离线语音当前仅支持 Android。你可以直接点击金额输入框，使用 iOS 系统键盘自带听写快速输入。';
+
+  @override
+  String get iosPlatformNoticeTitle => 'iOS 自测版功能说明';
+
+  @override
+  String get iosPlatformNoticeBody =>
+      '已支持本地 SQLCipher 加密、Face ID、本地提醒及 App 内文件导入/导出；内置离线语音与外部系统直享当前仅支持 Android，已自动降级为键盘听写与「文件」App 导入。';
 }

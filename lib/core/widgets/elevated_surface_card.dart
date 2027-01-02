@@ -1,8 +1,11 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/providers/visual_preferences_provider.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../app/theme/coinpouch_glass_tokens.dart';
 import '../../app/theme/coinpouch_hero_tokens.dart';
+import 'dynamic_glass_backdrop.dart';
 import 'liquid_glass_shader.dart';
 import 'motion_primitives.dart';
 
@@ -42,6 +45,7 @@ class ElevatedSurfaceCard extends StatelessWidget {
     this.enableBlur = false,
     this.enableRefraction = true,
     this.enableFrost = true,
+    this.useLiquidGlass = false,
     this.blurSigma,
   });
 
@@ -74,8 +78,53 @@ class ElevatedSurfaceCard extends StatelessWidget {
   /// across both shader-refracted and lightweight list cards.
   final bool enableFrost;
 
+  /// Opts this featured card into real-time [AdaptiveGlass] liquid glass when
+  /// [CoinPouchGlassScope.glassEnabledOf] is active. Keep `false` (default)
+  /// on scrolling list rows to preserve 120fps scrolling performance.
+  final bool useLiquidGlass;
+
   /// Optional custom blur sigma when [enableBlur] is `true` (clamped `0..24`).
   final double? blurSigma;
+
+  /// Quality tier used by [AdaptiveGlass] on Impeller for featured glass cards.
+  static const GlassQuality adaptiveGlassQuality = GlassQuality.premium;
+
+  /// Determines whether [ElevatedSurfaceCard] should mount [AdaptiveGlass].
+  static bool shouldUseAdaptiveGlass({
+    required bool useLiquidGlass,
+    required bool glassEnabled,
+    required bool highContrast,
+    bool? isTestBinding,
+  }) {
+    return useLiquidGlass &&
+        glassEnabled &&
+        !highContrast &&
+        !(isTestBinding ?? DynamicGlassBackdrop.isTestBinding);
+  }
+
+  /// Resolves the iOS 26 / Glisse-calibrated [LiquidGlassSettings] for
+  /// featured [ElevatedSurfaceCard] surfaces (`useLiquidGlass: true`).
+  static LiquidGlassSettings adaptiveGlassSettings({
+    required bool isDark,
+    bool enableFrost = true,
+    Color? backgroundColor,
+  }) {
+    return LiquidGlassSettings(
+      thickness: 24,
+      refractiveIndex: 1.28,
+      blur: 6,
+      frost: enableFrost ? 3.5 : 0.8,
+      frostOpacity: 0.75,
+      chromaticAberration: 0.045,
+      lightIntensity: isDark ? 0.58 : 0.72,
+      fresnelStrength: 0.95,
+      rimLight: isDark ? 0.40 : 0.80,
+      saturation: isDark ? 1.35 : 1.50,
+      glassColor:
+          backgroundColor ??
+          (isDark ? const Color(0x4A12223E) : const Color(0x5CFFFFFF)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +134,14 @@ class ElevatedSurfaceCard extends StatelessWidget {
     final glassTokens = theme.glassTokens;
     final isDark = theme.brightness == Brightness.dark;
     final highContrast = MediaQuery.highContrastOf(context);
+    final glassEnabled = CoinPouchGlassScope.glassEnabledOf(context);
     final radius = BorderRadius.all(Radius.circular(borderRadius));
+
+    final useAdaptiveGlass = shouldUseAdaptiveGlass(
+      useLiquidGlass: useLiquidGlass,
+      glassEnabled: glassEnabled,
+      highContrast: highContrast,
+    );
 
     final effectiveSigma = (blurSigma ?? glassTokens.cardGlassBlurSigma).clamp(
       0.0,
@@ -93,8 +149,11 @@ class ElevatedSurfaceCard extends StatelessWidget {
     );
     final useFallbackBlur = enableBlur && !highContrast && effectiveSigma > 0;
     final useLiquidGlassFill = backgroundColor == null && !highContrast;
+    final effectiveRefraction = enableRefraction && glassEnabled;
     final useRefractionLayer =
-        !highContrast && (useFallbackBlur || (enableRefraction && useLiquidGlassFill));
+        !highContrast &&
+        !useAdaptiveGlass &&
+        (useFallbackBlur || (effectiveRefraction && useLiquidGlassFill));
     final useSpecularRim =
         borderWidth > 0 && borderColor == null && !highContrast;
 
@@ -221,6 +280,43 @@ class ElevatedSurfaceCard extends StatelessWidget {
       );
     }
 
+    if (useAdaptiveGlass) {
+      final adaptiveCard = Container(
+        margin: margin,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: resolvedShadows,
+        ),
+        child: AdaptiveGlass(
+          shape: LiquidRoundedSuperellipse(borderRadius: borderRadius),
+          quality: adaptiveGlassQuality,
+          useOwnLayer: true,
+          settings: adaptiveGlassSettings(
+            isDark: isDark,
+            enableFrost: enableFrost,
+            backgroundColor: backgroundColor,
+          ),
+          child: content,
+        ),
+      );
+      Widget wrapped = RepaintBoundary(child: adaptiveCard);
+      if (interactive && enablePressScale) {
+        wrapped = TactilePressScale(
+          pressedScale: 0.97,
+          enableHaptic: enableHaptic,
+          child: wrapped,
+        );
+      }
+      if (semanticLabel != null) {
+        wrapped = Semantics(
+          label: semanticLabel,
+          button: interactive,
+          child: wrapped,
+        );
+      }
+      return wrapped;
+    }
+
     Widget surfaceBody = DecoratedBox(
       decoration: BoxDecoration(
         color: solidColor,
@@ -260,7 +356,7 @@ class ElevatedSurfaceCard extends StatelessWidget {
         frostRadius: enableFrost ? 7.5 : 1.5,
         frostGrain: enableFrost ? 1.0 : 0.0,
         fallbackBlurSigma: useFallbackBlur ? effectiveSigma : 0.0,
-        enableRefraction: enableRefraction,
+        enableRefraction: effectiveRefraction,
         child: surfaceBody,
       );
     }

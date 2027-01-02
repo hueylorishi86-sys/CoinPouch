@@ -364,9 +364,9 @@ void main() {
       // Row 3 (index 2): Account metadata
       writeRow(2, [
         TextCellValue('户名'),
-        TextCellValue('测试用户'),
+        TextCellValue('胡翔宇'),
         TextCellValue('开户行'),
-        TextCellValue('示例支行'),
+        TextCellValue('新都支行'),
         TextCellValue('账户类型'),
         TextCellValue('对私活期存款(本币)'),
       ]);
@@ -403,7 +403,7 @@ void main() {
           null,
           TextCellValue('2.50'),
           TextCellValue('9.09'),
-          TextCellValue('1000000001'),
+          TextCellValue('1722227434'),
           TextCellValue('氢马儿'),
           TextCellValue('3-氢马儿'),
         ],
@@ -414,7 +414,7 @@ void main() {
           null,
           TextCellValue('5.94'),
           TextCellValue('11.59'),
-          TextCellValue('6000000000000001'),
+          TextCellValue('6020251222211188'),
           TextCellValue('成都天府通数字科技有限公司'),
           TextCellValue('成都天府通-成都天府通'),
         ],
@@ -425,7 +425,7 @@ void main() {
           null,
           TextCellValue('19.92'),
           TextCellValue('18.70'),
-          TextCellValue('2088000000000002'),
+          TextCellValue('2088131795640121'),
           TextCellValue('泰贸商行'),
           TextCellValue('支付宝外部商户-泰贸商行'),
         ],
@@ -447,7 +447,7 @@ void main() {
           null,
           TextCellValue('30.00'),
           TextCellValue('39.45'),
-          TextCellValue('1000000002'),
+          TextCellValue('1707517077'),
           TextCellValue('QQ音乐会员'),
           TextCellValue('3-QQ音乐会员'),
         ],
@@ -458,8 +458,8 @@ void main() {
           TextCellValue('110.45'),
           null,
           TextCellValue('244.24'),
-          TextCellValue('11000000001'),
-          TextCellValue('测试用户'),
+          TextCellValue('11123463919'),
+          TextCellValue('胡翔宇'),
           TextCellValue('财付通-微信零钱提现'),
         ],
         [
@@ -560,7 +560,7 @@ void main() {
     test('falls back to 对方账号名称 / 交易类型 when 摘要 is blank, never 交易渠道', () {
       final table = csvReader.readText(
         '交易日期,交易渠道,交易类型,收入,支出,余额,对方账号,对方账号名称,摘要\n'
-        '20261222,网联前置,财付通支付,,15.00,100.00,1000000001,瑞幸咖啡,\n'
+        '20261222,网联前置,财付通支付,,15.00,100.00,1722227434,瑞幸咖啡,\n'
         '20261223,内部业务,年费扣收,,10.00,90.00,,,\n',
         filename: 'chengdu_fallback.csv',
       );
