@@ -490,13 +490,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(openedSystemSettings, isTrue);
 
-        // 8. Local-first privacy statement, v1.0.0 version & no onboarding replay entry
+        // 8. Local-first privacy statement, v1.1.0 version & no onboarding replay entry
         await tester.scrollUntilVisible(
           find.textContaining('100% offline-first'),
           200,
         );
         expect(find.textContaining('100% offline-first'), findsOneWidget);
-        expect(find.text('v1.0.0 (Build 1)'), findsOneWidget);
+        expect(find.text('v1.1.0 (Build 2)'), findsOneWidget);
         expect(find.byKey(const ValueKey('settings_user_guide_tile')), findsNothing);
 
         await disposeWidgetAndDb(tester, db);

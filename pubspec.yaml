@@ -1,7 +1,7 @@
 name: coinpouch
 description: "CoinPouch (小钱兜) — Offline-first personal bookkeeping, piggy bank, subscription radar & reimbursement manager."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.4

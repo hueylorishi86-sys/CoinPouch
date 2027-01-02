@@ -2,7 +2,7 @@
 
 本项目遵循语义化版本记录，自 `v1.0.0` 起作为首个公开正式发布基线，完整安装包请见 GitHub Releases。
 
-## Unreleased (2027-01-02)
+## v1.1.0 (`1.1.0+2`, Android `versionCode=2002`)
 
 ### 问题修复 / Bug Fixes
 - **权限状态实时独立检测**：通知、精确闹钟、麦克风、相机四项权限改为独立实时检测，并在应用恢复前台（`onResume`）时自动刷新状态。
@@ -13,16 +13,29 @@
 - **30 天加密备份提醒**：新增 30 天未执行加密备份的定时提醒，支持 7 天稍后提醒（Snooze）。
 
 ### 视觉与交互三件套 / UI Trio
-- **克制的 `liquid_glass_widgets` 液态玻璃**：应用于顶栏、底部导航 Dock 与首页 3 张核心卡片，内置液态玻璃开关及 `<50fps` 自动降级保护。
-- **`lucide_icons_flutter` 与品牌徽章**：全局升级为 Lucide 线性图标（Release 构建 `lucide.ttf` tree-shake 缩减 98.5%）并补充微信/支付宝专属品牌徽章。
+- **克制的 `liquid_glass_widgets` 液态玻璃**：应用于顶栏、底部导航 Dock 与首页核心卡片，内置液态玻璃开关及 `<50fps` 自动降级保护。
+- **`lucide_icons_flutter` 与品牌徽章**：全局升级为 Lucide 线性图标（Release 构建 `lucide.ttf` tree-shake 缩减 98.5%）并补充微信/支付宝专属品牌图标。
 - **iOS 风格弹簧按压与转场**：引入 iOS 弹簧按压微交互与 Cupertino 风格页面转场动效。
 
 ### 往来账与月度目标 / Balances & Monthly Goals
-- **「报销借还」更名为「往来账」**：界面展示统一升级为「往来账」，新增谁欠谁汇总视图、到期日徽章、3 步快捷操作（记一笔 / 催一催 / 结清）以及纯离线催还文案生成器。
+- **「报销借还」更名为「往来账」**：界面展示统一升级为「往来账」，新增谁欠谁汇总视图、到期日徽章、≤ 3 步快捷操作（记一笔 / 催一催 / 结清）以及纯离线催还文案生成器。
 - **「护财战果盾」升级为「月度目标」**：重构为按月自动重置的月度目标体系，支持自定义月度目标配置，并修复 `360dp` 窄屏与 `2.0x` 大字体下的布局溢出问题。
 
 ### iOS 自测适配 / iOS Self-Test Adaptation
 - 新增 `PlatformCapabilities` 跨平台能力抽象、`Info.plist` 中英双语权限说明与 `ITSAppUsesNonExemptEncryption=false`、`AppDelegate.swift` 原生通道适配、`IPHONEOS_DEPLOYMENT_TARGET=15.5` 配置，以及完整自测构建文档 [`docs/IOS_SELF_TEST_GUIDE.md`](docs/IOS_SELF_TEST_GUIDE.md)。
+
+### v3 体验打磨与关键修复 / v3 Polish & Bugfixes
+- **切月 / 高速切 Tab 零转圈闪烁与状态保持**：保留上次数据与 `PageStorage` 滚动位置，消除记账页切月及总览页瞬态转圈闪烁，并修复 `360dp` 窄屏英文 `_AccountMicroChip` 溢出。
+- **「往来账」净额主卡与 ≤ 3 步交互重做**：以净往来为主视觉，双列「别人欠我（应收）」/「我欠别人（应付）」直达筛选、按到期紧迫度排序并展示 7 日内提醒角标，催还文案仅限未结清应收卡片。
+- **设置持久化落盘**：主题、语言、默认币种持久化至 `app_preferences_v1.json`（含 revision 防竞态），加固视觉偏好存储（`flush: true` 与 `isLoaded` 守卫）及应用锁并发防覆盖。
+- **修复记账时误跳转至报销板块**：增加 `_isVisibleInWorkspace` / `_hasHydrated` 与 revision 守卫，切回记账模式时清理残留 `action`/`filter` 参数。
+- **真 Impeller `GlassQuality.premium` 液态玻璃重做**：升级核心玻璃组件光学参数，仅对总览 4 张顶部 Bento 卡与记账顶部 3 张卡片启用液态玻璃，滚动列表保持零额外着色器开销。
+- **微信 / 支付宝透明矢量品牌图标**：新增 `WeChatBrandGlyph` / `AlipayBrandGlyph` 透明底矢量图标并与 Lucide 线性图标笔触统一。
+- **LTPO / 三缓冲真机 FPS 自动降级误判修复**：改用 `max(build, raster)` 排除 VSync 排队耗时，支持手动开启永久覆盖自动降级，并通过 `fpsMetricVersion = 2` 自动恢复 v1 误判降级状态。
+
+### 体积与升级说明 / Size & Upgrade Notes
+- **APK 体积**：仅含 `arm64-v8a`，实测 `101.42 MB`（`106,346,872` bytes，较 `v1.0.0` 基线 `105,614,570` bytes `+0.70 MB`）。
+- **无损升级**：已安装正式签名版 `v1.0.0`（`com.hueylorishi.coinpouch`）的用户可直接覆盖升级，无需卸载。
 
 ## v1.0.0 (`1.0.0+1`, Android `versionCode=2001`)
 首个公开正式发布基线（Clean Public Release Baseline），包名统一为 `com.hueylorishi.coinpouch`，采用正式 RSA-4096 Release 签名（`CN=CoinPouch`）。

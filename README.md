@@ -6,7 +6,7 @@
 
   <p>
     <a href="https://github.com/hueylorishi86-sys/CoinPouch/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v1.0.0-0A84FF?style=flat-square&logo=github" alt="Release v1.0.0" />
+      <img src="https://img.shields.io/badge/Release-v1.1.0-0A84FF?style=flat-square&logo=github" alt="Release v1.1.0" />
     </a>
     <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.x" />
     <img src="https://img.shields.io/badge/Android-API%2024%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android API 24+" />
@@ -129,7 +129,7 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 
 ## 隐私与工程保障 / Privacy & Engineering Guarantees
 
-- **零网络权限（可自检验证）**：合并后 APK 不声明 `INTERNET`、`ACCESS_NETWORK_STATE` 或 `USE_EXACT_ALARM` 权限，可用 `aapt2 dump permissions CoinPouch-v1.0.0-arm64-v8a.apk` 亲自核验。
+- **零网络权限（可自检验证）**：合并后 APK 不声明 `INTERNET`、`ACCESS_NETWORK_STATE` 或 `USE_EXACT_ALARM` 权限，可用 `aapt2 dump permissions CoinPouch-v1.1.0-arm64-v8a.apk` 亲自核验。
 - **SQLCipher v4 本地加密与运行时自检**：数据库命名为 `coinpouch_v1.db`（启动时自动从旧名 `leakguard_v1.db` 无损重命名迁移），打开时通过 `PRAGMA cipher_version;` 执行 SQLCipher 运行时自检；主密钥由 `flutter_secure_storage` 安全托管。
 - **加密备份 `LGBK` v2 与原子恢复**：导出采用 `LGBK` v2 格式（AES-256-GCM + 600,000 次 PBKDF2 迭代，向后兼容 v1）；恢复前自动创建快照并执行原子保险库切换，降低中断损坏风险。
 - **附件保险库 `CPVF` v1**：票据附件采用逐文件 AES-256-GCM 加密（`CPVF` v1），绑定文件路径作为 AAD，防止密文被跨路径置换。
@@ -147,12 +147,12 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 
 - **最新版本直达**：[CoinPouch Releases · Latest](https://github.com/hueylorishi86-sys/CoinPouch/releases/latest)
 - **全部历史版本**：[All Releases](https://github.com/hueylorishi86-sys/CoinPouch/releases)
-- **安装包文件名**：`CoinPouch-v1.0.0-arm64-v8a.apk`（`100.72 MB`，正式 RSA-4096 Release 签名 `CN=CoinPouch`）
+- **安装包文件名**：`CoinPouch-v1.1.0-arm64-v8a.apk`（`101.42 MB`，正式 RSA-4096 Release 签名 `CN=CoinPouch`）
 - **iOS 真机自测构建**：当前暂不提供 App Store / TestFlight 分发，需在 macOS + Xcode 环境下自行签名安装，详见 [`docs/IOS_SELF_TEST_GUIDE.md`](docs/IOS_SELF_TEST_GUIDE.md)。
 
 ### 安装包体积构成 / APK Size Breakdown
 
-本安装包仅包含 `arm64-v8a` 架构，体积约 **100.72 MB**（105,614,570 bytes），主要用于实现 100% 离线 AI 识别与加密存储：
+本安装包仅包含 `arm64-v8a` 架构，体积约 **101.42 MB**（106,346,872 bytes），主要用于实现 100% 离线 AI 识别与加密存储：
 
 - 离线流式中文语音模型 `model.int8.onnx`（25.12 MB）+ `libsherpa-onnx-jni.so`（25.30 MB）≈ **50.4 MB**（注：按完整语音引擎与模型资源计，含解包/运行资源占用约 67 MB 量级）
 - `libapp.so`（Dart AOT，13.44 MB）+ `libflutter.so`（10.82 MB）
@@ -164,7 +164,7 @@ Global Overview · Reimbursements &amp; IOUs · 30-Day Subscription Radar (Light
 
 ```powershell
 # Windows PowerShell 校验 SHA-256
-Get-FileHash .\CoinPouch-v1.0.0-arm64-v8a.apk -Algorithm SHA256
+Get-FileHash .\CoinPouch-v1.1.0-arm64-v8a.apk -Algorithm SHA256
 ```
 
 ```bash
@@ -172,7 +172,7 @@ Get-FileHash .\CoinPouch-v1.0.0-arm64-v8a.apk -Algorithm SHA256
 sha256sum -c SHA256SUMS.txt
 
 # 使用 aapt2 校验零网络权限（应无 INTERNET / ACCESS_NETWORK_STATE / USE_EXACT_ALARM）
-aapt2 dump permissions CoinPouch-v1.0.0-arm64-v8a.apk
+aapt2 dump permissions CoinPouch-v1.1.0-arm64-v8a.apk
 ```
 
 ### 从旧版 debug 签名 `com.leakguard.app` 迁移 / Migrating from Legacy `com.leakguard.app`
@@ -181,7 +181,7 @@ aapt2 dump permissions CoinPouch-v1.0.0-arm64-v8a.apk
 >
 > 迁移步骤：
 > 1. 打开旧版应用（`com.leakguard.app`），在「设置 → 备份与恢复」中导出加密备份文件（`.lgbk`）。
-> 2. 安装新版 `CoinPouch-v1.0.0-arm64-v8a.apk`（包名 `com.hueylorishi.coinpouch`）。
+> 2. 安装新版 `CoinPouch-v1.1.0-arm64-v8a.apk`（包名 `com.hueylorishi.coinpouch`）。
 > 3. 打开新版小钱兜，在「设置 → 备份与恢复」中导入刚才导出的备份文件（完全兼容 `LGBK` v1 与 v2 格式），核对账本与附件无误后再自行决定是否卸载旧版。
 
 ---

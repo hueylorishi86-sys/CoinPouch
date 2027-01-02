@@ -1827,7 +1827,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                                   style: theme.textTheme.bodyMedium,
                                 ),
                                 Text(
-                                  l10n.settingsVersionValue('1.0.0', '1'),
+                                  l10n.settingsVersionValue('1.1.0', '2'),
                                   key: const ValueKey('settings_version_value'),
                                   style: theme.textTheme.bodyMedium?.tabular,
                                 ),
